@@ -10,24 +10,24 @@ export const VarahiLogo: React.FC<VarahiLogoProps> = ({
   size = 'md',
   inverted = false,
 }) => {
-  const imgSize =
+  const imgHeight =
     size === 'sm'
-      ? 'h-12 w-12 sm:h-14 sm:w-14'
+      ? 'h-11 sm:h-12'
       : size === 'lg'
-      ? 'h-24 w-24 sm:h-28 sm:w-28'
-      : 'h-16 w-16 sm:h-[76px] sm:w-[76px]';
+      ? 'h-20 sm:h-24'
+      : 'h-14 sm:h-[72px]';
 
   return (
     <div className="inline-flex items-center select-none">
       <div
-        className={`${imgSize} shrink-0 overflow-hidden flex items-center justify-center ${
-          inverted ? 'bg-white rounded-2xl p-1.5 shadow-md' : ''
+        className={`shrink-0 flex items-center justify-center overflow-hidden ${
+          inverted ? 'bg-white rounded-2xl px-3 py-1.5 shadow-md' : ''
         }`}
       >
         <img
           src="/varahi-logo.png"
-          alt="VARAHI"
-          className="w-full h-full object-contain scale-110"
+          alt="VAARAHI — Food & Grocery Delivery"
+          className={`${imgHeight} w-auto max-w-[230px] sm:max-w-[300px] object-contain`}
         />
       </div>
     </div>
