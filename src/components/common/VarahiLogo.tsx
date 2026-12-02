@@ -12,10 +12,10 @@ export const VarahiLogo: React.FC<VarahiLogoProps> = ({
 }) => {
   const imgHeight =
     size === 'sm'
-      ? 'h-10 sm:h-12'
+      ? 'h-11 sm:h-12'
       : size === 'lg'
-      ? 'h-16 sm:h-24'
-      : 'h-12 sm:h-[66px]';
+      ? 'h-20 sm:h-28'
+      : 'h-14 sm:h-[78px]';
 
   return (
     <div className="inline-flex items-center select-none">

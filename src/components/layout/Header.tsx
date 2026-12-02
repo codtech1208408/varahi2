@@ -142,7 +142,7 @@ export const Header: React.FC = () => {
       {/* Main Fixed Header */}
       <header className="bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-header">
         <div className="w-full px-3 sm:px-6 lg:px-8">
-          <div className="h-[72px] sm:h-[84px] flex items-center justify-between gap-3 lg:gap-6">
+          <div className="h-[76px] sm:h-[92px] flex items-center justify-between gap-3 lg:gap-6">
             {/* Left: Mobile Menu + Logo + Location */}
             <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
               <button
@@ -162,7 +162,7 @@ export const Header: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setLocationModalOpen(true)}
-                className="hidden md:flex items-center gap-2 pl-3 pr-2.5 py-1.5 rounded-xl bg-brand-50/70 hover:bg-brand-100/70 border border-brand-100 transition-colors text-left max-w-[210px]"
+                className="hidden md:flex md:ml-5 lg:ml-8 items-center gap-2 pl-3 pr-2.5 py-1.5 rounded-xl bg-brand-50/70 hover:bg-brand-100/70 border border-brand-100 transition-colors text-left max-w-[210px]"
               >
                 <MapPin className="w-4 h-4 text-brand-700 shrink-0" />
                 <div className="min-w-0">
