@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { StoreProvider } from './context/StoreContext';
 import { Layout } from './components/layout/Layout';
+import { SplashScreen } from './components/common/SplashScreen';
 import { HomePage } from './pages/HomePage';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { CategoryListingPage } from './pages/CategoryListingPage';
@@ -33,6 +34,7 @@ const ScrollToTop: React.FC = () => {
 export function App() {
   return (
     <StoreProvider>
+      <SplashScreen />
       <BrowserRouter>
         <ScrollToTop />
         <Layout>
