@@ -1,0 +1,492 @@
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Bell,
+  Bike,
+  CheckCircle2,
+  MapPin,
+  Clock,
+  Home,
+  Wallet,
+  History,
+  User,
+  Award,
+} from 'lucide-react';
+import { VarahiLogo } from '../components/common/VarahiLogo';
+import { useStore } from '../context/StoreContext';
+
+export const PartnerRiderPage: React.FC = () => {
+  const { showToast } = useStore();
+  const [online, setOnline] = useState(true);
+  const [countdown, setCountdown] = useState(57);
+  const [requestState, setRequestState] = useState<'pending' | 'accepted' | 'rejected'>('pending');
+  const [activeTab, setActiveTab] = useState<'home' | 'wallet' | 'history' | 'profile'>('home');
+  const [earnings, setEarnings] = useState(1280);
+  const [deliveries, setDeliveries] = useState(8);
+
+  useEffect(() => {
+    if (requestState !== 'pending' || !online) return;
+    const t = setInterval(() => {
+      setCountdown((c) => (c > 1 ? c - 1 : 57));
+    }, 1000);
+    return () => clearInterval(t);
+  }, [requestState, online]);
+
+  const navItems: { id: typeof activeTab; label: string; icon: React.ElementType }[] = [
+    { id: 'home', label: 'Deliveries', icon: Home },
+    { id: 'wallet', label: 'Earnings & Wallet', icon: Wallet },
+    { id: 'history', label: 'Trip History', icon: History },
+    { id: 'profile', label: 'Rider Profile', icon: User },
+  ];
+
+  const handleAccept = () => {
+    setRequestState('accepted');
+    setEarnings((e) => e + 65);
+    setDeliveries((d) => d + 1);
+    showToast('Delivery #VH48291 accepted! Navigating to Spice Garden Restaurant.');
+  };
+
+  const handleReject = () => {
+    setRequestState('rejected');
+    showToast('Delivery request skipped.', 'info');
+  };
+
+  return (
+    <div className="flex-1 overflow-hidden bg-[#F8F7FC] flex flex-col">
+      {/* Fixed Partner Header */}
+      <header className="shrink-0 bg-white border-b border-slate-100 z-30 shadow-header">
+        <div className="w-full px-4 sm:px-6 h-16 sm:h-[74px] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link to="/partner" className="p-1.5 -ml-1 rounded-xl hover:bg-slate-100 text-slate-700">
+              <ArrowLeft className="w-5 h-5" />
+            </Link>
+            <div className="flex items-center gap-2">
+              <VarahiLogo size="md" />
+              <span className="text-xs sm:text-sm font-bold text-slate-500">Partner</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="inline-flex items-center gap-1.5 bg-brand-50 text-brand-800 text-xs font-bold px-3 py-1.5 rounded-full border border-brand-100">
+              <Bike className="w-3.5 h-3.5" /> Rider
+            </span>
+            <button
+              type="button"
+              onClick={() => showToast('New delivery request nearby!', 'info')}
+              className="relative p-2 rounded-xl text-slate-700 hover:bg-slate-100"
+            >
+              <Bell className="w-5 h-5" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Desktop Sidebar + Main Content */}
+      <div className="flex-1 overflow-hidden flex w-full">
+        {/* Fixed Desktop Left Sidebar */}
+        <aside className="hidden lg:flex w-64 shrink-0 bg-white border-r border-slate-100 flex-col justify-between p-4 overflow-y-auto">
+          <div className="space-y-5">
+            <div className="p-3.5 rounded-2xl bg-gradient-to-br from-brand-50 to-purple-50 border border-brand-100 flex items-center gap-3">
+              <img
+                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80"
+                alt="Rider"
+                className="w-10 h-10 rounded-full object-cover border border-white shadow-sm"
+              />
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold text-slate-900 truncate">RID10456</p>
+                <p className="text-[11px] text-emerald-700 font-bold">
+                  {online ? '● Online' : '● Offline'}
+                </p>
+              </div>
+            </div>
+
+            <nav className="space-y-1">
+              {navItems.map((item) => {
+                const active = activeTab === item.id;
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                      active
+                        ? 'bg-brand-700 text-white shadow-sm'
+                        : 'text-slate-600 hover:bg-brand-50 hover:text-brand-800'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          <Link
+            to="/"
+            className="text-center text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 py-2.5 rounded-xl transition-colors"
+          >
+            ← Back to Customer Store
+          </Link>
+        </aside>
+
+        {/* Independently Scrollable Main Panel */}
+        <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
+          {/* Rider Profile + Online Toggle Row */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div className="lg:col-span-7 flex items-center gap-3.5">
+              <img
+                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80"
+                alt="Rider"
+                className="w-11 h-11 sm:w-14 sm:h-14 rounded-full object-cover border-2 border-brand-200"
+              />
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-sm sm:text-lg font-extrabold text-slate-900">
+                    Rider ID: RID10456
+                  </h1>
+                  <span className="inline-flex items-center gap-0.5 bg-emerald-50 text-emerald-700 text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full">
+                    <CheckCircle2 className="w-3 h-3" /> Verified
+                  </span>
+                </div>
+                <p className="text-[11px] sm:text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                  <MapPin className="w-3.5 h-3.5 text-slate-400" /> Kerala, Thrissur
+                </p>
+              </div>
+            </div>
+
+            <div
+              className={`lg:col-span-5 rounded-2xl px-4 py-3 flex items-center justify-between border transition-colors ${
+                online ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-100 border-slate-200'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  className={`w-2.5 h-2.5 rounded-full ${
+                    online ? 'bg-emerald-600' : 'bg-slate-400'
+                  }`}
+                />
+                <span
+                  className={`text-sm font-extrabold ${
+                    online ? 'text-emerald-800' : 'text-slate-600'
+                  }`}
+                >
+                  {online ? 'Online' : 'Offline'}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setOnline((v) => !v);
+                  showToast(
+                    !online ? 'You are now Online for deliveries' : 'You are now Offline',
+                    'info'
+                  );
+                }}
+                aria-label="Toggle Online Status"
+                className={`w-12 h-6 rounded-full p-0.5 transition-colors ${
+                  online ? 'bg-emerald-600' : 'bg-slate-400'
+                }`}
+              >
+                <div
+                  className={`w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                    online ? 'translate-x-6' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
+
+          {activeTab === 'home' && (
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-6 items-start">
+              <div className="xl:col-span-7 space-y-4 sm:space-y-6">
+                <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+                  <div className="bg-white rounded-2xl border border-slate-100 p-3 sm:p-5 shadow-card text-center">
+                    <span className="text-amber-500 font-extrabold text-sm sm:text-base block mb-0.5">
+                      ₹
+                    </span>
+                    <p className="text-base sm:text-2xl font-extrabold text-slate-900 tabular-nums">
+                      ₹{earnings.toLocaleString('en-IN')}
+                    </p>
+                    <p className="text-[10.5px] sm:text-xs text-slate-500 font-medium">
+                      Today&apos;s Earnings
+                    </p>
+                  </div>
+                  <div className="bg-white rounded-2xl border border-slate-100 p-3 sm:p-5 shadow-card text-center">
+                    <Bike className="w-4 h-4 sm:w-5 sm:h-5 text-brand-700 mx-auto mb-1" />
+                    <p className="text-base sm:text-2xl font-extrabold text-slate-900 tabular-nums">
+                      {deliveries}
+                    </p>
+                    <p className="text-[10.5px] sm:text-xs text-slate-500 font-medium">Deliveries</p>
+                  </div>
+                  <div className="bg-white rounded-2xl border border-slate-100 p-3 sm:p-5 shadow-card text-center">
+                    <Award className="w-4 h-4 sm:w-5 sm:h-5 text-brand-700 mx-auto mb-1" />
+                    <p className="text-base sm:text-2xl font-extrabold text-slate-900 tabular-nums">
+                      ₹160
+                    </p>
+                    <p className="text-[10.5px] sm:text-xs text-slate-500 font-medium">Incentives</p>
+                  </div>
+                </div>
+
+                {/* New Delivery Request Card */}
+                <div className="bg-white rounded-3xl border border-brand-100 p-4 sm:p-6 shadow-card space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full">
+                      {requestState === 'accepted'
+                        ? 'Active Delivery'
+                        : requestState === 'rejected'
+                        ? 'Waiting for Next Request'
+                        : 'New Delivery Request'}
+                    </span>
+                    {requestState === 'pending' && (
+                      <span className="inline-flex items-center gap-1 text-xs font-extrabold text-rose-600 tabular-nums">
+                        <Clock className="w-3.5 h-3.5" /> {countdown}s
+                      </span>
+                    )}
+                  </div>
+
+                  {requestState === 'rejected' ? (
+                    <div className="py-6 text-center space-y-2">
+                      <p className="text-xs sm:text-sm text-slate-500">
+                        Searching for nearby delivery requests...
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRequestState('pending');
+                          setCountdown(57);
+                        }}
+                        className="text-xs font-bold text-brand-700 underline"
+                      >
+                        Simulate New Request
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="grid grid-cols-12 gap-3 sm:gap-5 items-center">
+                        <div className="col-span-7 space-y-3.5">
+                          <div className="flex items-start gap-2.5">
+                            <span className="w-4 h-4 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-[10px] font-bold mt-0.5 shrink-0">
+                              ●
+                            </span>
+                            <div>
+                              <p className="text-[10px] text-slate-400 font-bold uppercase">
+                                Pickup
+                              </p>
+                              <p className="text-xs sm:text-sm font-extrabold text-slate-900 leading-tight">
+                                Spice Garden Restaurant
+                              </p>
+                              <p className="text-[10.5px] sm:text-xs text-slate-500">
+                                MG Road, Thrissur
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-start gap-2.5">
+                            <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-[10px] font-bold mt-0.5 shrink-0">
+                              ●
+                            </span>
+                            <div>
+                              <p className="text-[10px] text-slate-400 font-bold uppercase">Drop</p>
+                              <p className="text-xs sm:text-sm font-extrabold text-slate-900 leading-tight">
+                                Kumar Residence
+                              </p>
+                              <p className="text-[10.5px] sm:text-xs text-slate-500">
+                                Chembukkavu, Thrissur
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="col-span-5 h-24 sm:h-36 rounded-2xl bg-[#EEF2FF] border border-brand-100 overflow-hidden">
+                          <svg viewBox="0 0 140 100" className="w-full h-full">
+                            <rect width="140" height="100" fill="#EEF2FF" />
+                            <path
+                              d="M0 30 H140 M0 70 H140 M45 0 V100 M100 0 V100"
+                              stroke="#fff"
+                              strokeWidth="6"
+                            />
+                            <path
+                              d="M30 78 C55 72, 65 30, 108 26"
+                              fill="none"
+                              stroke="#6D28D9"
+                              strokeWidth="4"
+                              strokeLinecap="round"
+                            />
+                            <circle cx="30" cy="78" r="6" fill="#10B981" stroke="#fff" strokeWidth="2" />
+                            <circle cx="108" cy="26" r="6" fill="#6D28D9" stroke="#fff" strokeWidth="2" />
+                          </svg>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs sm:text-sm pt-2 border-t border-slate-100">
+                        <span className="text-slate-500">
+                          Order Value <strong className="text-slate-900">₹398</strong>
+                        </span>
+                        <span className="text-slate-500">
+                          Distance <strong className="text-slate-900">3.2 km</strong>
+                        </span>
+                      </div>
+
+                      {requestState === 'pending' ? (
+                        <div className="grid grid-cols-2 gap-3">
+                          <button
+                            type="button"
+                            onClick={handleReject}
+                            className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm py-2.5 sm:py-3 rounded-xl"
+                          >
+                            Reject
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleAccept}
+                            className="bg-gradient-to-r from-brand-800 to-brand-700 hover:from-brand-900 hover:to-brand-800 text-white font-bold text-xs sm:text-sm py-2.5 sm:py-3 rounded-xl shadow"
+                          >
+                            Accept
+                          </button>
+                        </div>
+                      ) : (
+                        <Link
+                          to="/track-order/VH48291"
+                          className="block text-center bg-emerald-600 text-white font-bold text-xs sm:text-sm py-3 rounded-xl"
+                        >
+                          Open Navigation &amp; Drop Details
+                        </Link>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Right 5 Cols: Today's Activity */}
+              <div className="xl:col-span-5 bg-white lg:rounded-3xl lg:border lg:border-slate-100 lg:p-6 lg:shadow-card space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm sm:text-base font-extrabold text-slate-900">
+                    Today&apos;s Activity
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('history')}
+                    className="text-xs font-bold text-brand-700"
+                  >
+                    View All &gt;
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  {[
+                    {
+                      title: 'Delivered #VH48240 • GreenBasket Mart',
+                      meta: '2.4 km • Completed at 04:18 PM',
+                      payout: '+₹55',
+                    },
+                    {
+                      title: 'Delivered #VH48212 • Urban Crust Pizzeria',
+                      meta: '3.8 km • Completed at 03:05 PM',
+                      payout: '+₹70',
+                    },
+                    {
+                      title: 'Delivered #VH48190 • Varahi Electronics',
+                      meta: '4.1 km • Completed at 01:40 PM',
+                      payout: '+₹85',
+                    },
+                  ].map((item, idx) => (
+                    <div
+                      key={item.title}
+                      className={`bg-white lg:bg-slate-50/70 rounded-2xl border border-slate-100 p-3.5 shadow-card lg:shadow-none flex items-center justify-between ${
+                        idx > 0 ? 'hidden lg:flex' : ''
+                      }`}
+                    >
+                      <div>
+                        <p className="text-xs sm:text-sm font-extrabold text-slate-900">
+                          {item.title}
+                        </p>
+                        <p className="text-[11px] text-slate-500">{item.meta}</p>
+                      </div>
+                      <span className="text-xs sm:text-sm font-extrabold text-emerald-700">
+                        {item.payout}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'wallet' && (
+            <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4 max-w-2xl">
+              <h2 className="text-lg font-extrabold text-slate-900">Rider Earnings &amp; Payouts</h2>
+              <p className="text-3xl font-extrabold text-brand-800 tabular-nums">
+                ₹{earnings.toLocaleString('en-IN')}
+              </p>
+              <p className="text-xs text-slate-500">
+                Completed {deliveries} deliveries today • Instant UPI payout available
+              </p>
+            </div>
+          )}
+
+          {activeTab === 'history' && (
+            <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-3 max-w-3xl">
+              <h2 className="text-lg font-extrabold text-slate-900">Completed Trip History</h2>
+              {[
+                'Delivered #VH48240 • GreenBasket Mart (+₹55)',
+                'Delivered #VH48212 • Urban Crust Pizzeria (+₹70)',
+                'Delivered #VH48190 • Varahi Electronics (+₹85)',
+              ].map((t) => (
+                <div key={t} className="p-3.5 rounded-2xl bg-slate-50 text-xs font-bold text-slate-800">
+                  {t}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeTab === 'profile' && (
+            <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-2 max-w-2xl">
+              <h2 className="text-lg font-extrabold text-slate-900">Rider Profile</h2>
+              <p className="text-sm text-slate-600">
+                <strong>Rider ID:</strong> RID10456 (Verified)
+              </p>
+              <p className="text-sm text-slate-600">
+                <strong>Zone:</strong> Thrissur Central, Kerala
+              </p>
+              <p className="text-sm text-slate-600">
+                <strong>Vehicle:</strong> KL-08-BX-4920 • Electric Scooter
+              </p>
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* Fixed Mobile-Only Bottom Nav */}
+      <nav className="lg:hidden shrink-0 bg-white border-t border-slate-200 px-3 py-1.5 flex items-center justify-around z-30">
+        {navItems.map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex flex-col items-center gap-0.5 px-4 py-1 text-[11px] font-semibold ${
+                active ? 'text-brand-800 font-bold' : 'text-slate-500'
+              }`}
+            >
+              <tab.icon className={`w-5 h-5 ${active ? 'fill-brand-700 text-brand-700' : ''}`} />
+              <span>
+                {tab.id === 'home'
+                  ? 'Home'
+                  : tab.id === 'wallet'
+                  ? 'Wallet'
+                  : tab.id === 'history'
+                  ? 'History'
+                  : 'Profile'}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+};

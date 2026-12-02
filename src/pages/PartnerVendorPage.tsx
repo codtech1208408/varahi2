@@ -1,0 +1,497 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Bell,
+  Store,
+  ChevronRight,
+  ChevronDown,
+  ShoppingCart,
+  Package,
+  TrendingUp,
+  Wallet,
+  Box,
+  Tag,
+  BarChart3,
+  Home,
+  Receipt,
+  User,
+  CheckCircle2,
+  Plus,
+} from 'lucide-react';
+import { VarahiLogo } from '../components/common/VarahiLogo';
+import { useStore } from '../context/StoreContext';
+import { PRODUCTS } from '../data/products';
+
+type VendorTab = 'home' | 'products' | 'orders' | 'wallet' | 'profile';
+
+export const PartnerVendorPage: React.FC = () => {
+  const { showToast } = useStore();
+  const [activeTab, setActiveTab] = useState<VendorTab>('home');
+  const [period, setPeriod] = useState<'Today' | 'This Week' | 'This Month'>('Today');
+  const [walletBal, setWalletBal] = useState(56430);
+
+  const metrics = {
+    Today: { sales: '₹48,560', orders: '32', earnings: '₹8,920' },
+    'This Week': { sales: '₹3,12,400', orders: '198', earnings: '₹54,280' },
+    'This Month': { sales: '₹12,84,900', orders: '814', earnings: '₹2,18,500' },
+  }[period];
+
+  const vendorProducts = PRODUCTS.filter((p) => p.category === 'electronics');
+
+  const navItems: { id: VendorTab; label: string; icon: React.ElementType; badge?: string }[] = [
+    { id: 'home', label: 'Dashboard', icon: Home },
+    { id: 'products', label: 'Products', icon: Box },
+    { id: 'orders', label: 'Orders', icon: Receipt, badge: '5' },
+    { id: 'wallet', label: 'Wallet', icon: Wallet },
+    { id: 'profile', label: 'Store Profile', icon: User },
+  ];
+
+  const handleWithdraw = () => {
+    if (walletBal < 1000) {
+      showToast('Minimum withdrawal amount is ₹1,000', 'info');
+      return;
+    }
+    setWalletBal((b) => b - 5000);
+    showToast('₹5,000 payout initiated to HDFC Bank •••• 4821');
+  };
+
+  return (
+    <div className="flex-1 overflow-hidden bg-[#F8F7FC] flex flex-col">
+      {/* Fixed Partner Header */}
+      <header className="shrink-0 bg-white border-b border-slate-100 z-30 shadow-header">
+        <div className="w-full px-4 sm:px-6 h-16 sm:h-[74px] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link to="/partner" className="p-1.5 -ml-1 rounded-xl hover:bg-slate-100 text-slate-700">
+              <ArrowLeft className="w-5 h-5" />
+            </Link>
+            <div className="flex items-center gap-2">
+              <VarahiLogo size="md" />
+              <span className="text-xs sm:text-sm font-bold text-slate-500">Partner</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="inline-flex items-center gap-1.5 bg-brand-50 text-brand-800 text-xs font-bold px-3 py-1.5 rounded-full border border-brand-100">
+              <Store className="w-3.5 h-3.5" /> Vendor
+            </span>
+            <button
+              type="button"
+              onClick={() => showToast('5 new vendor order alerts', 'info')}
+              className="relative p-2 rounded-xl text-slate-700 hover:bg-slate-100"
+            >
+              <Bell className="w-5 h-5" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Desktop Sidebar + Main Content */}
+      <div className="flex-1 overflow-hidden flex w-full">
+        {/* Fixed Desktop Left Sidebar */}
+        <aside className="hidden lg:flex w-64 shrink-0 bg-white border-r border-slate-100 flex-col justify-between p-4 overflow-y-auto">
+          <div className="space-y-5">
+            <div className="p-3.5 rounded-2xl bg-gradient-to-br from-brand-50 to-purple-50 border border-brand-100 flex items-center gap-3">
+              <img
+                src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=160&q=80"
+                alt="Varahi Electronics"
+                className="w-10 h-10 rounded-full object-cover border border-white shadow-sm"
+              />
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold text-slate-900 truncate">Varahi Electronics</p>
+                <p className="text-[11px] text-slate-500 truncate">ID: VND10234</p>
+              </div>
+            </div>
+
+            <nav className="space-y-1">
+              {navItems.map((item) => {
+                const active = activeTab === item.id;
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                      active
+                        ? 'bg-brand-700 text-white shadow-sm'
+                        : 'text-slate-600 hover:bg-brand-50 hover:text-brand-800'
+                    }`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <Icon className="w-4 h-4 shrink-0" />
+                      {item.label}
+                    </span>
+                    {item.badge && (
+                      <span
+                        className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                          active ? 'bg-gold-400 text-slate-950' : 'bg-rose-500 text-white'
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          <Link
+            to="/"
+            className="text-center text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 py-2.5 rounded-xl transition-colors"
+          >
+            ← Back to Customer Store
+          </Link>
+        </aside>
+
+        {/* Independently Scrollable Main Panel */}
+        <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
+          {/* Store Banner + Period Filter */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-white rounded-2xl border border-slate-100 p-3.5 sm:px-5 sm:py-4 shadow-card flex items-center justify-between sm:min-w-[340px]">
+              <div className="flex items-center gap-3">
+                <img
+                  src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=160&q=80"
+                  alt="Varahi Electronics"
+                  className="w-11 h-11 rounded-full object-cover border border-slate-200"
+                />
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <h1 className="text-sm sm:text-base font-extrabold text-slate-900">
+                      Varahi Electronics
+                    </h1>
+                    <span className="inline-flex items-center gap-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                      <CheckCircle2 className="w-3 h-3" /> Verified
+                    </span>
+                  </div>
+                  <p className="text-[11px] sm:text-xs text-slate-500">Electronics | ID: VND10234</p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-slate-400" />
+            </div>
+
+            <div className="inline-flex items-center relative self-start sm:self-center">
+              <select
+                value={period}
+                onChange={(e) => setPeriod(e.target.value as typeof period)}
+                className="appearance-none bg-white border border-slate-200 rounded-full pl-4 pr-9 py-2 text-xs font-bold text-slate-700 outline-none shadow-sm"
+              >
+                <option>Today</option>
+                <option>This Week</option>
+                <option>This Month</option>
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-500 absolute right-3 pointer-events-none" />
+            </div>
+          </div>
+
+          {activeTab === 'home' && (
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-6 items-start">
+              {/* Left 7 Cols: KPIs + Wallet + Quick Actions */}
+              <div className="xl:col-span-7 space-y-4 sm:space-y-6">
+                <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+                  <div className="bg-white rounded-2xl border border-slate-100 p-3 sm:p-5 shadow-card text-center">
+                    <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6 text-amber-500 mx-auto mb-1.5" />
+                    <p className="text-base sm:text-2xl font-extrabold text-slate-900 tabular-nums">
+                      {metrics.sales}
+                    </p>
+                    <p className="text-[11px] sm:text-xs text-slate-500 font-medium">Sales</p>
+                  </div>
+                  <div className="bg-white rounded-2xl border border-slate-100 p-3 sm:p-5 shadow-card text-center">
+                    <Package className="w-5 h-5 sm:w-6 sm:h-6 text-brand-700 mx-auto mb-1.5" />
+                    <p className="text-base sm:text-2xl font-extrabold text-slate-900 tabular-nums">
+                      {metrics.orders}
+                    </p>
+                    <p className="text-[11px] sm:text-xs text-slate-500 font-medium">Orders</p>
+                  </div>
+                  <div className="bg-white rounded-2xl border border-slate-100 p-3 sm:p-5 shadow-card text-center">
+                    <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6 text-rose-500 mx-auto mb-1.5" />
+                    <p className="text-base sm:text-2xl font-extrabold text-slate-900 tabular-nums">
+                      {metrics.earnings}
+                    </p>
+                    <p className="text-[10.5px] sm:text-xs text-slate-500 font-medium leading-tight">
+                      Earnings (Net)
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl bg-gradient-to-r from-[#EFEAFF] to-[#F6F3FF] border border-brand-100 p-4 sm:p-6 flex items-center justify-between shadow-sm">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                      <Wallet className="w-5 h-5 sm:w-6 sm:h-6" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-slate-600">Wallet Balance</p>
+                      <p className="text-xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">
+                        ₹{walletBal.toLocaleString('en-IN')}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleWithdraw}
+                    className="bg-white hover:bg-brand-700 hover:text-white text-brand-800 font-bold text-xs sm:text-sm px-4 sm:px-6 py-2 sm:py-2.5 rounded-full border border-brand-200 shadow-sm transition-colors"
+                  >
+                    Withdraw
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('orders')}
+                    className="relative bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 shadow-card text-center hover:border-brand-200 transition-colors"
+                  >
+                    <span className="absolute top-2.5 right-3 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center">
+                      5
+                    </span>
+                    <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-2">
+                      <Package className="w-5 h-5" />
+                    </div>
+                    <span className="text-xs sm:text-sm font-extrabold text-slate-800">
+                      New Orders
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('products')}
+                    className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 shadow-card text-center hover:border-brand-200 transition-colors"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center mx-auto mb-2">
+                      <Box className="w-5 h-5" />
+                    </div>
+                    <span className="text-xs sm:text-sm font-extrabold text-slate-800">
+                      Manage Products
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => showToast('Active vendor promo: VARAHI50', 'info')}
+                    className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 shadow-card text-center hover:border-brand-200 transition-colors"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-2">
+                      <Tag className="w-5 h-5" />
+                    </div>
+                    <span className="text-xs sm:text-sm font-extrabold text-slate-800">
+                      Offers &amp; Discounts
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => showToast('Sales report exported for ' + period, 'info')}
+                    className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 shadow-card text-center hover:border-brand-200 transition-colors"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-2">
+                      <BarChart3 className="w-5 h-5" />
+                    </div>
+                    <span className="text-xs sm:text-sm font-extrabold text-slate-800">Reports</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Right 5 Cols: Recent Orders */}
+              <div className="xl:col-span-5 bg-white lg:rounded-3xl lg:border lg:border-slate-100 lg:p-6 lg:shadow-card space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm sm:text-base font-extrabold text-slate-900">Recent Orders</h2>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('orders')}
+                    className="text-xs font-bold text-brand-700"
+                  >
+                    View All &gt;
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  {[
+                    {
+                      id: 'VH48291',
+                      meta: '2 items • ₹1,999',
+                      time: 'Just now',
+                      status: 'New Order',
+                      statusClass: 'bg-emerald-50 text-emerald-700',
+                      img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=120&q=80',
+                    },
+                    {
+                      id: 'VH48284',
+                      meta: '1 item • ₹18,999',
+                      time: '18 mins ago',
+                      status: 'Packed',
+                      statusClass: 'bg-brand-50 text-brand-700',
+                      img: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=120&q=80',
+                    },
+                    {
+                      id: 'VH48270',
+                      meta: '1 item • ₹2,799',
+                      time: '1 hr ago',
+                      status: 'Dispatched',
+                      statusClass: 'bg-amber-50 text-amber-700',
+                      img: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=120&q=80',
+                    },
+                  ].map((o, idx) => (
+                    <div
+                      key={o.id}
+                      className={`bg-white lg:bg-slate-50/70 rounded-2xl border border-slate-100 p-3.5 shadow-card lg:shadow-none flex items-center justify-between gap-3 ${
+                        idx > 0 ? 'hidden lg:flex' : ''
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={o.img}
+                          alt={o.id}
+                          className="w-11 h-11 rounded-xl object-cover bg-slate-100"
+                        />
+                        <div>
+                          <p className="text-xs sm:text-sm font-extrabold text-slate-900">
+                            Order #{o.id}
+                          </p>
+                          <p className="text-[11px] text-slate-500">{o.meta}</p>
+                        </div>
+                      </div>
+                      <div className="text-right space-y-1">
+                        <p className="text-[10px] text-slate-400">{o.time}</p>
+                        <span
+                          className={`inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full ${o.statusClass}`}
+                        >
+                          {o.status}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'products' && (
+            <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-extrabold text-slate-900">
+                  Manage Store Products ({vendorProducts.length})
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => showToast('Product editor ready', 'info')}
+                  className="inline-flex items-center gap-1.5 bg-brand-700 text-white text-xs font-bold px-4 py-2 rounded-xl"
+                >
+                  <Plus className="w-4 h-4" /> Add Product
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {vendorProducts.map((p) => (
+                  <div
+                    key={p.id}
+                    className="border border-slate-100 rounded-2xl p-4 flex items-center gap-3"
+                  >
+                    <img
+                      src={p.images[0]}
+                      alt={p.name}
+                      className="w-14 h-14 rounded-xl object-cover bg-slate-100"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-extrabold text-slate-900 truncate">{p.name}</p>
+                      <p className="text-xs font-bold text-brand-700 mt-0.5">
+                        ₹{p.price.toLocaleString('en-IN')}
+                      </p>
+                      <p className="text-[11px] text-emerald-700 font-semibold">
+                        Stock: {p.stock} units
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'orders' && (
+            <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
+              <h2 className="text-lg font-extrabold text-slate-900">Vendor Orders Queue</h2>
+              <div className="space-y-3">
+                {['VH48291', 'VH48284', 'VH48270', 'VH48261', 'VH48252'].map((oid, idx) => (
+                  <div
+                    key={oid}
+                    className="p-4 rounded-2xl border border-slate-100 flex flex-wrap items-center justify-between gap-3"
+                  >
+                    <div>
+                      <p className="font-extrabold text-sm text-slate-900">Order #{oid}</p>
+                      <p className="text-xs text-slate-500">
+                        Customer: Arjun Menon • Thrissur
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => showToast(`Order #${oid} marked Ready for Pickup`)}
+                      className="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-4 py-2 rounded-xl"
+                    >
+                      {idx === 0 ? 'Accept Order' : 'Mark Ready'}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'wallet' && (
+            <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4 max-w-2xl">
+              <h2 className="text-lg font-extrabold text-slate-900">Vendor Payout Wallet</h2>
+              <div className="rounded-2xl bg-gradient-to-r from-[#EFEAFF] to-[#F6F3FF] border border-brand-100 p-6 flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-semibold text-slate-600">Available Settlement Balance</p>
+                  <p className="text-3xl font-extrabold text-slate-900 mt-1 tabular-nums">
+                    ₹{walletBal.toLocaleString('en-IN')}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleWithdraw}
+                  className="bg-brand-700 text-white font-bold text-xs px-5 py-2.5 rounded-full"
+                >
+                  Withdraw ₹5,000
+                </button>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'profile' && (
+            <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-3 max-w-2xl">
+              <h2 className="text-lg font-extrabold text-slate-900">Store Profile</h2>
+              <p className="text-sm text-slate-600">
+                <strong>Store Name:</strong> Varahi Electronics (Verified Partner)
+              </p>
+              <p className="text-sm text-slate-600">
+                <strong>Vendor ID:</strong> VND10234
+              </p>
+              <p className="text-sm text-slate-600">
+                <strong>Location:</strong> MG Road, Thrissur, Kerala
+              </p>
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* Fixed Mobile-Only Bottom Nav */}
+      <nav className="lg:hidden shrink-0 bg-white border-t border-slate-200 px-3 py-1.5 flex items-center justify-around z-30">
+        {navItems.map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-semibold ${
+                active ? 'text-brand-800 font-bold' : 'text-slate-500'
+              }`}
+            >
+              <tab.icon className={`w-5 h-5 ${active ? 'fill-brand-700 text-brand-700' : ''}`} />
+              <span>{tab.id === 'home' ? 'Home' : tab.id === 'profile' ? 'Profile' : tab.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+};

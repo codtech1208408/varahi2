@@ -1,0 +1,722 @@
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Check,
+  ShieldCheck,
+  Truck,
+  Headphones,
+  Store,
+  MousePointerClick,
+  Sparkles,
+  Flame,
+  Utensils,
+  Zap,
+  Tag,
+  Heart,
+  Smartphone,
+  Receipt,
+  LayoutGrid,
+  Car,
+  Shirt,
+  ShoppingBasket,
+} from 'lucide-react';
+import { CATEGORIES } from '../data/categories';
+import { PRODUCTS } from '../data/products';
+import { RESTAURANTS } from '../data/restaurants';
+import { COUPONS } from '../data/vendors';
+import { ProductCard } from '../components/common/ProductCard';
+import { RestaurantCard } from '../components/common/RestaurantCard';
+import { SmartImage } from '../components/common/SmartImage';
+import { useStore } from '../context/StoreContext';
+
+const HERO_SLIDES = [
+  {
+    id: 'slide-1',
+    badge: 'MEGA SHOPPING SALE',
+    title: 'Up to 70% OFF Across Electronics, Fashion & Auto',
+    subtitle:
+      'Shop directly from verified local & national vendors with instant checkout, buyer protection, and express doorstep delivery.',
+    ctaPrimary: { label: 'Shop Now', to: '/category/electronics' },
+    ctaSecondary: { label: 'Explore Categories', to: '/categories' },
+    gradient: 'from-brand-950 via-brand-800 to-purple-700',
+    image:
+      'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1000&q=80',
+    highlight: 'Extra ₹250 OFF with code VARAHI50',
+  },
+  {
+    id: 'slide-2',
+    badge: 'EXPRESS FOOD DELIVERY',
+    title: 'Craving Something Delicious? Delivered in 25 Mins!',
+    subtitle:
+      'Explore top-rated biryanis, woodfire pizzas, healthy bowls & South Indian classics hot from neighborhood kitchens.',
+    ctaPrimary: { label: 'Order Food Now', to: '/category/food' },
+    ctaSecondary: { label: 'View Restaurants', to: '/category/food' },
+    gradient: 'from-orange-700 via-rose-700 to-brand-900',
+    image:
+      'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=80',
+    highlight: '25% OFF on Food • Code FOODIE25',
+  },
+  {
+    id: 'slide-3',
+    badge: 'RECHARGE & UTILITY HUB',
+    title: 'Zero-Fee Mobile Recharge, DTH & Electricity Bills',
+    subtitle:
+      'Pay Jio, Airtel, Vi, KSEB & broadband bills in 10 seconds and earn instant cashback directly in your VARAHI Wallet.',
+    ctaPrimary: { label: 'Pay Bills Now', to: '/recharge-bills' },
+    ctaSecondary: { label: 'View Offers', to: '/offers' },
+    gradient: 'from-indigo-950 via-brand-800 to-teal-700',
+    image:
+      'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1000&q=80',
+    highlight: 'Up to ₹50 Cashback on First Bill Payment',
+  },
+];
+
+export const HomePage: React.FC = () => {
+  const { showToast, isInWishlist, toggleWishlist } = useStore();
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [trendingTab, setTrendingTab] = useState<'all' | 'electronics' | 'grocery' | 'automobiles' | 'fashion'>('all');
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
+
+  const mobileCategories = [
+    {
+      label: 'Electronics',
+      to: '/category/electronics',
+      icon: Headphones,
+      iconColor: 'text-indigo-700',
+      iconBg: 'bg-indigo-50',
+    },
+    {
+      label: 'Grocery',
+      to: '/category/grocery',
+      icon: ShoppingBasket,
+      iconColor: 'text-emerald-600',
+      iconBg: 'bg-emerald-50',
+    },
+    {
+      label: 'Fashion',
+      to: '/category/fashion',
+      icon: Shirt,
+      iconColor: 'text-pink-600',
+      iconBg: 'bg-pink-50',
+    },
+    {
+      label: 'Automobiles',
+      to: '/category/automobiles',
+      icon: Car,
+      iconColor: 'text-sky-600',
+      iconBg: 'bg-sky-50',
+    },
+    {
+      label: 'Food & Restaurants',
+      to: '/category/food',
+      icon: Utensils,
+      iconColor: 'text-amber-600',
+      iconBg: 'bg-amber-50',
+    },
+    {
+      label: 'Recharge',
+      to: '/recharge-bills',
+      icon: Smartphone,
+      iconColor: 'text-rose-600',
+      iconBg: 'bg-rose-50',
+    },
+    {
+      label: 'Bill Payments',
+      to: '/recharge-bills',
+      icon: Receipt,
+      iconColor: 'text-brand-700',
+      iconBg: 'bg-brand-50',
+    },
+    {
+      label: 'All Categories',
+      to: '/categories',
+      icon: LayoutGrid,
+      iconColor: 'text-brand-700',
+      iconBg: 'bg-purple-100',
+    },
+  ];
+
+  const mobileDeals = [
+    {
+      id: 'prod-elec-1',
+      to: '/product/prod-elec-1',
+      title: 'Smartphone 5G (128 GB)',
+      price: 18999,
+      originalPrice: 24999,
+      discount: '24% OFF',
+      image:
+        'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=400&q=80',
+    },
+    {
+      id: 'prod-groc-1',
+      to: '/product/prod-groc-1',
+      title: 'Aashirvaad Atta (5 kg)',
+      price: 249,
+      originalPrice: 310,
+      discount: '20% OFF',
+      image:
+        'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80',
+    },
+    {
+      id: 'food-201',
+      to: '/restaurant/rest-2',
+      title: 'Cheese Burger (Veg)',
+      price: 149,
+      originalPrice: 199,
+      discount: '25% OFF',
+      image:
+        'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400&q=80',
+    },
+  ];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const slide = HERO_SLIDES[activeSlide];
+  const popularProducts = PRODUCTS.filter((p) => p.isPopular).slice(0, 8);
+  const trendingProducts = PRODUCTS.filter((p) =>
+    trendingTab === 'all' ? p.isTrending : p.category === trendingTab
+  ).slice(0, 4);
+
+  const handleCopyCoupon = (code: string) => {
+    navigator.clipboard?.writeText(code).catch(() => {});
+    setCopiedCode(code);
+    showToast(`Coupon code ${code} copied to clipboard!`);
+    setTimeout(() => setCopiedCode(null), 2000);
+  };
+
+  return (
+    <div className="space-y-8 sm:space-y-12 pb-8">
+      {/* MOBILE-ONLY APP-STYLE VIEW (Matches Reference Screen 1) */}
+      <div className="sm:hidden px-4 pt-3 space-y-5">
+        {/* Compact Mega Shopping Sale Banner */}
+        <Link
+          to={slide.ctaPrimary.to}
+          className="block relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#4C1D95] via-[#6D28D9] to-[#7C3AED] text-white p-4 shadow-lg"
+        >
+          <div className="relative z-10 flex items-center justify-between gap-3">
+            <div className="space-y-1.5 max-w-[60%]">
+              <h1 className="text-xl font-extrabold leading-tight tracking-tight">
+                Mega
+                <br />
+                <span className="text-pink-200">Shopping Sale</span>
+              </h1>
+              <span className="inline-block bg-gold-400 text-slate-950 text-[11px] font-extrabold px-3 py-1 rounded-full shadow-sm">
+                Up to 70% OFF
+              </span>
+              <p className="text-[10px] text-brand-100 font-medium pt-0.5">
+                Electronics • Fashion • Home • More
+              </p>
+            </div>
+
+            <div className="relative w-28 h-24 shrink-0 flex items-center justify-center">
+              <img
+                src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=360&q=80"
+                alt="Mega Shopping Sale"
+                className="w-28 h-24 object-cover rounded-xl shadow-md border border-white/20"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center gap-1.5 mt-3">
+            {[0, 1, 2, 3, 4, 5].map((dot) => (
+              <span
+                key={dot}
+                className={`h-1.5 rounded-full transition-all ${
+                  dot === activeSlide % 6 ? 'w-3.5 bg-white' : 'w-1.5 bg-white/40'
+                }`}
+              />
+            ))}
+          </div>
+        </Link>
+
+        {/* 4x2 Category Grid */}
+        <div className="grid grid-cols-4 gap-2.5">
+          {mobileCategories.map((cat) => {
+            const Icon = cat.icon;
+            return (
+              <Link
+                key={cat.label}
+                to={cat.to}
+                className="bg-white rounded-2xl border border-slate-100 shadow-card py-2.5 px-1.5 flex flex-col items-center text-center active:scale-95 transition-transform"
+              >
+                <div
+                  className={`w-11 h-11 rounded-xl ${cat.iconBg} ${cat.iconColor} flex items-center justify-center mb-1.5`}
+                >
+                  <Icon className="w-6 h-6" />
+                </div>
+                <span className="text-[10.5px] font-bold text-slate-800 leading-tight line-clamp-2">
+                  {cat.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Deals for You (3-Column Strip) */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-extrabold text-slate-900">Deals for You</h2>
+            <Link to="/offers" className="text-xs font-bold text-brand-700">
+              View All &gt;
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2.5">
+            {mobileDeals.map((deal) => {
+              const saved = isInWishlist(deal.id);
+              return (
+                <Link
+                  key={deal.id}
+                  to={deal.to}
+                  className="bg-white rounded-2xl border border-slate-100 shadow-card p-2 flex flex-col relative"
+                >
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      toggleWishlist(deal.id);
+                    }}
+                    aria-label="Toggle wishlist"
+                    className="absolute top-1.5 right-1.5 z-10 w-6 h-6 rounded-full bg-white/90 flex items-center justify-center shadow-sm"
+                  >
+                    <Heart
+                      className={`w-3.5 h-3.5 ${
+                        saved ? 'fill-rose-500 text-rose-500' : 'text-slate-400'
+                      }`}
+                    />
+                  </button>
+
+                  <div className="aspect-square rounded-xl overflow-hidden bg-slate-50 mb-2">
+                    <SmartImage src={deal.image} alt={deal.title} className="w-full h-full" />
+                  </div>
+
+                  <p className="text-[11px] font-bold text-slate-900 leading-tight line-clamp-2 min-h-[28px]">
+                    {deal.title}
+                  </p>
+
+                  <div className="flex items-baseline gap-1 mt-1">
+                    <span className="text-xs font-extrabold text-slate-900 tabular-nums">
+                      ₹{deal.price.toLocaleString('en-IN')}
+                    </span>
+                    <span className="text-[9.5px] text-slate-400 line-through tabular-nums">
+                      ₹{deal.originalPrice.toLocaleString('en-IN')}
+                    </span>
+                  </div>
+
+                  <span className="mt-1.5 inline-block text-center bg-gradient-to-r from-amber-300 to-gold-400 text-slate-950 text-[9.5px] font-extrabold py-0.5 px-1.5 rounded-full">
+                    {deal.discount}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* 1. DESKTOP/TABLET HERO SECTION */}
+      <section className="hidden sm:block max-w-7xl mx-auto px-4 sm:px-6 pt-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Main Banner Slider */}
+          <div
+            className={`lg:col-span-8 relative rounded-3xl overflow-hidden bg-gradient-to-br ${slide.gradient} text-white shadow-xl min-h-[360px] sm:min-h-[410px] flex items-center`}
+          >
+            <div className="absolute inset-0 opacity-20">
+              <SmartImage src={slide.image} alt={slide.title} className="w-full h-full object-cover" />
+            </div>
+            <div className="absolute inset-0 bg-gradient-to-r from-brand-950/90 via-brand-900/75 to-transparent" />
+
+            <div className="relative z-10 p-6 sm:p-10 max-w-xl space-y-4">
+              <span className="inline-flex items-center gap-1.5 bg-gold-400 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full tracking-wide">
+                <Sparkles className="w-3.5 h-3.5" />
+                {slide.badge}
+              </span>
+
+              <h1 className="text-2xl sm:text-4xl font-extrabold leading-[1.15] tracking-tight">
+                {slide.title}
+              </h1>
+
+              <p className="text-sm sm:text-base text-brand-100 leading-relaxed">
+                {slide.subtitle}
+              </p>
+
+              <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-gold-300">
+                <Tag className="w-3.5 h-3.5" />
+                {slide.highlight}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Link
+                  to={slide.ctaPrimary.to}
+                  className="inline-flex items-center gap-2 bg-gold-400 hover:bg-gold-300 text-slate-950 font-extrabold text-sm px-6 py-3 rounded-xl shadow-lg transition-all"
+                >
+                  {slide.ctaPrimary.label}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to={slide.ctaSecondary.to}
+                  className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white font-bold text-sm px-5 py-3 rounded-xl transition-all"
+                >
+                  {slide.ctaSecondary.label}
+                </Link>
+              </div>
+            </div>
+
+            {/* Slider Controls */}
+            <div className="absolute bottom-5 right-5 flex items-center gap-2 z-10">
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
+                }
+                aria-label="Previous slide"
+                className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md flex items-center justify-center transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
+                aria-label="Next slide"
+                className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md flex items-center justify-center transition-colors"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Dots */}
+            <div className="absolute bottom-5 left-6 sm:left-10 flex items-center gap-1.5 z-10">
+              {HERO_SLIDES.map((s, idx) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setActiveSlide(idx)}
+                  aria-label={`Go to slide ${idx + 1}`}
+                  className={`h-2 rounded-full transition-all ${
+                    idx === activeSlide ? 'w-7 bg-gold-400' : 'w-2 bg-white/40 hover:bg-white/70'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Right Quick Promo Cards */}
+          <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-5">
+            <Link
+              to="/category/grocery"
+              className="group relative rounded-3xl overflow-hidden bg-gradient-to-br from-emerald-800 to-teal-700 text-white p-6 flex flex-col justify-between min-h-[175px] shadow-card hover:shadow-card-hover transition-all"
+            >
+              <div className="relative z-10">
+                <span className="inline-block bg-white/20 text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-2">
+                  15-MIN GROCERY
+                </span>
+                <h3 className="text-xl font-extrabold leading-snug">
+                  Farm Fresh Produce &amp; Daily Staples
+                </h3>
+                <p className="text-xs text-emerald-100 mt-1">Flat ₹100 OFF • Code FRESH100</p>
+              </div>
+              <span className="relative z-10 inline-flex items-center gap-1 text-xs font-bold text-gold-300 mt-4 group-hover:translate-x-1 transition-transform">
+                Order Groceries <ArrowRight className="w-3.5 h-3.5" />
+              </span>
+              <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-white/10" />
+            </Link>
+
+            <Link
+              to="/recharge-bills"
+              className="group relative rounded-3xl overflow-hidden bg-gradient-to-br from-brand-700 via-purple-700 to-indigo-800 text-white p-6 flex flex-col justify-between min-h-[175px] shadow-card hover:shadow-card-hover transition-all"
+            >
+              <div className="relative z-10">
+                <span className="inline-flex items-center gap-1 bg-gold-400 text-slate-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mb-2">
+                  <Zap className="w-3 h-3" /> INSTANT PAY
+                </span>
+                <h3 className="text-xl font-extrabold leading-snug">
+                  Mobile Recharge, DTH &amp; Electricity Bills
+                </h3>
+                <p className="text-xs text-brand-100 mt-1">Earn instant wallet cashback</p>
+              </div>
+              <span className="relative z-10 inline-flex items-center gap-1 text-xs font-bold text-gold-300 mt-4 group-hover:translate-x-1 transition-transform">
+                Pay in 10 Seconds <ArrowRight className="w-3.5 h-3.5" />
+              </span>
+              <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-white/10" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. CATEGORIES SECTION (Desktop/Tablet) */}
+      <section className="hidden sm:block max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+              Explore Categories
+            </h2>
+            <p className="text-sm text-slate-500 mt-0.5">
+              Everything you need across multi-vendor retail, dining &amp; utility services
+            </p>
+          </div>
+          <Link
+            to="/categories"
+            className="inline-flex items-center gap-1 text-sm font-bold text-brand-700 hover:text-brand-900 shrink-0"
+          >
+            All Categories <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3.5">
+          {CATEGORIES.map((cat) => {
+            const target =
+              cat.slug === 'recharge-bills' ? '/recharge-bills' : `/category/${cat.slug}`;
+            return (
+              <Link
+                key={cat.slug}
+                to={target}
+                className="group bg-white rounded-2xl border border-slate-100 p-3 shadow-card hover:shadow-card-hover hover:border-brand-200 hover:-translate-y-0.5 transition-all flex flex-col items-center text-center"
+              >
+                <div className="w-16 h-16 rounded-2xl overflow-hidden mb-3 ring-2 ring-brand-50 group-hover:ring-brand-200 transition-all">
+                  <SmartImage
+                    src={cat.image}
+                    alt={cat.shortName}
+                    className="w-full h-full group-hover:scale-110 transition-transform duration-300"
+                  />
+                </div>
+                <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-brand-700 leading-tight">
+                  {cat.shortName}
+                </h3>
+                <p className="text-[11px] text-slate-400 mt-1 line-clamp-1">{cat.itemCount}</p>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 3. POPULAR PRODUCTS (Desktop/Tablet) */}
+      <section className="hidden sm:block max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex items-end justify-between gap-4 mb-6">
+          <div>
+            <span className="text-xs font-extrabold uppercase tracking-wider text-brand-700">
+              Deals for You
+            </span>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">
+              Popular Products
+            </h2>
+          </div>
+          <Link
+            to="/search"
+            className="inline-flex items-center gap-1 text-sm font-bold text-brand-700 hover:text-brand-900"
+          >
+            View All <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {popularProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      </section>
+
+      {/* 4. POPULAR RESTAURANTS */}
+      <section className="bg-gradient-to-b from-brand-50/70 to-transparent py-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="flex items-end justify-between gap-4 mb-6">
+            <div>
+              <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-amber-700">
+                <Utensils className="w-3.5 h-3.5" /> Hot &amp; Fresh Delivery
+              </span>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">
+                Popular Restaurants Near You
+              </h2>
+            </div>
+            <Link
+              to="/category/food"
+              className="inline-flex items-center gap-1 text-sm font-bold text-brand-700 hover:text-brand-900"
+            >
+              Explore Food <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {RESTAURANTS.map((rest) => (
+              <RestaurantCard key={rest.id} restaurant={rest} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. TRENDING PRODUCTS */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-rose-600">
+              <Flame className="w-3.5 h-3.5" /> Best Sellers
+            </span>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">
+              Trending Now on VARAHI
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            {[
+              { id: 'all', label: 'All' },
+              { id: 'electronics', label: 'Electronics' },
+              { id: 'grocery', label: 'Grocery' },
+              { id: 'automobiles', label: 'Automobiles' },
+              { id: 'fashion', label: 'Fashion' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setTrendingTab(tab.id as typeof trendingTab)}
+                className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                  trendingTab === tab.id
+                    ? 'bg-brand-700 text-white shadow-sm'
+                    : 'bg-white text-slate-600 border border-slate-200 hover:border-brand-300'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {trendingProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      </section>
+
+      {/* 6. SPECIAL OFFERS & COUPONS */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="rounded-3xl bg-gradient-to-r from-brand-900 via-brand-800 to-purple-800 text-white p-6 sm:p-10 shadow-xl">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+            <div>
+              <span className="inline-block bg-gold-400 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full mb-2">
+                EXCLUSIVE COUPONS
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold">
+                Special Offers &amp; Instant Savings
+              </h2>
+              <p className="text-sm text-brand-100 mt-1">
+                Tap any coupon code to copy and apply at checkout for instant savings.
+              </p>
+            </div>
+            <Link
+              to="/offers"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-gold-300 hover:text-gold-200"
+            >
+              View All Offers <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {COUPONS.map((coupon) => (
+              <div
+                key={coupon.code}
+                className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex flex-col justify-between"
+              >
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-gold-300">
+                    {coupon.categoryLabel}
+                  </span>
+                  <h3 className="text-base font-extrabold text-white mt-1">{coupon.title}</h3>
+                  <p className="text-xs text-brand-100 mt-1 leading-relaxed">
+                    {coupon.description}
+                  </p>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-white/15 flex items-center justify-between gap-2">
+                  <code className="text-xs font-extrabold tracking-widest bg-white/15 px-2.5 py-1.5 rounded-lg text-gold-300">
+                    {coupon.code}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyCoupon(coupon.code)}
+                    className="inline-flex items-center gap-1 text-xs font-bold bg-white text-brand-900 hover:bg-gold-300 px-3 py-1.5 rounded-lg transition-colors"
+                  >
+                    {copiedCode === coupon.code ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" /> Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" /> Copy
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. WHY CHOOSE US */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="text-center max-w-2xl mx-auto mb-8">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+            Why Millions Shop &amp; Dine with VARAHI
+          </h2>
+          <p className="text-sm text-slate-500 mt-1">
+            Built for speed, transparency, and reliable service across every category.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          {[
+            {
+              icon: Store,
+              title: 'Multiple Verified Vendors',
+              desc: 'Quality-checked local stores & national brands in one cart.',
+              bg: 'bg-brand-50 text-brand-700',
+            },
+            {
+              icon: MousePointerClick,
+              title: 'Easy Ordering',
+              desc: 'Seamless search, variant selection & 3-step checkout.',
+              bg: 'bg-amber-50 text-amber-700',
+            },
+            {
+              icon: ShieldCheck,
+              title: 'Secure Payments',
+              desc: 'UPI, Cards, NetBanking, Wallet & Cash on Delivery.',
+              bg: 'bg-emerald-50 text-emerald-700',
+            },
+            {
+              icon: Truck,
+              title: 'Fast Delivery',
+              desc: '15-min grocery, hot food & live GPS rider tracking.',
+              bg: 'bg-sky-50 text-sky-700',
+            },
+            {
+              icon: Headphones,
+              title: '24/7 Customer Support',
+              desc: 'Instant ticket resolution & hassle-free returns.',
+              bg: 'bg-rose-50 text-rose-700',
+            },
+          ].map((item) => (
+            <div
+              key={item.title}
+              className="bg-white rounded-2xl border border-slate-100 p-5 shadow-card text-center flex flex-col items-center"
+            >
+              <div className={`w-12 h-12 rounded-2xl ${item.bg} flex items-center justify-center mb-3`}>
+                <item.icon className="w-6 h-6" />
+              </div>
+              <h3 className="text-sm font-extrabold text-slate-900">{item.title}</h3>
+              <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">{item.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+};
