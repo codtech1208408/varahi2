@@ -4,8 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ChevronRight,
-  ChevronDown,
-  Globe,
   User,
   UserPlus,
   Store,
@@ -24,8 +22,6 @@ import { SmartImage } from '../components/common/SmartImage';
 type AuthView = 'welcome' | 'customer' | 'partner';
 type CustomerMode = 'login' | 'email' | 'register' | 'forgot';
 type PartnerRole = 'vendor' | 'rider';
-
-const LANGUAGES = ['English', 'മലയാളം', 'हिन्दी', 'தமிழ்'];
 
 const GoogleIcon = () => (
   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -69,8 +65,6 @@ export const AuthPage: React.FC = () => {
   const { loginUser, showToast } = useStore();
 
   const [view, setView] = useState<AuthView>('welcome');
-  const [language, setLanguage] = useState('English');
-  const [langMenuOpen, setLangMenuOpen] = useState(false);
 
   // Customer Auth State
   const [customerMode, setCustomerMode] = useState<CustomerMode>('login');
@@ -166,7 +160,7 @@ export const AuthPage: React.FC = () => {
   if (view === 'welcome') {
     return (
       <div className="flex-1 overflow-y-auto overflow-x-hidden bg-white flex flex-col">
-        {/* Top Bar: Back to Store + Language Dropdown */}
+        {/* Top Bar: Back to Store */}
         <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-4 flex items-center justify-between">
           <Link
             to="/"
@@ -175,41 +169,6 @@ export const AuthPage: React.FC = () => {
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Home</span>
           </Link>
-
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setLangMenuOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 bg-white border border-slate-200 hover:border-brand-300 rounded-full px-3.5 py-1.5 text-xs font-bold text-slate-800 shadow-sm"
-            >
-              <Globe className="w-3.5 h-3.5 text-brand-700" />
-              <span>{language}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
-            </button>
-
-            {langMenuOpen && (
-              <div className="absolute right-0 mt-1.5 w-36 bg-white rounded-2xl border border-slate-100 shadow-xl py-1 z-30">
-                {LANGUAGES.map((lang) => (
-                  <button
-                    key={lang}
-                    type="button"
-                    onClick={() => {
-                      setLanguage(lang);
-                      setLangMenuOpen(false);
-                      showToast(`Language set to ${lang}`, 'info');
-                    }}
-                    className={`w-full text-left px-3.5 py-2 text-xs font-bold ${
-                      language === lang
-                        ? 'bg-brand-50 text-brand-800'
-                        : 'text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    {lang}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
 
         {/* Center Brand & Role Cards */}
