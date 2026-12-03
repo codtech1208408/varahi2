@@ -250,7 +250,7 @@ export const SearchResultsPage: React.FC = () => {
               <h2 className="text-lg font-extrabold text-slate-900 mb-4">
                 Products ({results.products.length})
               </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4">
                 {results.products.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}

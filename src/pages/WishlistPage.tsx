@@ -46,7 +46,7 @@ export const WishlistPage: React.FC = () => {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4">
           {savedProducts.map((product) => {
             const discount = Math.round(
               ((product.originalPrice - product.price) / product.originalPrice) * 100
@@ -54,69 +54,81 @@ export const WishlistPage: React.FC = () => {
             return (
               <div
                 key={product.id}
-                className="bg-white rounded-2xl border border-slate-100 shadow-card overflow-hidden flex flex-col"
+                className="bg-white rounded-2xl border border-slate-100 shadow-card p-2.5 sm:p-3 flex flex-col"
               >
-                <Link to={`/product/${product.id}`} className="relative aspect-[4/3] block">
+                <Link
+                  to={`/product/${product.id}`}
+                  className="relative aspect-square rounded-xl overflow-hidden bg-slate-50 mb-2.5 block"
+                >
                   <SmartImage src={product.images[0]} alt={product.name} className="w-full h-full" />
-                  {discount > 0 && (
-                    <span className="absolute top-3 left-3 bg-brand-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
-                      {discount}% OFF
-                    </span>
-                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      toggleWishlist(product.id);
+                    }}
+                    aria-label="Remove from wishlist"
+                    className="absolute top-2 right-2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white text-rose-500 flex items-center justify-center shadow-sm"
+                  >
+                    <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" />
+                  </button>
                 </Link>
-                <div className="p-4 flex flex-col flex-1">
-                  <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
-                    <span className="truncate">{product.vendorName}</span>
-                    <span className="inline-flex items-center gap-1 font-bold text-slate-700">
-                      <Star className="w-3.5 h-3.5 fill-gold-400 text-gold-400" />
-                      {product.rating}
-                    </span>
-                  </div>
+                <div className="flex flex-col flex-1">
                   <Link
                     to={`/product/${product.id}`}
-                    className="font-bold text-sm text-slate-900 line-clamp-2 hover:text-brand-700 mb-3"
+                    className="font-bold text-xs sm:text-[13px] text-slate-900 line-clamp-2 min-h-[34px] hover:text-brand-700"
                   >
                     {product.name}
                   </Link>
-                  <div className="mt-auto space-y-3">
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-lg font-extrabold text-slate-900 tabular-nums">
+                  <div className="mt-1.5 flex items-center justify-between gap-1">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-sm sm:text-base font-extrabold text-slate-900 tabular-nums">
                         ₹{product.price.toLocaleString('en-IN')}
                       </span>
-                      <span className="text-xs text-slate-400 line-through tabular-nums">
+                      <span className="text-[11px] text-slate-400 line-through tabular-nums">
                         ₹{product.originalPrice.toLocaleString('en-IN')}
                       </span>
                     </div>
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          addToCart({
-                            itemType: 'product',
-                            productId: product.id,
-                            name: product.name,
-                            image: product.images[0],
-                            price: product.price,
-                            originalPrice: product.originalPrice,
-                            vendorId: product.vendorId,
-                            vendorName: product.vendorName,
-                            variantLabel: product.variants?.[0]?.label,
-                            category: product.category,
-                          });
-                        }}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold py-2.5 rounded-xl"
-                      >
-                        <ShoppingCart className="w-3.5 h-3.5" /> Add to Cart
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleWishlist(product.id)}
-                        aria-label="Remove from wishlist"
-                        className="p-2.5 rounded-xl border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                    <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-slate-600">
+                      <Star className="w-3 h-3 fill-gold-400 text-gold-400" />
+                      {product.rating}
+                    </span>
+                  </div>
+                  {discount > 0 && (
+                    <div className="mt-2 bg-gradient-to-r from-amber-300 to-gold-400 text-slate-950 text-[10.5px] font-extrabold py-1 px-2 rounded-full text-center">
+                      {discount}% OFF
                     </div>
+                  )}
+                  <div className="mt-2 pt-2 border-t border-slate-50 flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        addToCart({
+                          itemType: 'product',
+                          productId: product.id,
+                          name: product.name,
+                          image: product.images[0],
+                          price: product.price,
+                          originalPrice: product.originalPrice,
+                          vendorId: product.vendorId,
+                          vendorName: product.vendorName,
+                          variantLabel: product.variants?.[0]?.label,
+                          category: product.category,
+                        });
+                      }}
+                      className="flex-1 inline-flex items-center justify-center gap-1 bg-brand-700 hover:bg-brand-800 text-white text-[11px] font-bold py-1.5 rounded-xl"
+                    >
+                      <ShoppingCart className="w-3 h-3" /> Add to Cart
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleWishlist(product.id)}
+                      aria-label="Remove from wishlist"
+                      className="p-1.5 rounded-xl border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
               </div>
