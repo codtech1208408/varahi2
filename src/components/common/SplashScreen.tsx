@@ -1,22 +1,17 @@
 import React, { useEffect, useState } from 'react';
 
 export const SplashScreen: React.FC = () => {
-  const isPortalOrAdmin =
-    typeof window !== 'undefined' &&
-    (window.location.pathname.startsWith('/admin') ||
-      window.location.pathname.startsWith('/partner'));
-  const [visible, setVisible] = useState(!isPortalOrAdmin);
+  const [visible, setVisible] = useState(true);
   const [fadingOut, setFadingOut] = useState(false);
 
   useEffect(() => {
-    if (isPortalOrAdmin) return;
     const fadeTimer = setTimeout(() => setFadingOut(true), 1700);
     const hideTimer = setTimeout(() => setVisible(false), 2200);
     return () => {
       clearTimeout(fadeTimer);
       clearTimeout(hideTimer);
     };
-  }, [isPortalOrAdmin]);
+  }, []);
 
   if (!visible) return null;
 
