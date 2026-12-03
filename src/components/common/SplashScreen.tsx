@@ -23,12 +23,12 @@ export const SplashScreen: React.FC = () => {
       }}
       role="status"
       aria-label="Loading VAARAHI"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white px-6 transition-opacity duration-500 cursor-pointer ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-br from-[#F8F7FC] via-[#F3EEFF] to-[#EDE5FF] px-6 transition-opacity duration-500 cursor-pointer ${
         fadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
       {/* Subtle Brand Radial Backdrop */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(124,58,237,0.08)_0%,rgba(255,255,255,1)_70%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(124,58,237,0.14)_0%,transparent_65%)] pointer-events-none" />
 
       <div className="relative z-10 flex flex-col items-center">
         <img

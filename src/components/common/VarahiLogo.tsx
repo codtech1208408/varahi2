@@ -21,7 +21,7 @@ export const VarahiLogo: React.FC<VarahiLogoProps> = ({
     <div className="inline-flex items-center select-none">
       <div
         className={`shrink-0 flex items-center justify-center overflow-hidden ${
-          inverted ? 'bg-white rounded-2xl px-3.5 py-2 shadow-md' : ''
+          inverted ? 'bg-brand-50/95 rounded-2xl px-3.5 py-2 shadow-md' : ''
         }`}
       >
         <img
