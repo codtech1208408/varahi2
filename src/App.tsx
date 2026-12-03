@@ -22,7 +22,19 @@ import { InfoPage } from './pages/InfoPage';
 import { PartnerPortalPage } from './pages/PartnerPortalPage';
 import { PartnerVendorPage } from './pages/PartnerVendorPage';
 import { PartnerRiderPage } from './pages/PartnerRiderPage';
-import { AdminPage } from './pages/AdminPage';
+import { AdminProvider } from './admin/context/AdminContext';
+import { AdminLayout } from './admin/components/AdminLayout';
+import { AdminDashboardPage } from './admin/pages/AdminDashboardPage';
+import { AdminCustomersPage } from './admin/pages/AdminCustomersPage';
+import { AdminPartnersPage } from './admin/pages/AdminPartnersPage';
+import { AdminCatalogPage } from './admin/pages/AdminCatalogPage';
+import { AdminOrdersPage } from './admin/pages/AdminOrdersPage';
+import { AdminFinancePage } from './admin/pages/AdminFinancePage';
+import { AdminPromotionsPage } from './admin/pages/AdminPromotionsPage';
+import { AdminRechargePage } from './admin/pages/AdminRechargePage';
+import { AdminReportsPage } from './admin/pages/AdminReportsPage';
+import { AdminEngagementPage } from './admin/pages/AdminEngagementPage';
+import { AdminSettingsPage } from './admin/pages/AdminSettingsPage';
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
@@ -65,8 +77,29 @@ export function App() {
             <Route path="/partner" element={<PartnerPortalPage />} />
             <Route path="/partner/vendor" element={<PartnerVendorPage />} />
             <Route path="/partner/rider" element={<PartnerRiderPage />} />
-            <Route path="/admin" element={<AdminPage />} />
-            <Route path="/admin/*" element={<AdminPage />} />
+            <Route
+              path="/admin/*"
+              element={
+                <AdminProvider>
+                  <AdminLayout>
+                    <Routes>
+                      <Route index element={<AdminDashboardPage />} />
+                      <Route path="customers" element={<AdminCustomersPage />} />
+                      <Route path="partners" element={<AdminPartnersPage />} />
+                      <Route path="catalog" element={<AdminCatalogPage />} />
+                      <Route path="orders" element={<AdminOrdersPage />} />
+                      <Route path="finance" element={<AdminFinancePage />} />
+                      <Route path="promotions" element={<AdminPromotionsPage />} />
+                      <Route path="recharge" element={<AdminRechargePage />} />
+                      <Route path="reports" element={<AdminReportsPage />} />
+                      <Route path="engagement" element={<AdminEngagementPage />} />
+                      <Route path="settings" element={<AdminSettingsPage />} />
+                      <Route path="*" element={<AdminDashboardPage />} />
+                    </Routes>
+                  </AdminLayout>
+                </AdminProvider>
+              }
+            />
             <Route path="*" element={<HomePage />} />
           </Routes>
         </Layout>
