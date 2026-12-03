@@ -22,6 +22,7 @@ import { InfoPage } from './pages/InfoPage';
 import { PartnerPortalPage } from './pages/PartnerPortalPage';
 import { PartnerVendorPage } from './pages/PartnerVendorPage';
 import { PartnerRiderPage } from './pages/PartnerRiderPage';
+import { AdminPage } from './pages/AdminPage';
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
@@ -64,6 +65,7 @@ export function App() {
             <Route path="/partner" element={<PartnerPortalPage />} />
             <Route path="/partner/vendor" element={<PartnerVendorPage />} />
             <Route path="/partner/rider" element={<PartnerRiderPage />} />
+            <Route path="/admin" element={<AdminPage />} />
             <Route path="*" element={<HomePage />} />
           </Routes>
         </Layout>

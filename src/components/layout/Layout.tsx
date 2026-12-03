@@ -12,6 +12,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isStandaloneRoute =
     pathname.startsWith('/partner') ||
+    pathname.startsWith('/admin') ||
     pathname === '/auth' ||
     pathname === '/login' ||
     pathname === '/register';
