@@ -15,6 +15,9 @@ import {
   X,
   ExternalLink,
   Bell,
+  LogOut,
+  Lock,
+  Mail,
 } from 'lucide-react';
 import { VarahiLogo } from '../components/common/VarahiLogo';
 import { useStore } from '../context/StoreContext';
@@ -56,6 +59,9 @@ export const AdminPage: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<AdminPermission>('dashboard');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [adminSignedIn, setAdminSignedIn] = useState(true);
+  const [loginEmail, setLoginEmail] = useState('admin@vaarahi.in');
+  const [loginPassword, setLoginPassword] = useState('••••••••');
 
   // Admin State
   const [customers, setCustomers] = useState(INITIAL_ADMIN_CUSTOMERS);
@@ -105,6 +111,104 @@ export const AdminPage: React.FC = () => {
     setActiveTab(tab);
     setMobileNavOpen(false);
   };
+
+  const handleAdminLogout = () => {
+    setMobileNavOpen(false);
+    setAdminSignedIn(false);
+    showToast('Logged out of Admin Panel', 'info');
+  };
+
+  if (!adminSignedIn) {
+    return (
+      <div className="flex-1 overflow-y-auto bg-gradient-to-br from-[#F8F7FC] via-[#F3EEFF] to-[#EDE5FF] flex items-center justify-center p-4">
+        <div className="bg-white rounded-3xl border border-slate-100 shadow-2xl max-w-md w-full p-7 sm:p-8 space-y-6">
+          <div className="text-center space-y-2">
+            <div className="flex justify-center">
+              <VarahiLogo size="md" />
+            </div>
+            <span className="inline-block bg-brand-900 text-gold-300 text-[11px] font-extrabold px-3 py-1 rounded-full">
+              ADMIN PORTAL
+            </span>
+            <h1 className="text-2xl font-extrabold text-slate-900">Admin Sign In</h1>
+            <p className="text-xs text-slate-500">
+              Sign in with your administrator credentials to access the dashboard
+            </p>
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setAdminSignedIn(true);
+              setActiveTab('dashboard');
+              showToast(`Welcome back, ${currentAdmin.name}!`);
+            }}
+            className="space-y-3.5"
+          >
+            <div className="flex items-center gap-2.5 border border-slate-200 focus-within:border-brand-600 rounded-xl px-3.5 py-2.5">
+              <Mail className="w-4 h-4 text-brand-700 shrink-0" />
+              <input
+                type="email"
+                required
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                placeholder="Admin Email"
+                className="flex-1 text-sm outline-none bg-transparent"
+              />
+            </div>
+
+            <div className="flex items-center gap-2.5 border border-slate-200 focus-within:border-brand-600 rounded-xl px-3.5 py-2.5">
+              <Lock className="w-4 h-4 text-brand-700 shrink-0" />
+              <input
+                type="password"
+                required
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                placeholder="Password"
+                className="flex-1 text-sm outline-none bg-transparent"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="w-full bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-sm py-3 rounded-xl shadow-md transition-colors"
+            >
+              Sign In to Admin Dashboard
+            </button>
+          </form>
+
+          <div className="space-y-2 pt-2 border-t border-slate-100">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center">
+              Quick Role Sign-In
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {rbacMembers.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveAdminId(m.id);
+                    setActiveTab(m.permissions[0] || 'dashboard');
+                    setAdminSignedIn(true);
+                    showToast(`Signed in as ${m.name} (${m.role})`);
+                  }}
+                  className="text-left p-2.5 rounded-xl bg-brand-50/70 hover:bg-brand-100 border border-brand-100 transition-colors"
+                >
+                  <p className="text-xs font-extrabold text-brand-900 truncate">{m.role}</p>
+                  <p className="text-[10px] text-slate-500 truncate">{m.name}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="text-center">
+            <Link to="/" className="text-xs font-bold text-slate-500 hover:text-brand-700">
+              ← Back to Customer Store
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex-1 overflow-hidden bg-[#F8F7FC] flex flex-col">
@@ -171,6 +275,16 @@ export const AdminPage: React.FC = () => {
               <span className="hidden sm:inline">Customer Store</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
+
+            <button
+              type="button"
+              onClick={handleAdminLogout}
+              className="inline-flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-3 py-2 rounded-xl border border-rose-200 transition-colors"
+              aria-label="Logout"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
           </div>
         </div>
       </header>
@@ -212,9 +326,18 @@ export const AdminPage: React.FC = () => {
             })}
           </nav>
 
-          <div className="p-3.5 rounded-2xl bg-brand-50 border border-brand-100 text-xs space-y-1 mt-4">
-            <p className="font-extrabold text-brand-900">{currentAdmin.role}</p>
-            <p className="text-[11px] text-slate-500 truncate">{currentAdmin.email}</p>
+          <div className="space-y-2.5 mt-4">
+            <div className="p-3.5 rounded-2xl bg-brand-50 border border-brand-100 text-xs space-y-1">
+              <p className="font-extrabold text-brand-900">{currentAdmin.role}</p>
+              <p className="text-[11px] text-slate-500 truncate">{currentAdmin.email}</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleAdminLogout}
+              className="w-full inline-flex items-center justify-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold py-2.5 rounded-xl border border-rose-100 transition-colors"
+            >
+              <LogOut className="w-4 h-4" /> Logout
+            </button>
           </div>
         </aside>
 
@@ -463,6 +586,16 @@ export const AdminPage: React.FC = () => {
                 );
               })}
             </nav>
+
+            <div className="pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={handleAdminLogout}
+                className="w-full inline-flex items-center justify-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold py-2.5 rounded-xl"
+              >
+                <LogOut className="w-4 h-4" /> Logout
+              </button>
+            </div>
           </div>
         </div>
       )}
