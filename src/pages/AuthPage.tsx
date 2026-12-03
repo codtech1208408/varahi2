@@ -1,56 +1,135 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Smartphone, Mail, Lock, UserPlus, ArrowRight, ShieldCheck, KeyRound } from 'lucide-react';
-import { VarahiLogo } from '../components/common/VarahiLogo';
+import { useNavigate, Link } from 'react-router-dom';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronRight,
+  ChevronDown,
+  Globe,
+  User,
+  UserPlus,
+  Store,
+  Bike,
+  Phone,
+  Mail,
+  Lock,
+  ShieldCheck,
+  Eye,
+  EyeOff,
+  Handshake,
+} from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { SmartImage } from '../components/common/SmartImage';
 
-type AuthMode = 'otp' | 'email' | 'register' | 'forgot';
+type AuthView = 'welcome' | 'customer' | 'partner';
+type CustomerMode = 'login' | 'email' | 'register' | 'forgot';
+type PartnerRole = 'vendor' | 'rider';
+
+const LANGUAGES = ['English', 'മലയാളം', 'हिन्दी', 'தமிழ்'];
+
+const GoogleIcon = () => (
+  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+    <path
+      fill="#4285F4"
+      d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+    />
+    <path
+      fill="#34A853"
+      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+    />
+    <path
+      fill="#EA4335"
+      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+    />
+  </svg>
+);
+
+const BottomWaveDecor: React.FC = () => (
+  <div className="relative w-full h-12 sm:h-16 overflow-hidden pointer-events-none select-none mt-auto shrink-0">
+    <svg viewBox="0 0 1440 120" className="w-full h-full" preserveAspectRatio="none">
+      <path
+        d="M0,48 C360,110 1080,-10 1440,56 L1440,120 L0,120 Z"
+        fill="#F59E0B"
+        opacity="0.85"
+      />
+      <path
+        d="M0,74 C420,10 1020,115 1440,42 L1440,120 L0,120 Z"
+        fill="#5B21B6"
+      />
+    </svg>
+  </div>
+);
 
 export const AuthPage: React.FC = () => {
   const navigate = useNavigate();
   const { loginUser, showToast } = useStore();
 
-  const [mode, setMode] = useState<AuthMode>('otp');
-  const [phone, setPhone] = useState('9847055120');
-  const [otpSent, setOtpSent] = useState(false);
-  const [otp, setOtp] = useState(['1', '2', '3', '4', '5', '6']);
+  const [view, setView] = useState<AuthView>('welcome');
+  const [language, setLanguage] = useState('English');
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
 
-  const [email, setEmail] = useState('arjun.menon@varahi.in');
-  const [password, setPassword] = useState('••••••••');
-  const [fullName, setFullName] = useState('');
+  // Customer Auth State
+  const [customerMode, setCustomerMode] = useState<CustomerMode>('login');
+  const [custPhone, setCustPhone] = useState('');
+  const [custOtpSent, setCustOtpSent] = useState(false);
+  const [custOtp, setCustOtp] = useState('');
+  const [custName, setCustName] = useState('');
+  const [custEmail, setCustEmail] = useState('');
+  const [custPassword, setCustPassword] = useState('');
+  const [custConfirmPassword, setCustConfirmPassword] = useState('');
+  const [showPass, setShowPass] = useState(false);
+  const [showConfirmPass, setShowConfirmPass] = useState(false);
 
-  const handleOtpSubmit = (e: React.FormEvent) => {
+  // Partner Auth State
+  const [partnerRole, setPartnerRole] = useState<PartnerRole>('vendor');
+  const [partnerMode, setPartnerMode] = useState<'login' | 'register'>('login');
+  const [partnerPhone, setPartnerPhone] = useState('');
+  const [partnerOtpSent, setPartnerOtpSent] = useState(false);
+  const [partnerOtp, setPartnerOtp] = useState('');
+  const [partnerBusinessName, setPartnerBusinessName] = useState('');
+
+  // Handlers
+  const handleCustomerMobileSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!otpSent) {
-      if (phone.length < 10) {
-        showToast('Enter a valid 10-digit mobile number', 'error');
+    if (!custOtpSent) {
+      if (custPhone.trim().length < 10) {
+        showToast('Please enter a valid 10-digit mobile number', 'error');
         return;
       }
-      setOtpSent(true);
-      showToast('OTP sent! Use demo code 123456', 'info');
+      setCustOtpSent(true);
+      setCustOtp('123456');
+      showToast('OTP sent to +91 ' + custPhone + ' (Demo: 123456)', 'info');
       return;
     }
-    loginUser({ phone: `+91 ${phone}` });
+    loginUser({ phone: `+91 ${custPhone}` });
     navigate('/');
   };
 
-  const handleEmailLogin = (e: React.FormEvent) => {
+  const handleCustomerEmailSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    loginUser({ email });
+    loginUser({ email: custEmail || 'customer@varahi.in' });
     navigate('/');
   };
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleCustomerRegisterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (custPassword && custConfirmPassword && custPassword !== custConfirmPassword) {
+      showToast('Passwords do not match', 'error');
+      return;
+    }
     loginUser({
-      name: fullName || 'New VARAHI Shopper',
-      email: email || 'customer@varahi.in',
-      phone: `+91 ${phone}`,
+      name: custName || 'New VARAHI Customer',
+      phone: custPhone ? `+91 ${custPhone}` : '+91 98470 55120',
+      email: custEmail || 'customer@varahi.in',
     });
     navigate('/');
   };
 
-  const handleGoogleLogin = () => {
+  const handleGoogleCustomer = () => {
     loginUser({
       name: 'Arjun Menon',
       email: 'arjun.menon@gmail.com',
@@ -58,327 +137,727 @@ export const AuthPage: React.FC = () => {
     navigate('/');
   };
 
-  return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
-      <div className="bg-white rounded-3xl border border-slate-100 shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        {/* Left Brand Showcase */}
-        <div className="lg:col-span-5 bg-gradient-to-br from-brand-950 via-brand-800 to-purple-700 text-white p-8 sm:p-10 flex flex-col justify-between">
-          <div className="space-y-6">
-            <VarahiLogo size="lg" inverted showTagline />
-            <div className="space-y-2">
-              <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight">
-                One Account for Shopping, Food &amp; Bill Payments
-              </h1>
-              <p className="text-sm text-brand-100 leading-relaxed">
-                Track live orders, access VARAHI Wallet cashback, save addresses, and unlock member-only deals.
-              </p>
-            </div>
-          </div>
+  const handlePartnerSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!partnerOtpSent) {
+      if (partnerPhone.trim().length < 10) {
+        showToast('Please enter a valid 10-digit mobile number', 'error');
+        return;
+      }
+      setPartnerOtpSent(true);
+      setPartnerOtp('123456');
+      showToast('Partner OTP sent! (Demo: 123456)', 'info');
+      return;
+    }
+    showToast(
+      `Signed in as ${partnerRole === 'vendor' ? 'Varahi Electronics (Vendor)' : 'Rider RID10456'}`
+    );
+    navigate(partnerRole === 'vendor' ? '/partner/vendor' : '/partner/rider');
+  };
 
-          <div className="mt-8 p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center gap-3">
-            <ShieldCheck className="w-8 h-8 text-gold-400 shrink-0" />
-            <div className="text-xs">
-              <p className="font-bold text-white">Bank-Grade Security</p>
-              <p className="text-brand-200">Instant OTP &amp; Google OAuth sign-in</p>
-            </div>
+  const handlePartnerGoogle = () => {
+    showToast(
+      `Signed in with Google as ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'}`
+    );
+    navigate(partnerRole === 'vendor' ? '/partner/vendor' : '/partner/rider');
+  };
+
+  // SCREEN 1: WELCOME ROLE CHOOSER (Customer vs Partner)
+  if (view === 'welcome') {
+    return (
+      <div className="flex-1 overflow-y-auto overflow-x-hidden bg-white flex flex-col">
+        {/* Top Bar: Back to Store + Language Dropdown */}
+        <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-4 flex items-center justify-between">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-brand-800 px-3 py-1.5 rounded-full hover:bg-brand-50 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Home</span>
+          </Link>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setLangMenuOpen((v) => !v)}
+              className="inline-flex items-center gap-1.5 bg-white border border-slate-200 hover:border-brand-300 rounded-full px-3.5 py-1.5 text-xs font-bold text-slate-800 shadow-sm"
+            >
+              <Globe className="w-3.5 h-3.5 text-brand-700" />
+              <span>{language}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
+            </button>
+
+            {langMenuOpen && (
+              <div className="absolute right-0 mt-1.5 w-36 bg-white rounded-2xl border border-slate-100 shadow-xl py-1 z-30">
+                {LANGUAGES.map((lang) => (
+                  <button
+                    key={lang}
+                    type="button"
+                    onClick={() => {
+                      setLanguage(lang);
+                      setLangMenuOpen(false);
+                      showToast(`Language set to ${lang}`, 'info');
+                    }}
+                    className={`w-full text-left px-3.5 py-2 text-xs font-bold ${
+                      language === lang
+                        ? 'bg-brand-50 text-brand-800'
+                        : 'text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    {lang}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Right Form Panel */}
-        <div className="lg:col-span-7 p-6 sm:p-10 space-y-6">
-          {/* Login Method Tabs */}
-          {mode !== 'register' && mode !== 'forgot' && (
-            <div className="flex gap-2 bg-slate-100 p-1.5 rounded-2xl">
-              {[
-                { id: 'otp', label: 'Mobile OTP' },
-                { id: 'email', label: 'Email Login' },
-              ].map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => {
-                    setMode(t.id as AuthMode);
-                    setOtpSent(false);
-                  }}
-                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-all ${
-                    mode === t.id ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-500'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-          )}
+        {/* Center Brand & Role Cards */}
+        <div className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-4 sm:py-8 flex flex-col items-center justify-center space-y-6 sm:space-y-8">
+          <div className="text-center space-y-3">
+            <img
+              src="/vaarahi-splash.png"
+              alt="VAARAHI — Food & Grocery Delivery"
+              className="w-48 sm:w-64 h-auto mx-auto object-contain"
+            />
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900">
+              Welcome to <span className="text-brand-800">VARAHI</span>
+            </h1>
+            <p className="text-xs sm:text-base text-slate-500 max-w-md mx-auto leading-relaxed">
+              Shop from multiple stores, order food, get grocery and more at your doorstep.
+            </p>
+          </div>
 
-          {/* MOBILE OTP */}
-          {mode === 'otp' && (
-            <form onSubmit={handleOtpSubmit} className="space-y-4">
-              <div>
-                <h2 className="text-xl font-extrabold text-slate-900">Login with Mobile Number</h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  We&apos;ll send a 6-digit verification code to your phone
-                </p>
+          {/* Customer & Partner Selection Cards */}
+          <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+            {/* Customer Card */}
+            <button
+              type="button"
+              onClick={() => {
+                setView('customer');
+                setCustomerMode('login');
+                setCustOtpSent(false);
+              }}
+              className="group text-left rounded-3xl bg-gradient-to-r from-[#FAF7FF] via-[#F4EEFF] to-[#EDE5FF] border border-brand-200/80 hover:border-brand-400 p-4 sm:p-5 shadow-card hover:shadow-card-hover transition-all flex items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-white border border-brand-100 shrink-0 shadow-sm">
+                  <SmartImage
+                    src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=400&q=80"
+                    alt="Customer Shopping"
+                    className="w-full h-full group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <div className="inline-flex items-center gap-1.5 text-brand-900 font-extrabold text-lg sm:text-xl">
+                    <User className="w-5 h-5 text-brand-700 shrink-0" />
+                    <span>Customer</span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-snug">
+                    Shop, order food, recharge &amp; pay bills
+                  </p>
+                </div>
               </div>
 
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1.5">Mobile Number</label>
-                <div className="flex items-center border border-slate-200 rounded-xl overflow-hidden focus-within:border-brand-600">
-                  <span className="px-3.5 py-2.5 bg-slate-50 text-sm font-bold text-slate-600 border-r border-slate-200">
-                    +91
-                  </span>
+              <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-brand-700 group-hover:bg-brand-800 text-white flex items-center justify-center shrink-0 shadow-md transition-transform group-hover:translate-x-0.5">
+                <ChevronRight className="w-5 h-5" />
+              </span>
+            </button>
+
+            {/* Partner Card */}
+            <button
+              type="button"
+              onClick={() => {
+                setView('partner');
+                setPartnerMode('login');
+                setPartnerOtpSent(false);
+              }}
+              className="group text-left rounded-3xl bg-gradient-to-r from-[#FFFDF8] via-[#FFF8EA] to-[#FFF2D9] border border-amber-200/80 hover:border-amber-400 p-4 sm:p-5 shadow-card hover:shadow-card-hover transition-all flex items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-white border border-amber-100 shrink-0 shadow-sm">
+                  <SmartImage
+                    src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&w=400&q=80"
+                    alt="Partner Vendor & Rider"
+                    className="w-full h-full group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <div className="inline-flex items-center gap-1.5 text-slate-900 font-extrabold text-lg sm:text-xl">
+                    <Store className="w-5 h-5 text-amber-600 shrink-0" />
+                    <span>Partner</span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-snug">
+                    Register as Vendor or Rider and grow your business
+                  </p>
+                </div>
+              </div>
+
+              <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-orange-500 group-hover:bg-orange-600 text-white flex items-center justify-center shrink-0 shadow-md transition-transform group-hover:translate-x-0.5">
+                <ChevronRight className="w-5 h-5" />
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <BottomWaveDecor />
+      </div>
+    );
+  }
+
+  // SCREEN 2: CUSTOMER LOGIN & CUSTOMER REGISTER
+  if (view === 'customer') {
+    return (
+      <div className="flex-1 overflow-y-auto overflow-x-hidden bg-gradient-to-b from-[#F8F5FF] via-white to-white flex flex-col">
+        {/* Top Back Arrow & Logo */}
+        <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => {
+              setView('welcome');
+              setCustOtpSent(false);
+            }}
+            className="w-10 h-10 rounded-full hover:bg-brand-50 text-slate-800 flex items-center justify-center transition-colors"
+            aria-label="Back to Welcome"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <span className="text-xs font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-full">
+            Customer Account
+          </span>
+        </div>
+
+        <div className="flex-1 w-full max-w-md mx-auto px-5 pb-8 flex flex-col items-center justify-center">
+          <img
+            src="/vaarahi-splash.png"
+            alt="VAARAHI"
+            className="w-44 sm:w-52 h-auto object-contain mb-4"
+          />
+
+          {/* CUSTOMER LOGIN (Mobile OTP) */}
+          {customerMode === 'login' && (
+            <div className="w-full space-y-5">
+              <div className="text-center space-y-1">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 inline-flex items-center justify-center gap-2">
+                  <User className="w-6 h-6 text-slate-800" />
+                  Customer <span className="text-brand-800">Login</span>
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-500">Login to continue shopping</p>
+              </div>
+
+              <form onSubmit={handleCustomerMobileSubmit} className="space-y-3.5">
+                <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-3 shadow-sm">
+                  <Phone className="w-4 h-4 text-brand-700 shrink-0" />
                   <input
                     type="tel"
                     maxLength={10}
                     required
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                    className="flex-1 px-3.5 py-2.5 text-sm font-bold outline-none"
-                    placeholder="Enter 10-digit mobile"
+                    value={custPhone}
+                    onChange={(e) => setCustPhone(e.target.value.replace(/\D/g, ''))}
+                    placeholder="Enter Mobile Number"
+                    className="flex-1 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none bg-transparent"
                   />
                 </div>
+
+                {custOtpSent && (
+                  <div className="space-y-1.5">
+                    <div className="flex justify-between px-2 text-[11px] font-bold">
+                      <span className="text-slate-600">Enter 6-Digit OTP</span>
+                      <span className="text-emerald-700">Demo OTP: 123456</span>
+                    </div>
+                    <div className="flex items-center gap-2.5 bg-white border border-brand-300 rounded-full px-4 py-3 shadow-sm">
+                      <ShieldCheck className="w-4 h-4 text-brand-700 shrink-0" />
+                      <input
+                        type="text"
+                        maxLength={6}
+                        required
+                        value={custOtp}
+                        onChange={(e) => setCustOtp(e.target.value.replace(/\D/g, ''))}
+                        placeholder="Enter 6-digit OTP"
+                        className="flex-1 text-sm font-bold tracking-widest text-slate-900 outline-none bg-transparent"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] hover:from-[#4C1D95] hover:to-[#6D28D9] text-white font-bold text-sm py-3.5 rounded-full shadow-lg transition-all"
+                >
+                  <span>{custOtpSent ? 'Verify & Login' : 'Get OTP'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </form>
+
+              <div className="relative flex items-center py-1">
+                <div className="flex-grow border-t border-slate-200" />
+                <span className="mx-3 text-xs font-semibold text-slate-400">Or continue with</span>
+                <div className="flex-grow border-t border-slate-200" />
               </div>
 
-              {otpSent && (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-slate-700">Enter 6-Digit OTP</label>
-                    <span className="text-[11px] font-bold text-emerald-700">Demo OTP: 123456</span>
-                  </div>
-                  <div className="grid grid-cols-6 gap-2">
-                    {otp.map((digit, idx) => (
-                      <input
-                        key={idx}
-                        type="text"
-                        maxLength={1}
-                        value={digit}
-                        onChange={(e) => {
-                          const next = [...otp];
-                          next[idx] = e.target.value.replace(/\D/g, '');
-                          setOtp(next);
-                        }}
-                        className="h-11 text-center font-extrabold text-base border border-slate-200 rounded-xl focus:border-brand-600 outline-none"
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  onClick={handleGoogleCustomer}
+                  className="w-full flex items-center justify-center gap-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 font-bold text-sm py-3 rounded-full shadow-sm transition-colors"
+                >
+                  <GoogleIcon />
+                  Continue with Google
+                </button>
 
-              <button
-                type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-sm py-3.5 rounded-xl shadow-md"
-              >
-                <Smartphone className="w-4 h-4" />
-                {otpSent ? 'Verify OTP & Sign In' : 'Send OTP'}
-              </button>
-            </form>
+                <button
+                  type="button"
+                  onClick={() => setCustomerMode('email')}
+                  className="w-full flex items-center justify-center gap-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 font-bold text-sm py-3 rounded-full shadow-sm transition-colors"
+                >
+                  <Mail className="w-4 h-4 text-brand-700" />
+                  Continue with Email
+                </button>
+              </div>
+
+              <p className="text-center text-xs sm:text-sm text-slate-600 pt-1">
+                New to VARAHI?{' '}
+                <button
+                  type="button"
+                  onClick={() => setCustomerMode('register')}
+                  className="font-extrabold text-brand-800 underline"
+                >
+                  Register Now
+                </button>
+              </p>
+            </div>
           )}
 
-          {/* EMAIL LOGIN */}
-          {mode === 'email' && (
-            <form onSubmit={handleEmailLogin} className="space-y-4">
-              <div>
-                <h2 className="text-xl font-extrabold text-slate-900">Sign In with Email</h2>
-                <p className="text-xs text-slate-500 mt-0.5">Access your VARAHI account with password</p>
+          {/* CUSTOMER EMAIL LOGIN */}
+          {customerMode === 'email' && (
+            <div className="w-full space-y-5">
+              <div className="text-center space-y-1">
+                <h1 className="text-2xl font-extrabold text-slate-900 inline-flex items-center justify-center gap-2">
+                  <Mail className="w-6 h-6 text-brand-700" />
+                  Email <span className="text-brand-800">Login</span>
+                </h1>
+                <p className="text-xs text-slate-500">Sign in using your registered email</p>
               </div>
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1.5">Email Address</label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+
+              <form onSubmit={handleCustomerEmailSubmit} className="space-y-3.5">
+                <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-3 shadow-sm">
+                  <Mail className="w-4 h-4 text-brand-700 shrink-0" />
                   <input
                     type="email"
                     required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm outline-none focus:border-brand-600"
+                    value={custEmail}
+                    onChange={(e) => setCustEmail(e.target.value)}
+                    placeholder="Email Address"
+                    className="flex-1 text-sm outline-none bg-transparent"
                   />
                 </div>
-              </div>
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold text-slate-700">Password</label>
+
+                <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-3 shadow-sm">
+                  <Lock className="w-4 h-4 text-brand-700 shrink-0" />
+                  <input
+                    type={showPass ? 'text' : 'password'}
+                    required
+                    value={custPassword}
+                    onChange={(e) => setCustPassword(e.target.value)}
+                    placeholder="Password"
+                    className="flex-1 text-sm outline-none bg-transparent"
+                  />
                   <button
                     type="button"
-                    onClick={() => setMode('forgot')}
-                    className="text-xs font-bold text-brand-700 hover:underline"
+                    onClick={() => setShowPass((v) => !v)}
+                    className="text-slate-400 hover:text-slate-600"
+                  >
+                    {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+
+                <div className="flex justify-between px-2 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setCustomerMode('login')}
+                    className="font-bold text-slate-500 hover:text-brand-700"
+                  >
+                    ← Use Mobile OTP
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCustomerMode('forgot')}
+                    className="font-bold text-brand-700 hover:underline"
                   >
                     Forgot Password?
                   </button>
                 </div>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm outline-none focus:border-brand-600"
-                  />
-                </div>
-              </div>
-              <button
-                type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-sm py-3.5 rounded-xl"
-              >
-                Sign In <ArrowRight className="w-4 h-4" />
-              </button>
-            </form>
-          )}
 
-          {/* REGISTER */}
-          {mode === 'register' && (
-            <form onSubmit={handleRegister} className="space-y-4">
-              <div>
-                <h2 className="text-xl font-extrabold text-slate-900">Create New Customer Account</h2>
-                <p className="text-xs text-slate-500 mt-0.5">Join VARAHI and earn ₹100 welcome cashback</p>
-              </div>
-              <input
-                type="text"
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Full Name"
-                className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-brand-600"
-              />
-              <input
-                type="tel"
-                required
-                maxLength={10}
-                value={phone}
-                onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                placeholder="10-Digit Mobile Number"
-                className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-brand-600"
-              />
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email Address"
-                className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-brand-600"
-              />
-              <input
-                type="password"
-                required
-                placeholder="Create Password"
-                className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-brand-600"
-              />
-              <button
-                type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-sm py-3.5 rounded-xl"
-              >
-                <UserPlus className="w-4 h-4" /> Create Account
-              </button>
-            </form>
+                <button
+                  type="submit"
+                  className="w-full bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] text-white font-bold text-sm py-3.5 rounded-full shadow-lg"
+                >
+                  Login Now
+                </button>
+              </form>
+
+              <p className="text-center text-xs text-slate-600">
+                New to VARAHI?{' '}
+                <button
+                  type="button"
+                  onClick={() => setCustomerMode('register')}
+                  className="font-extrabold text-brand-800 underline"
+                >
+                  Register Now
+                </button>
+              </p>
+            </div>
           )}
 
           {/* FORGOT PASSWORD */}
-          {mode === 'forgot' && (
+          {customerMode === 'forgot' && (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 showToast('Password reset link sent to your email!');
-                setMode('email');
+                setCustomerMode('email');
               }}
-              className="space-y-4"
+              className="w-full space-y-4"
             >
-              <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
-                <KeyRound className="w-5 h-5 text-brand-700" /> Reset Your Password
-              </h2>
-              <p className="text-xs text-slate-500">
-                Enter your registered email address and we&apos;ll send a reset link.
-              </p>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-brand-600"
-              />
-              <div className="flex gap-2">
-                <button
-                  type="submit"
-                  className="flex-1 bg-brand-700 text-white font-bold text-sm py-3 rounded-xl"
-                >
-                  Send Reset Link
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMode('email')}
-                  className="px-4 py-3 text-xs font-bold text-slate-600"
-                >
-                  Back
-                </button>
+              <div className="text-center">
+                <h1 className="text-2xl font-extrabold text-slate-900">Reset Password</h1>
+                <p className="text-xs text-slate-500 mt-1">
+                  Enter your email to receive a reset link
+                </p>
               </div>
+              <div className="flex items-center gap-2.5 bg-white border border-slate-200 rounded-full px-4 py-3">
+                <Mail className="w-4 h-4 text-brand-700" />
+                <input
+                  type="email"
+                  required
+                  value={custEmail}
+                  onChange={(e) => setCustEmail(e.target.value)}
+                  placeholder="Registered Email Address"
+                  className="flex-1 text-sm outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full bg-brand-700 text-white font-bold text-sm py-3.5 rounded-full shadow-lg"
+              >
+                Send Reset Link
+              </button>
+              <button
+                type="button"
+                onClick={() => setCustomerMode('email')}
+                className="w-full text-xs font-bold text-slate-500"
+              >
+                Back to Email Login
+              </button>
             </form>
           )}
 
-          {/* Divider + Google Login */}
-          <div className="relative flex py-2 items-center">
-            <div className="flex-grow border-t border-slate-200" />
-            <span className="flex-shrink mx-3 text-xs font-semibold text-slate-400">OR</span>
-            <div className="flex-grow border-t border-slate-200" />
-          </div>
+          {/* CUSTOMER REGISTER (Matches Second Screenshot Right Side) */}
+          {customerMode === 'register' && (
+            <div className="w-full space-y-4">
+              <div className="text-center space-y-0.5">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 inline-flex items-center justify-center gap-2">
+                  <UserPlus className="w-6 h-6 text-slate-800" />
+                  Customer <span className="text-brand-800">Register</span>
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-500">Create your VARAHI account</p>
+              </div>
+
+              <form onSubmit={handleCustomerRegisterSubmit} className="space-y-2.5">
+                <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-2.5 shadow-sm">
+                  <User className="w-4 h-4 text-slate-500 shrink-0" />
+                  <input
+                    type="text"
+                    required
+                    value={custName}
+                    onChange={(e) => setCustName(e.target.value)}
+                    placeholder="Full Name"
+                    className="flex-1 text-sm outline-none bg-transparent"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <div className="flex-1 flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-2.5 shadow-sm">
+                    <Phone className="w-4 h-4 text-slate-500 shrink-0" />
+                    <input
+                      type="tel"
+                      maxLength={10}
+                      required
+                      value={custPhone}
+                      onChange={(e) => setCustPhone(e.target.value.replace(/\D/g, ''))}
+                      placeholder="Mobile Number"
+                      className="flex-1 min-w-0 text-sm outline-none bg-transparent"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (custPhone.length < 10) {
+                        showToast('Enter a 10-digit mobile number first', 'error');
+                        return;
+                      }
+                      setCustOtp('123456');
+                      showToast('OTP sent! Demo code: 123456', 'info');
+                    }}
+                    className="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-sm shrink-0"
+                  >
+                    Get OTP
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-2.5 shadow-sm">
+                  <ShieldCheck className="w-4 h-4 text-slate-500 shrink-0" />
+                  <input
+                    type="text"
+                    maxLength={6}
+                    required
+                    value={custOtp}
+                    onChange={(e) => setCustOtp(e.target.value.replace(/\D/g, ''))}
+                    placeholder="Enter OTP"
+                    className="flex-1 text-sm outline-none bg-transparent"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-2.5 shadow-sm">
+                  <Mail className="w-4 h-4 text-slate-500 shrink-0" />
+                  <input
+                    type="email"
+                    value={custEmail}
+                    onChange={(e) => setCustEmail(e.target.value)}
+                    placeholder="Email Address (Optional)"
+                    className="flex-1 text-sm outline-none bg-transparent"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-2.5 shadow-sm">
+                  <Lock className="w-4 h-4 text-slate-500 shrink-0" />
+                  <input
+                    type={showPass ? 'text' : 'password'}
+                    required
+                    value={custPassword}
+                    onChange={(e) => setCustPassword(e.target.value)}
+                    placeholder="Create Password"
+                    className="flex-1 text-sm outline-none bg-transparent"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPass((v) => !v)}
+                    className="text-slate-400"
+                  >
+                    {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-2.5 shadow-sm">
+                  <Lock className="w-4 h-4 text-slate-500 shrink-0" />
+                  <input
+                    type={showConfirmPass ? 'text' : 'password'}
+                    required
+                    value={custConfirmPassword}
+                    onChange={(e) => setCustConfirmPassword(e.target.value)}
+                    placeholder="Confirm Password"
+                    className="flex-1 text-sm outline-none bg-transparent"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPass((v) => !v)}
+                    className="text-slate-400"
+                  >
+                    {showConfirmPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] hover:from-[#4C1D95] hover:to-[#6D28D9] text-white font-bold text-sm py-3 rounded-full shadow-lg mt-1"
+                >
+                  Register
+                </button>
+              </form>
+
+              <p className="text-center text-xs sm:text-sm text-slate-600">
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => setCustomerMode('login')}
+                  className="font-extrabold text-brand-800 underline"
+                >
+                  Login Now
+                </button>
+              </p>
+            </div>
+          )}
+        </div>
+
+        <BottomWaveDecor />
+      </div>
+    );
+  }
+
+  // SCREEN 3: PARTNER LOGIN (Matches Third Screenshot)
+  return (
+    <div className="flex-1 overflow-y-auto overflow-x-hidden bg-gradient-to-b from-[#FFF9F0] via-white to-white flex flex-col">
+      {/* Top Back Arrow */}
+      <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => {
+            setView('welcome');
+            setPartnerOtpSent(false);
+          }}
+          className="w-10 h-10 rounded-full hover:bg-amber-50 text-slate-800 flex items-center justify-center transition-colors"
+          aria-label="Back to Welcome"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+        <span className="text-xs font-bold text-amber-800 bg-amber-50 px-3 py-1 rounded-full">
+          Partner Portal
+        </span>
+      </div>
+
+      <div className="flex-1 w-full max-w-md mx-auto px-5 pb-10 flex flex-col items-center justify-center space-y-5">
+        <img
+          src="/vaarahi-splash.png"
+          alt="VAARAHI"
+          className="w-48 sm:w-56 h-auto object-contain"
+        />
+
+        <div className="text-center space-y-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 inline-flex items-center justify-center gap-2">
+            <Handshake className="w-7 h-7 text-brand-800" />
+            Partner Login
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500">Login to manage your business</p>
+        </div>
+
+        {/* Vendor (Store) | Rider (Delivery) Toggle */}
+        <div className="w-full bg-white border border-slate-200 rounded-full p-1 flex items-center shadow-sm">
+          <button
+            type="button"
+            onClick={() => setPartnerRole('vendor')}
+            className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold transition-all ${
+              partnerRole === 'vendor'
+                ? 'bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] text-white shadow'
+                : 'text-slate-700 hover:text-brand-800'
+            }`}
+          >
+            <Store className="w-4 h-4" />
+            <span>Vendor (Store)</span>
+          </button>
 
           <button
             type="button"
-            onClick={handleGoogleLogin}
-            className="w-full flex items-center justify-center gap-2.5 border border-slate-200 hover:bg-slate-50 text-slate-800 font-bold text-sm py-3 rounded-xl transition-colors"
+            onClick={() => setPartnerRole('rider')}
+            className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold transition-all ${
+              partnerRole === 'rider'
+                ? 'bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] text-white shadow'
+                : 'text-slate-700 hover:text-brand-800'
+            }`}
           >
-            <svg className="w-4 h-4" viewBox="0 0 24 24">
-              <path
-                fill="#4285F4"
-                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
-              />
-            </svg>
-            Continue with Google
+            <Bike className="w-4 h-4" />
+            <span>Rider (Delivery)</span>
           </button>
-
-          {/* Sign In / Sign Up Option at Bottom */}
-          <div className="pt-4 border-t border-slate-100 text-center text-xs">
-            {mode === 'register' ? (
-              <p className="text-slate-600">
-                Already have a VARAHI account?{' '}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('otp');
-                    setOtpSent(false);
-                  }}
-                  className="font-extrabold text-brand-700 hover:underline ml-1"
-                >
-                  Sign In
-                </button>
-              </p>
-            ) : (
-              <p className="text-slate-600">
-                New to VARAHI?{' '}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('register');
-                    setOtpSent(false);
-                  }}
-                  className="font-extrabold text-brand-700 hover:underline ml-1"
-                >
-                  Sign Up / Create Account
-                </button>
-              </p>
-            )}
-          </div>
         </div>
+
+        {/* Partner Login / Register Form */}
+        <form onSubmit={handlePartnerSubmit} className="w-full space-y-3.5">
+          {partnerMode === 'register' && (
+            <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-3 shadow-sm">
+              {partnerRole === 'vendor' ? (
+                <Store className="w-4 h-4 text-brand-700 shrink-0" />
+              ) : (
+                <User className="w-4 h-4 text-brand-700 shrink-0" />
+              )}
+              <input
+                type="text"
+                required
+                value={partnerBusinessName}
+                onChange={(e) => setPartnerBusinessName(e.target.value)}
+                placeholder={
+                  partnerRole === 'vendor' ? 'Store / Restaurant Name' : 'Rider Full Name'
+                }
+                className="flex-1 text-sm outline-none bg-transparent"
+              />
+            </div>
+          )}
+
+          <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-3 shadow-sm">
+            <Phone className="w-4 h-4 text-brand-700 shrink-0" />
+            <input
+              type="tel"
+              maxLength={10}
+              required
+              value={partnerPhone}
+              onChange={(e) => setPartnerPhone(e.target.value.replace(/\D/g, ''))}
+              placeholder="Enter Mobile Number"
+              className="flex-1 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none bg-transparent"
+            />
+          </div>
+
+          {partnerOtpSent && (
+            <div className="space-y-1.5">
+              <div className="flex justify-between px-2 text-[11px] font-bold">
+                <span className="text-slate-600">Enter 6-Digit OTP</span>
+                <span className="text-emerald-700">Demo OTP: 123456</span>
+              </div>
+              <div className="flex items-center gap-2.5 bg-white border border-brand-300 rounded-full px-4 py-3 shadow-sm">
+                <ShieldCheck className="w-4 h-4 text-brand-700 shrink-0" />
+                <input
+                  type="text"
+                  maxLength={6}
+                  required
+                  value={partnerOtp}
+                  onChange={(e) => setPartnerOtp(e.target.value.replace(/\D/g, ''))}
+                  placeholder="Enter 6-digit OTP"
+                  className="flex-1 text-sm font-bold tracking-widest outline-none bg-transparent"
+                />
+              </div>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className="w-full bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] hover:from-[#4C1D95] hover:to-[#6D28D9] text-white font-bold text-sm py-3.5 rounded-full shadow-lg transition-all"
+          >
+            {partnerOtpSent
+              ? partnerMode === 'register'
+                ? `Register & Open ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'} Dashboard`
+                : `Verify & Open ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'} Dashboard`
+              : 'Get OTP'}
+          </button>
+        </form>
+
+        <div className="w-full relative flex items-center py-1">
+          <div className="flex-grow border-t border-slate-200" />
+          <span className="mx-3 text-xs font-semibold text-slate-400">Or continue with</span>
+          <div className="flex-grow border-t border-slate-200" />
+        </div>
+
+        <button
+          type="button"
+          onClick={handlePartnerGoogle}
+          className="w-full flex items-center justify-center gap-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 font-bold text-sm py-3 rounded-full shadow-sm transition-colors"
+        >
+          <GoogleIcon />
+          Continue with Google
+        </button>
+
+        <p className="text-center text-xs sm:text-sm text-slate-600">
+          {partnerMode === 'login' ? 'New Partner? ' : 'Already a Partner? '}
+          <button
+            type="button"
+            onClick={() => {
+              setPartnerMode((m) => (m === 'login' ? 'register' : 'login'));
+              setPartnerOtpSent(false);
+            }}
+            className="font-extrabold text-brand-800 underline"
+          >
+            {partnerMode === 'login' ? 'Register Now' : 'Login Now'}
+          </button>
+        </p>
       </div>
+
+      <BottomWaveDecor />
     </div>
   );
 };

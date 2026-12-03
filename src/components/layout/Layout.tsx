@@ -10,7 +10,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const { cartCount } = useStore();
   const { pathname } = useLocation();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const isPartnerRoute = pathname.startsWith('/partner');
+  const isStandaloneRoute =
+    pathname.startsWith('/partner') ||
+    pathname === '/auth' ||
+    pathname === '/login' ||
+    pathname === '/register';
 
   useEffect(() => {
     if (scrollContainerRef.current) {
@@ -18,7 +22,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     }
   }, [pathname]);
 
-  if (isPartnerRoute) {
+  if (isStandaloneRoute) {
     return (
       <div className="h-dvh w-full overflow-hidden bg-[#F8F7FC] flex flex-col">
         {children}

@@ -141,7 +141,7 @@ function loadStorage<T>(key: string, fallback: T): T {
 }
 
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<UserProfile | null>(() => loadStorage('varahi_user', DEFAULT_USER));
+  const [user, setUser] = useState<UserProfile | null>(() => loadStorage('varahi_user', null));
   const [selectedLocation, setSelectedLocation] = useState(() =>
     loadStorage('varahi_location', DELIVERY_LOCATIONS[0])
   );
