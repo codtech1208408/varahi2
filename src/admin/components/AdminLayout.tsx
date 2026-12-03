@@ -64,12 +64,12 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
   const SidebarContent = (
     <div className="h-full flex flex-col bg-white border-r border-slate-100">
       {/* Brand Header */}
-      <div className="h-20 px-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+      <div className="h-24 px-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <Link to="/admin" className="flex items-center gap-2 min-w-0">
           <img
             src="/varahi-logo.png"
             alt="VARAHI Admin"
-            className="h-14 w-auto object-contain shrink-0"
+            className="h-[72px] w-auto max-w-[196px] object-contain shrink-0"
           />
           <span className="text-[10px] font-extrabold uppercase tracking-wider bg-brand-100 text-brand-800 px-2 py-0.5 rounded-full shrink-0">
             Admin
@@ -156,7 +156,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
   return (
     <div className="h-dvh w-full overflow-hidden flex bg-[#F8F7FC]">
       {/* Desktop Fixed Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 h-full">{SidebarContent}</aside>
+      <aside className="hidden lg:block w-72 shrink-0 h-full">{SidebarContent}</aside>
 
       {/* Mobile Drawer Sidebar */}
       {sidebarOpen && (
@@ -174,7 +174,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
         {/* Top Admin Header */}
-        <header className="h-20 bg-white border-b border-slate-100 px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0 z-20">
+        <header className="h-24 bg-white border-b border-slate-100 px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0 z-20">
           <div className="flex items-center gap-3 flex-1 min-w-0">
             <button
               type="button"
