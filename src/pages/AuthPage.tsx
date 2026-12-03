@@ -241,11 +241,11 @@ export const AuthPage: React.FC = () => {
               className="group text-left rounded-3xl bg-gradient-to-r from-[#FAF7FF] via-[#F4EEFF] to-[#EDE5FF] border border-brand-200/80 hover:border-brand-400 p-4 sm:p-5 shadow-card hover:shadow-card-hover transition-all flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-white border border-brand-100 shrink-0 shadow-sm">
+                <div className="w-28 h-24 sm:w-36 sm:h-28 rounded-2xl overflow-hidden bg-[#F6F1FF] shrink-0">
                   <SmartImage
-                    src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=400&q=80"
+                    src="/customer-card-art.jpg"
                     alt="Customer Shopping"
-                    className="w-full h-full group-hover:scale-105 transition-transform duration-300"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>
                 <div className="min-w-0 space-y-1">
@@ -275,11 +275,11 @@ export const AuthPage: React.FC = () => {
               className="group text-left rounded-3xl bg-gradient-to-r from-[#FFFDF8] via-[#FFF8EA] to-[#FFF2D9] border border-amber-200/80 hover:border-amber-400 p-4 sm:p-5 shadow-card hover:shadow-card-hover transition-all flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-white border border-amber-100 shrink-0 shadow-sm">
+                <div className="w-28 h-24 sm:w-36 sm:h-28 rounded-2xl overflow-hidden bg-[#FFF9ED] shrink-0">
                   <SmartImage
-                    src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&w=400&q=80"
+                    src="/partner-card-art.png"
                     alt="Partner Vendor & Rider"
-                    className="w-full h-full group-hover:scale-105 transition-transform duration-300"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>
                 <div className="min-w-0 space-y-1">
