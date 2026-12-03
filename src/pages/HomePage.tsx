@@ -18,7 +18,7 @@ import {
   Tag,
   Heart,
   Smartphone,
-  Receipt,
+  ReceiptIndianRupee,
   LayoutGrid,
   Car,
   Shirt,
@@ -127,7 +127,7 @@ export const HomePage: React.FC = () => {
     {
       label: 'Bill Payments',
       to: '/recharge-bills',
-      icon: Receipt,
+      icon: ReceiptIndianRupee,
       iconColor: 'text-brand-700',
       iconBg: 'bg-brand-50',
     },

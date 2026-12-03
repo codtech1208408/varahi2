@@ -10,7 +10,7 @@ import {
   CheckCircle2,
   Clock,
   Sparkles,
-  Receipt,
+  ReceiptIndianRupee,
 } from 'lucide-react';
 import {
   TELECOM_OPERATORS,
@@ -444,7 +444,7 @@ export const RechargeBillsPage: React.FC = () => {
         <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-              <Receipt className="w-5 h-5 text-brand-700" />
+              <ReceiptIndianRupee className="w-5 h-5 text-brand-700" />
               Recent Transactions
             </h2>
             <span className="text-xs font-bold text-brand-700">{rechargeHistory.length} records</span>

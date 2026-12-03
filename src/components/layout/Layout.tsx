@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, LayoutGrid, ShoppingCart, Receipt, User } from 'lucide-react';
+import { Home, LayoutGrid, ShoppingCart, ClipboardList, User } from 'lucide-react';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { ToastContainer } from '../common/ToastContainer';
@@ -49,7 +49,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           { to: '/', label: 'Home', icon: Home, end: true },
           { to: '/categories', label: 'Categories', icon: LayoutGrid },
           { to: '/cart', label: 'Cart', icon: ShoppingCart, badge: cartCount },
-          { to: '/track-order', label: 'Orders', icon: Receipt },
+          { to: '/track-order', label: 'Orders', icon: ClipboardList },
           { to: '/account', label: 'Profile', icon: User },
         ].map((item) => (
           <NavLink

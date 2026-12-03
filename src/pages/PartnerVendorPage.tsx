@@ -14,7 +14,7 @@ import {
   Tag,
   BarChart3,
   Home,
-  Receipt,
+  ClipboardList,
   User,
   CheckCircle2,
   Plus,
@@ -42,7 +42,7 @@ export const PartnerVendorPage: React.FC = () => {
   const navItems: { id: VendorTab; label: string; icon: React.ElementType; badge?: string }[] = [
     { id: 'home', label: 'Dashboard', icon: Home },
     { id: 'products', label: 'Products', icon: Box },
-    { id: 'orders', label: 'Orders', icon: Receipt, badge: '5' },
+    { id: 'orders', label: 'Orders', icon: ClipboardList, badge: '5' },
     { id: 'wallet', label: 'Wallet', icon: Wallet },
     { id: 'profile', label: 'Store Profile', icon: User },
   ];
