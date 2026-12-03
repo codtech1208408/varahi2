@@ -141,17 +141,17 @@ export const Header: React.FC = () => {
 
       {/* Main Fixed Header */}
       <header className="bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-header">
-        <div className="w-full px-3 sm:px-6 lg:px-8">
-          <div className="h-[76px] sm:h-[92px] flex items-center justify-between gap-3 lg:gap-6">
+        <div className="w-full px-2.5 sm:px-6 lg:px-8">
+          <div className="h-14 sm:h-[92px] flex items-center justify-between gap-2 lg:gap-6">
             {/* Left: Mobile Menu + Logo + Location */}
-            <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-4 shrink-0 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="lg:hidden p-2 -ml-2 rounded-xl text-slate-700 hover:bg-brand-50 hover:text-brand-700"
+                className="lg:hidden p-1.5 -ml-1 rounded-xl text-slate-700 hover:bg-brand-50 hover:text-brand-700 shrink-0"
                 aria-label="Open navigation menu"
               >
-                <Menu className="w-6 h-6" />
+                <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
 
               <Link to="/" className="shrink-0 flex items-center">
@@ -291,28 +291,28 @@ export const Header: React.FC = () => {
             </div>
 
             {/* Right Actions */}
-            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
               {/* Mobile Actions (Wishlist + Notifications) */}
               <Link
                 to="/wishlist"
-                className="sm:hidden relative p-1.5 text-slate-700"
+                className="sm:hidden relative p-1 text-slate-700"
                 aria-label="Wishlist"
               >
-                <Heart className="w-5 h-5" />
+                <Heart className="w-[18px] h-[18px]" />
                 {wishlist.length > 0 && (
-                  <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-1 bg-rose-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
                     {wishlist.length}
                   </span>
                 )}
               </Link>
               <Link
                 to="/account?tab=notifications"
-                className="sm:hidden relative p-1.5 text-slate-700"
+                className="sm:hidden relative p-1 text-slate-700"
                 aria-label="Notifications"
               >
-                <Bell className="w-5 h-5" />
+                <Bell className="w-[18px] h-[18px]" />
                 {unreadNotificationCount > 0 && (
-                  <span className="absolute top-1 right-1 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white" />
+                  <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white" />
                 )}
               </Link>
 
@@ -426,9 +426,9 @@ export const Header: React.FC = () => {
               {!isAuthenticated && (
                 <Link
                   to="/auth"
-                  className="inline-flex items-center gap-1.5 bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold px-3.5 sm:px-5 py-2 rounded-xl shadow-sm transition-colors"
+                  className="inline-flex items-center gap-1 sm:gap-1.5 bg-brand-700 hover:bg-brand-800 text-white text-[11px] sm:text-sm font-semibold px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl shadow-sm transition-colors shrink-0"
                 >
-                  <LogIn className="w-4 h-4" />
+                  <LogIn className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   <span>Login</span>
                 </Link>
               )}
