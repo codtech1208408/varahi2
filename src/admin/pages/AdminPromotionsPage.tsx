@@ -22,6 +22,7 @@ export const AdminPromotionsPage: React.FC = () => {
   });
 
   const [bannerModal, setBannerModal] = useState(false);
+  const [editingBanner, setEditingBanner] = useState<AdminBanner | null>(null);
   const [bannerForm, setBannerForm] = useState<Omit<AdminBanner, 'id'>>({
     title: '',
     image: '',
@@ -29,6 +30,30 @@ export const AdminPromotionsPage: React.FC = () => {
     displayOrder: banners.length + 1,
     enabled: true,
   });
+
+  const openAddBanner = () => {
+    setEditingBanner(null);
+    setBannerForm({
+      title: '',
+      image: '',
+      redirectLink: '/offers',
+      displayOrder: banners.length + 1,
+      enabled: true,
+    });
+    setBannerModal(true);
+  };
+
+  const openEditBanner = (b: AdminBanner) => {
+    setEditingBanner(b);
+    setBannerForm({
+      title: b.title,
+      image: b.image,
+      redirectLink: b.redirectLink,
+      displayOrder: b.displayOrder,
+      enabled: b.enabled,
+    });
+    setBannerModal(true);
+  };
 
   const [offerModal, setOfferModal] = useState(false);
   const [offerForm, setOfferForm] = useState<Omit<AdminOffer, 'id'>>({
@@ -97,7 +122,7 @@ export const AdminPromotionsPage: React.FC = () => {
           type="button"
           onClick={() => {
             if (tab === 'coupons') setCouponModal(true);
-            else if (tab === 'banners') setBannerModal(true);
+            else if (tab === 'banners') openAddBanner();
             else setOfferModal(true);
           }}
           className="inline-flex items-center gap-1.5 bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow"
@@ -145,17 +170,39 @@ export const AdminPromotionsPage: React.FC = () => {
                       setBanners((prev) => prev.map((x) => (x.id === b.id ? { ...x, enabled: !x.enabled } : x)));
                       notify(`Banner "${b.title}" updated`);
                     }}
-                    className="text-xs font-bold px-3 py-1.5 rounded-lg bg-brand-50 text-brand-800"
+                    className="text-xs font-bold px-3 py-1.5 rounded-lg bg-brand-50 text-brand-800 hover:bg-brand-100"
                   >
                     {b.enabled ? 'Disable' : 'Enable'}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setBanners((prev) => prev.filter((x) => x.id !== b.id))}
-                    className="p-1.5 rounded-lg bg-rose-50 text-rose-600"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openEditBanner(b)}
+                      className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-brand-50 hover:text-brand-700"
+                      title="Edit banner"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        askConfirm({
+                          title: `Delete banner "${b.title}"?`,
+                          message: 'This homepage promotional banner will be removed.',
+                          tone: 'danger',
+                          onConfirm: () => {
+                            setBanners((prev) => prev.filter((x) => x.id !== b.id));
+                            notify(`Deleted banner "${b.title}"`, 'info');
+                          },
+                        })
+                      }
+                      className="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100"
+                      title="Delete banner"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -227,33 +274,81 @@ export const AdminPromotionsPage: React.FC = () => {
       </ModalDialog>
 
       {/* Banner Modal */}
-      <ModalDialog open={bannerModal} onClose={() => setBannerModal(false)} title="Add Homepage Banner">
+      <ModalDialog
+        open={bannerModal}
+        onClose={() => setBannerModal(false)}
+        title={editingBanner ? 'Edit Homepage Banner' : 'Add Homepage Banner'}
+      >
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            setBanners((prev) => [
-              ...prev,
-              {
-                ...bannerForm,
-                image:
-                  bannerForm.image ||
-                  'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=900&q=80',
-                id: `BNR-${Date.now()}`,
-              },
-            ]);
-            notify(`Added banner "${bannerForm.title}"`);
+            const finalImage =
+              bannerForm.image ||
+              'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=900&q=80';
+            if (editingBanner) {
+              setBanners((prev) =>
+                prev.map((x) =>
+                  x.id === editingBanner.id
+                    ? { ...bannerForm, image: finalImage, id: editingBanner.id }
+                    : x
+                )
+              );
+              notify(`Updated banner "${bannerForm.title}"`);
+            } else {
+              setBanners((prev) => [
+                ...prev,
+                { ...bannerForm, image: finalImage, id: `BNR-${Date.now()}` },
+              ]);
+              notify(`Added banner "${bannerForm.title}"`);
+            }
             setBannerModal(false);
           }}
           className="space-y-3 text-sm"
         >
-          <input required placeholder="Banner Title" value={bannerForm.title} onChange={(e) => setBannerForm({ ...bannerForm, title: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3.5 py-2" />
+          <input
+            required
+            placeholder="Banner Title"
+            value={bannerForm.title}
+            onChange={(e) => setBannerForm({ ...bannerForm, title: e.target.value })}
+            className="w-full border border-slate-200 rounded-xl px-3.5 py-2"
+          />
           <ImageUploadField
             label="Banner Image"
             value={bannerForm.image}
             onChange={(image) => setBannerForm({ ...bannerForm, image })}
           />
-          <input required placeholder="Redirect Link (e.g. /category/electronics)" value={bannerForm.redirectLink} onChange={(e) => setBannerForm({ ...bannerForm, redirectLink: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3.5 py-2" />
-          <button type="submit" className="w-full bg-brand-700 text-white font-bold py-2.5 rounded-xl">Save Banner</button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input
+              required
+              placeholder="Redirect Link (e.g. /category/electronics)"
+              value={bannerForm.redirectLink}
+              onChange={(e) => setBannerForm({ ...bannerForm, redirectLink: e.target.value })}
+              className="w-full border border-slate-200 rounded-xl px-3.5 py-2"
+            />
+            <input
+              type="number"
+              min={1}
+              required
+              placeholder="Display Order"
+              value={bannerForm.displayOrder}
+              onChange={(e) =>
+                setBannerForm({ ...bannerForm, displayOrder: Number(e.target.value) || 1 })
+              }
+              className="w-full border border-slate-200 rounded-xl px-3.5 py-2"
+            />
+          </div>
+          <label className="flex items-center gap-2 text-xs font-bold text-slate-700">
+            <input
+              type="checkbox"
+              checked={bannerForm.enabled}
+              onChange={(e) => setBannerForm({ ...bannerForm, enabled: e.target.checked })}
+              className="rounded border-slate-300 text-brand-700"
+            />
+            Show banner on homepage
+          </label>
+          <button type="submit" className="w-full bg-brand-700 text-white font-bold py-2.5 rounded-xl">
+            {editingBanner ? 'Update Banner' : 'Save Banner'}
+          </button>
         </form>
       </ModalDialog>
 
