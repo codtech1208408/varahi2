@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Trash2, Edit3 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { AdminCoupon, AdminBanner, AdminOffer } from '../types';
-import { DataTable, StatusBadge, SubTabBar, ModalDialog, ColumnDef } from '../components/AdminUI';
+import { DataTable, StatusBadge, SubTabBar, ModalDialog, ImageUploadField, ColumnDef } from '../components/AdminUI';
 
 export const AdminPromotionsPage: React.FC = () => {
   const { coupons, setCoupons, banners, setBanners, offers, setOffers, askConfirm, notify } = useAdmin();
@@ -24,7 +24,7 @@ export const AdminPromotionsPage: React.FC = () => {
   const [bannerModal, setBannerModal] = useState(false);
   const [bannerForm, setBannerForm] = useState<Omit<AdminBanner, 'id'>>({
     title: '',
-    image: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=900&q=80',
+    image: '',
     redirectLink: '/offers',
     displayOrder: banners.length + 1,
     enabled: true,
@@ -231,14 +231,27 @@ export const AdminPromotionsPage: React.FC = () => {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            setBanners((prev) => [...prev, { ...bannerForm, id: `BNR-${Date.now()}` }]);
+            setBanners((prev) => [
+              ...prev,
+              {
+                ...bannerForm,
+                image:
+                  bannerForm.image ||
+                  'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=900&q=80',
+                id: `BNR-${Date.now()}`,
+              },
+            ]);
             notify(`Added banner "${bannerForm.title}"`);
             setBannerModal(false);
           }}
           className="space-y-3 text-sm"
         >
           <input required placeholder="Banner Title" value={bannerForm.title} onChange={(e) => setBannerForm({ ...bannerForm, title: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3.5 py-2" />
-          <input required placeholder="Image URL" value={bannerForm.image} onChange={(e) => setBannerForm({ ...bannerForm, image: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs" />
+          <ImageUploadField
+            label="Banner Image"
+            value={bannerForm.image}
+            onChange={(image) => setBannerForm({ ...bannerForm, image })}
+          />
           <input required placeholder="Redirect Link (e.g. /category/electronics)" value={bannerForm.redirectLink} onChange={(e) => setBannerForm({ ...bannerForm, redirectLink: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3.5 py-2" />
           <button type="submit" className="w-full bg-brand-700 text-white font-bold py-2.5 rounded-xl">Save Banner</button>
         </form>

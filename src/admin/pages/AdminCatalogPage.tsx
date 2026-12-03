@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Edit3, Trash2, Check, X } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { AdminCategory, AdminProduct } from '../types';
-import { DataTable, StatusBadge, SubTabBar, ModalDialog, ColumnDef } from '../components/AdminUI';
+import { DataTable, StatusBadge, SubTabBar, ModalDialog, ImageUploadField, ColumnDef } from '../components/AdminUI';
 
 export const AdminCatalogPage: React.FC = () => {
   const {
@@ -67,7 +67,7 @@ export const AdminCatalogPage: React.FC = () => {
       stock: 20,
       available: true,
       approvalStatus: 'Approved',
-      image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80',
+      image: '',
     });
     setProductModalOpen(true);
   };
@@ -83,6 +83,9 @@ export const AdminCatalogPage: React.FC = () => {
     const vendor = vendors.find((v) => v.id === prodForm.vendorId);
     const payload: AdminProduct = {
       ...prodForm,
+      image:
+        prodForm.image ||
+        'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80',
       id: editingProduct ? editingProduct.id : `prod-${Date.now()}`,
       vendorName: vendor?.businessName || prodForm.vendorName,
     };
@@ -217,11 +220,19 @@ export const AdminCatalogPage: React.FC = () => {
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
+    const fallbackCatImage =
+      'https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=400&q=80';
     if (editingCat) {
       setCategories((prev) =>
         prev.map((c) =>
           c.id === editingCat.id
-            ? { ...c, name: catForm.name, description: catForm.description, image: catForm.image, subcategories: subs }
+            ? {
+                ...c,
+                name: catForm.name,
+                description: catForm.description,
+                image: catForm.image || fallbackCatImage,
+                subcategories: subs,
+              }
             : c
         )
       );
@@ -234,7 +245,7 @@ export const AdminCatalogPage: React.FC = () => {
           slug: catForm.name.toLowerCase().replace(/\s+/g, '-'),
           name: catForm.name,
           description: catForm.description,
-          image: catForm.image,
+          image: catForm.image || fallbackCatImage,
           status: 'Enabled',
           subcategories: subs,
           productCount: 0,
@@ -263,7 +274,7 @@ export const AdminCatalogPage: React.FC = () => {
               setCatForm({
                 name: '',
                 description: '',
-                image: 'https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=400&q=80',
+                image: '',
                 subcategoriesText: '',
               });
               setCatModalOpen(true);
@@ -517,11 +528,10 @@ export const AdminCatalogPage: React.FC = () => {
               className="border border-slate-200 rounded-xl px-3 py-2"
             />
           </div>
-          <input
-            placeholder="Image URL"
+          <ImageUploadField
+            label="Product Image"
             value={prodForm.image}
-            onChange={(e) => setProdForm({ ...prodForm, image: e.target.value })}
-            className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs"
+            onChange={(image) => setProdForm({ ...prodForm, image })}
           />
           <button type="submit" className="w-full bg-brand-700 text-white font-bold py-2.5 rounded-xl">
             {editingProduct ? 'Save Product' : 'Create Product'}
@@ -550,11 +560,10 @@ export const AdminCatalogPage: React.FC = () => {
             onChange={(e) => setCatForm({ ...catForm, description: e.target.value })}
             className="w-full border border-slate-200 rounded-xl px-3.5 py-2"
           />
-          <input
-            placeholder="Image URL"
+          <ImageUploadField
+            label="Category Image / Icon"
             value={catForm.image}
-            onChange={(e) => setCatForm({ ...catForm, image: e.target.value })}
-            className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs"
+            onChange={(image) => setCatForm({ ...catForm, image })}
           />
           <input
             placeholder="Subcategories (comma-separated)"

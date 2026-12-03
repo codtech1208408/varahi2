@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   Search,
   ChevronLeft,
@@ -10,6 +10,8 @@ import {
   Info,
   AlertCircle,
   Inbox,
+  Upload,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 
@@ -426,6 +428,116 @@ export const MiniBarChart: React.FC<{
           );
         })}
       </div>
+    </div>
+  );
+};
+
+export const ImageUploadField: React.FC<{
+  label?: string;
+  value: string;
+  onChange: (value: string) => void;
+  helperText?: string;
+}> = ({ label = 'Image', value, onChange, helperText = 'PNG, JPG, WEBP up to 5 MB' }) => {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const [fileName, setFileName] = useState<string>('');
+  const [error, setError] = useState<string>('');
+
+  const handleFile = (file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setError('Please select a valid image file (PNG, JPG, WEBP, etc.).');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Image must be 5 MB or smaller.');
+      return;
+    }
+    setError('');
+    setFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        onChange(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <label className="text-xs font-bold text-slate-700">{label}</label>
+        {value && (
+          <button
+            type="button"
+            onClick={() => {
+              onChange('');
+              setFileName('');
+              if (inputRef.current) inputRef.current.value = '';
+            }}
+            className="text-[11px] font-bold text-rose-600 hover:underline"
+          >
+            Remove
+          </button>
+        )}
+      </div>
+
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          handleFile(e.dataTransfer.files?.[0]);
+        }}
+        onClick={() => inputRef.current?.click()}
+        className={`cursor-pointer rounded-2xl border-2 border-dashed p-3 transition-colors flex items-center gap-3.5 ${
+          dragging
+            ? 'border-brand-600 bg-brand-50/60'
+            : 'border-slate-200 hover:border-brand-400 bg-slate-50/60'
+        }`}
+      >
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => handleFile(e.target.files?.[0])}
+        />
+        <div className="w-16 h-16 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+          {value ? (
+            <img src={value} alt={label} className="w-full h-full object-cover" />
+          ) : (
+            <ImageIcon className="w-6 h-6 text-slate-400" />
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-700 text-white text-xs font-bold shadow-xs">
+            <Upload className="w-3.5 h-3.5" />
+            {value ? 'Change Image' : 'Upload Image'}
+          </div>
+          <p className="text-[11px] text-slate-500 mt-1 truncate">
+            {fileName ? `Selected: ${fileName}` : `Click to browse or drag & drop • ${helperText}`}
+          </p>
+        </div>
+      </div>
+
+      <input
+        type="text"
+        placeholder="Or paste an image URL..."
+        value={value.startsWith('data:') ? '' : value}
+        onChange={(e) => {
+          setFileName('');
+          setError('');
+          onChange(e.target.value);
+        }}
+        className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-700 focus:border-brand-600 outline-none"
+      />
+      {error && <p className="text-[11px] font-semibold text-rose-600">{error}</p>}
     </div>
   );
 };
