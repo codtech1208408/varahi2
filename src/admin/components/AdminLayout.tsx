@@ -64,14 +64,14 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
   const SidebarContent = (
     <div className="h-full flex flex-col bg-white border-r border-slate-100">
       {/* Brand Header */}
-      <div className="h-16 px-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-        <Link to="/admin" className="flex items-center gap-2.5 min-w-0">
+      <div className="h-20 px-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <Link to="/admin" className="flex items-center gap-2 min-w-0">
           <img
             src="/varahi-logo.png"
             alt="VARAHI Admin"
-            className="h-9 w-auto object-contain shrink-0"
+            className="h-14 w-auto object-contain shrink-0"
           />
-          <span className="text-[10px] font-extrabold uppercase tracking-wider bg-brand-100 text-brand-800 px-2 py-0.5 rounded-full">
+          <span className="text-[10px] font-extrabold uppercase tracking-wider bg-brand-100 text-brand-800 px-2 py-0.5 rounded-full shrink-0">
             Admin
           </span>
         </Link>
@@ -174,7 +174,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
         {/* Top Admin Header */}
-        <header className="h-16 bg-white border-b border-slate-100 px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0 z-20">
+        <header className="h-20 bg-white border-b border-slate-100 px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0 z-20">
           <div className="flex items-center gap-3 flex-1 min-w-0">
             <button
               type="button"

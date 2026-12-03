@@ -56,6 +56,7 @@ export const AdminPromotionsPage: React.FC = () => {
   };
 
   const [offerModal, setOfferModal] = useState(false);
+  const [editingOffer, setEditingOffer] = useState<AdminOffer | null>(null);
   const [offerForm, setOfferForm] = useState<Omit<AdminOffer, 'id'>>({
     title: '',
     discountLabel: '20% OFF',
@@ -64,6 +65,32 @@ export const AdminPromotionsPage: React.FC = () => {
     validity: 'Till 31 Dec 2026',
     active: true,
   });
+
+  const openAddOffer = () => {
+    setEditingOffer(null);
+    setOfferForm({
+      title: '',
+      discountLabel: '20% OFF',
+      targetType: 'Category',
+      targetName: 'Electronics',
+      validity: 'Till 31 Dec 2026',
+      active: true,
+    });
+    setOfferModal(true);
+  };
+
+  const openEditOffer = (o: AdminOffer) => {
+    setEditingOffer(o);
+    setOfferForm({
+      title: o.title,
+      discountLabel: o.discountLabel,
+      targetType: o.targetType,
+      targetName: o.targetName,
+      validity: o.validity,
+      active: o.active,
+    });
+    setOfferModal(true);
+  };
 
   const couponCols: ColumnDef<AdminCoupon>[] = [
     { key: 'code', header: 'Coupon Code', render: (c) => <code className="font-extrabold text-brand-800 bg-brand-50 px-2.5 py-1 rounded-lg">{c.code}</code> },
@@ -123,7 +150,7 @@ export const AdminPromotionsPage: React.FC = () => {
           onClick={() => {
             if (tab === 'coupons') setCouponModal(true);
             else if (tab === 'banners') openAddBanner();
-            else setOfferModal(true);
+            else openAddOffer();
           }}
           className="inline-flex items-center gap-1.5 bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow"
         >
@@ -224,24 +251,46 @@ export const AdminPromotionsPage: React.FC = () => {
               <p className="text-xs text-slate-500">
                 Target: <strong>{o.targetType}</strong> ({o.targetName}) • {o.validity}
               </p>
-              <div className="flex justify-between pt-2">
+              <div className="flex items-center justify-between gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => {
                     setOffers((prev) => prev.map((x) => (x.id === o.id ? { ...x, active: !x.active } : x)));
                     notify(`Offer "${o.title}" ${o.active ? 'paused' : 'activated'}`);
                   }}
-                  className="text-xs font-bold px-3 py-1.5 rounded-lg bg-brand-50 text-brand-800"
+                  className="text-xs font-bold px-3 py-1.5 rounded-lg bg-brand-50 text-brand-800 hover:bg-brand-100"
                 >
                   {o.active ? 'Deactivate' : 'Activate'}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setOffers((prev) => prev.filter((x) => x.id !== o.id))}
-                  className="p-1.5 rounded-lg bg-rose-50 text-rose-600"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => openEditOffer(o)}
+                    className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-brand-50 hover:text-brand-700"
+                    title="Edit offer"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      askConfirm({
+                        title: `Delete offer "${o.title}"?`,
+                        message: 'This promotional campaign will be permanently removed.',
+                        tone: 'danger',
+                        onConfirm: () => {
+                          setOffers((prev) => prev.filter((x) => x.id !== o.id));
+                          notify(`Deleted offer "${o.title}"`, 'info');
+                        },
+                      })
+                    }
+                    className="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100"
+                    title="Delete offer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             </div>
           ))}
@@ -353,20 +402,82 @@ export const AdminPromotionsPage: React.FC = () => {
       </ModalDialog>
 
       {/* Offer Modal */}
-      <ModalDialog open={offerModal} onClose={() => setOfferModal(false)} title="Create Promotional Offer">
+      <ModalDialog
+        open={offerModal}
+        onClose={() => setOfferModal(false)}
+        title={editingOffer ? 'Edit Promotional Offer' : 'Create Promotional Offer'}
+      >
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            setOffers((prev) => [...prev, { ...offerForm, id: `OFR-${Date.now()}` }]);
-            notify(`Created offer "${offerForm.title}"`);
+            if (editingOffer) {
+              setOffers((prev) =>
+                prev.map((x) => (x.id === editingOffer.id ? { ...offerForm, id: editingOffer.id } : x))
+              );
+              notify(`Updated offer "${offerForm.title}"`);
+            } else {
+              setOffers((prev) => [...prev, { ...offerForm, id: `OFR-${Date.now()}` }]);
+              notify(`Created offer "${offerForm.title}"`);
+            }
             setOfferModal(false);
           }}
           className="space-y-3 text-sm"
         >
-          <input required placeholder="Offer Title" value={offerForm.title} onChange={(e) => setOfferForm({ ...offerForm, title: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3.5 py-2" />
-          <input required placeholder="Discount Label (e.g. Flat 20% OFF)" value={offerForm.discountLabel} onChange={(e) => setOfferForm({ ...offerForm, discountLabel: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3.5 py-2" />
-          <input required placeholder="Target Category / Product" value={offerForm.targetName} onChange={(e) => setOfferForm({ ...offerForm, targetName: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3.5 py-2" />
-          <button type="submit" className="w-full bg-brand-700 text-white font-bold py-2.5 rounded-xl">Create Offer</button>
+          <input
+            required
+            placeholder="Offer Title"
+            value={offerForm.title}
+            onChange={(e) => setOfferForm({ ...offerForm, title: e.target.value })}
+            className="w-full border border-slate-200 rounded-xl px-3.5 py-2"
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input
+              required
+              placeholder="Discount Label (e.g. Flat 20% OFF)"
+              value={offerForm.discountLabel}
+              onChange={(e) => setOfferForm({ ...offerForm, discountLabel: e.target.value })}
+              className="w-full border border-slate-200 rounded-xl px-3.5 py-2"
+            />
+            <select
+              value={offerForm.targetType}
+              onChange={(e) =>
+                setOfferForm({ ...offerForm, targetType: e.target.value as AdminOffer['targetType'] })
+              }
+              className="w-full border border-slate-200 rounded-xl px-3.5 py-2 bg-slate-50"
+            >
+              <option value="Category">Category</option>
+              <option value="Product">Product</option>
+              <option value="All">All Marketplace</option>
+            </select>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input
+              required
+              placeholder="Target Category / Product"
+              value={offerForm.targetName}
+              onChange={(e) => setOfferForm({ ...offerForm, targetName: e.target.value })}
+              className="w-full border border-slate-200 rounded-xl px-3.5 py-2"
+            />
+            <input
+              required
+              placeholder="Validity (e.g. Till 31 Dec 2026)"
+              value={offerForm.validity}
+              onChange={(e) => setOfferForm({ ...offerForm, validity: e.target.value })}
+              className="w-full border border-slate-200 rounded-xl px-3.5 py-2"
+            />
+          </div>
+          <label className="flex items-center gap-2 text-xs font-bold text-slate-700">
+            <input
+              type="checkbox"
+              checked={offerForm.active}
+              onChange={(e) => setOfferForm({ ...offerForm, active: e.target.checked })}
+              className="rounded border-slate-300 text-brand-700"
+            />
+            Offer is active
+          </label>
+          <button type="submit" className="w-full bg-brand-700 text-white font-bold py-2.5 rounded-xl">
+            {editingOffer ? 'Update Offer' : 'Create Offer'}
+          </button>
         </form>
       </ModalDialog>
     </div>
