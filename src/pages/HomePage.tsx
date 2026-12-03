@@ -181,10 +181,10 @@ export const HomePage: React.FC = () => {
   }, []);
 
   const slide = HERO_SLIDES[activeSlide];
-  const popularProducts = PRODUCTS.filter((p) => p.isPopular).slice(0, 8);
+  const popularProducts = PRODUCTS.filter((p) => p.isPopular).slice(0, 6);
   const trendingProducts = PRODUCTS.filter((p) =>
     trendingTab === 'all' ? p.isTrending : p.category === trendingTab
-  ).slice(0, 4);
+  ).slice(0, 6);
 
   const handleCopyCoupon = (code: string) => {
     navigator.clipboard?.writeText(code).catch(() => {});
@@ -552,16 +552,24 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. TRENDING PRODUCTS */}
+      {/* 5. TRENDING / BEST SELLERS (Matches Featured / Popular Products Layout) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-          <div>
-            <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-rose-600">
-              <Flame className="w-3.5 h-3.5" /> Best Sellers
-            </span>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">
-              Trending Now on VARAHI
-            </h2>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-4 sm:mb-6">
+          <div className="flex items-end justify-between w-full sm:w-auto">
+            <div>
+              <span className="hidden sm:inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-rose-600">
+                <Flame className="w-3.5 h-3.5" /> Best Sellers
+              </span>
+              <h2 className="text-base sm:text-2xl font-extrabold text-slate-900 mt-0.5">
+                Best Sellers
+              </h2>
+            </div>
+            <Link
+              to="/search"
+              className="sm:hidden text-xs font-bold text-brand-700"
+            >
+              View All &gt;
+            </Link>
           </div>
 
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -576,7 +584,7 @@ export const HomePage: React.FC = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setTrendingTab(tab.id as typeof trendingTab)}
-                className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
                   trendingTab === tab.id
                     ? 'bg-brand-700 text-white shadow-sm'
                     : 'bg-white text-slate-600 border border-slate-200 hover:border-brand-300'
@@ -585,10 +593,76 @@ export const HomePage: React.FC = () => {
                 {tab.label}
               </button>
             ))}
+            <Link
+              to="/search"
+              className="hidden sm:inline-flex items-center gap-1 text-sm font-bold text-brand-700 hover:text-brand-900 ml-2 shrink-0"
+            >
+              View All <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4">
+        {/* Mobile 3-Column Strip (Matches Deals for You) */}
+        <div className="sm:hidden grid grid-cols-3 gap-2.5">
+          {trendingProducts.slice(0, 3).map((product) => {
+            const saved = isInWishlist(product.id);
+            const discount = Math.round(
+              ((product.originalPrice - product.price) / product.originalPrice) * 100
+            );
+            return (
+              <Link
+                key={product.id}
+                to={`/product/${product.id}`}
+                className="bg-white rounded-2xl border border-slate-100 shadow-card p-2 flex flex-col relative"
+              >
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    toggleWishlist(product.id);
+                  }}
+                  aria-label="Toggle wishlist"
+                  className="absolute top-1.5 right-1.5 z-10 w-6 h-6 rounded-full bg-white/90 flex items-center justify-center shadow-sm"
+                >
+                  <Heart
+                    className={`w-3.5 h-3.5 ${
+                      saved ? 'fill-rose-500 text-rose-500' : 'text-slate-400'
+                    }`}
+                  />
+                </button>
+
+                <div className="aspect-square rounded-xl overflow-hidden bg-slate-50 mb-2">
+                  <SmartImage src={product.images[0]} alt={product.name} className="w-full h-full" />
+                </div>
+
+                <p className="text-[11px] font-bold text-slate-900 leading-tight line-clamp-2 min-h-[28px]">
+                  {product.name}
+                </p>
+
+                <div className="flex items-baseline gap-1 mt-1">
+                  <span className="text-xs font-extrabold text-slate-900 tabular-nums">
+                    ₹{product.price.toLocaleString('en-IN')}
+                  </span>
+                  {product.originalPrice > product.price && (
+                    <span className="text-[9.5px] text-slate-400 line-through tabular-nums">
+                      ₹{product.originalPrice.toLocaleString('en-IN')}
+                    </span>
+                  )}
+                </div>
+
+                {discount > 0 && (
+                  <span className="mt-1.5 inline-block text-center bg-gradient-to-r from-amber-300 to-gold-400 text-slate-950 text-[9.5px] font-extrabold py-0.5 px-1.5 rounded-full">
+                    {discount}% OFF
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Desktop/Tablet 6-Column Grid (Matches Popular Products) */}
+        <div className="hidden sm:grid sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4">
           {trendingProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
