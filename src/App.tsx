@@ -66,6 +66,7 @@ export function App() {
             <Route path="/partner/vendor" element={<PartnerVendorPage />} />
             <Route path="/partner/rider" element={<PartnerRiderPage />} />
             <Route path="/admin" element={<AdminPage />} />
+            <Route path="/admin/*" element={<AdminPage />} />
             <Route path="*" element={<HomePage />} />
           </Routes>
         </Layout>
