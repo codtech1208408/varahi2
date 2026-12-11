@@ -285,7 +285,7 @@ export const RiderOnboardingPage: React.FC = () => {
         </div>
 
         {/* Step 1: Personal Details */}
-        {step === 1 && (
+        {step !== 6 && (
           <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
             <h2 className="text-lg font-extrabold text-slate-900">1. Personal Details &amp; City</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
@@ -385,7 +385,7 @@ export const RiderOnboardingPage: React.FC = () => {
         )}
 
         {/* Step 2: Vehicle & Shift */}
-        {step === 2 && (
+        {step !== 6 && (
           <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
             <h2 className="text-lg font-extrabold text-slate-900">2. Vehicle, Shift &amp; Delivery Kit</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
@@ -435,7 +435,7 @@ export const RiderOnboardingPage: React.FC = () => {
         )}
 
         {/* Step 3: KYC Documents */}
-        {step === 3 && (
+        {step !== 6 && (
           <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
             <h2 className="text-lg font-extrabold text-slate-900">3. KYC Document Upload</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -472,7 +472,7 @@ export const RiderOnboardingPage: React.FC = () => {
         )}
 
         {/* Step 4: Bank / UPI Payout */}
-        {step === 4 && (
+        {step !== 6 && (
           <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
             <h2 className="text-lg font-extrabold text-slate-900">4. Bank &amp; UPI Payout Details</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
@@ -507,7 +507,7 @@ export const RiderOnboardingPage: React.FC = () => {
         )}
 
         {/* Step 5: Review & Submission */}
-        {step === 5 && (
+        {step !== 6 && (
           <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-extrabold text-slate-900">5. Review &amp; Submit</h2>

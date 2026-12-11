@@ -963,12 +963,11 @@ export const AuthPage: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              setPartnerMode((m) => (m === 'login' ? 'register' : 'login'));
-              setPartnerOtpSent(false);
+              navigate(partnerRole === 'vendor' ? '/partner/vendor/onboarding' : '/partner/rider/onboarding');
             }}
             className="font-extrabold text-brand-800 underline"
           >
-            {partnerMode === 'login' ? 'Register Now' : 'Login Now'}
+            Register Now
           </button>
         </p>
       </div>
