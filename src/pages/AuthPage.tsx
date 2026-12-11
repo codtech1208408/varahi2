@@ -155,15 +155,22 @@ export const AuthPage: React.FC = () => {
     navigate('/');
   };
 
-  const getPartnerDestination = (role: 'vendor' | 'rider') => {
+  const getPartnerDestination = (role: 'vendor' | 'rider', email?: string) => {
     try {
+      const normalized = (email || '').trim().toLowerCase();
       if (role === 'vendor') {
         const raw = localStorage.getItem('varahi_vendor_onboarding');
         const parsed = raw ? JSON.parse(raw) : null;
+        if (normalized && parsed?.email && parsed.email.toLowerCase() !== normalized) {
+          return '/partner/vendor/onboarding';
+        }
         return parsed?.status === 'Active' ? '/partner/vendor' : '/partner/vendor/onboarding';
       }
       const raw = localStorage.getItem('varahi_rider_onboarding');
       const parsed = raw ? JSON.parse(raw) : null;
+      if (normalized && parsed?.email && parsed.email.toLowerCase() !== normalized) {
+        return '/partner/rider/onboarding';
+      }
       return parsed?.status === 'Verified' ? '/partner/rider' : '/partner/rider/onboarding';
     } catch {
       return role === 'vendor' ? '/partner/vendor/onboarding' : '/partner/rider/onboarding';
@@ -172,10 +179,24 @@ export const AuthPage: React.FC = () => {
 
   const handlePartnerSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!partnerOtpSent) {
+      if (!custEmail.trim() || !custEmail.includes('@')) {
+        showToast('Please enter a valid email address', 'error');
+        return;
+      }
+      setPartnerOtpSent(true);
+      setPartnerOtp('123456');
+      showToast(`OTP sent to ${custEmail} (Demo: 123456)`, 'info');
+      return;
+    }
+    if (partnerOtp.trim().length < 4) {
+      showToast('Please enter the OTP sent to your email', 'error');
+      return;
+    }
     showToast(
       `Signed in as ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'}`
     );
-    navigate(getPartnerDestination(partnerRole));
+    navigate(getPartnerDestination(partnerRole, custEmail));
   };
 
   const handlePartnerGoogle = () => {
@@ -770,6 +791,20 @@ export const AuthPage: React.FC = () => {
               className="flex-1 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none bg-transparent"
             />
           </div>
+
+          {partnerOtpSent && (
+            <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-3 shadow-sm">
+              <ShieldCheck className="w-4 h-4 text-brand-700 shrink-0" />
+              <input
+                type="text"
+                required
+                value={partnerOtp}
+                onChange={(e) => setPartnerOtp(e.target.value)}
+                placeholder="Enter 6-digit OTP (Demo: 123456)"
+                className="flex-1 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none bg-transparent"
+              />
+            </div>
+          )}
 
           <button
             type="submit"
