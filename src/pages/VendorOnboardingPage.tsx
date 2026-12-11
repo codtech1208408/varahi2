@@ -257,6 +257,19 @@ export const VendorOnboardingPage: React.FC = () => {
       // ignore
     }
 
+    if (password.trim().length > 0 && form.email.trim()) {
+      fetch('/api/v1/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: form.businessName.trim() || form.fullName.trim(),
+          email: form.email.trim(),
+          password: password.trim(),
+          role: 'vendor',
+        }),
+      }).catch(() => {});
+    }
+
     setStep(6);
     showToast('Application submitted for Admin approval!', 'success');
   };
