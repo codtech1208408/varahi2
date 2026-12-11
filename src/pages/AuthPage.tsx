@@ -81,6 +81,13 @@ export const AuthPage: React.FC = () => {
   // Partner Auth State
   const [partnerRole, setPartnerRole] = useState<PartnerRole>('vendor');
   const [partnerMode, setPartnerMode] = useState<'login' | 'register'>('login');
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotRole, setForgotRole] = useState<'customer' | 'vendor' | 'rider'>('customer');
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotOtpSent, setForgotOtpSent] = useState(false);
+  const [forgotOtp, setForgotOtp] = useState('');
+  const [forgotNewPass, setForgotNewPass] = useState('');
+  const [forgotLoading, setForgotLoading] = useState(false);
   const [partnerPhone, setPartnerPhone] = useState('');
   const [partnerOtpSent, setPartnerOtpSent] = useState(false);
   const [partnerOtp, setPartnerOtp] = useState('');
@@ -358,6 +365,18 @@ export const AuthPage: React.FC = () => {
               </div>
 
               <p className="text-center text-xs sm:text-sm text-slate-600 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForgotRole('customer');
+                    setForgotEmail(custEmail);
+                    setForgotOtpSent(false);
+                    setForgotOpen(true);
+                  }}
+                  className="font-extrabold text-brand-800 underline mr-3"
+                >
+                  Forgot Password?
+                </button>
                 New to VARAHI?{' '}
                 <button
                   type="button"
@@ -763,6 +782,18 @@ export const AuthPage: React.FC = () => {
         </button>
 
         <p className="text-center text-xs sm:text-sm text-slate-600">
+          <button
+            type="button"
+            onClick={() => {
+              setForgotRole(partnerRole);
+              setForgotEmail(custEmail);
+              setForgotOtpSent(false);
+              setForgotOpen(true);
+            }}
+            className="font-extrabold text-brand-800 underline mr-3"
+          >
+            Forgot Password?
+          </button>
           {partnerMode === 'login' ? 'New Partner? ' : 'Already a Partner? '}
           <button
             type="button"
@@ -778,6 +809,112 @@ export const AuthPage: React.FC = () => {
       </div>
 
       <BottomWaveDecor />
+      {forgotOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-slate-900 capitalize">
+                {forgotRole} Forgot / Reset Password
+              </h3>
+              <button
+                type="button"
+                onClick={() => setForgotOpen(false)}
+                className="text-xs font-bold text-slate-500 hover:text-slate-800"
+              >
+                Close
+              </button>
+            </div>
+            <input
+              type="email"
+              value={forgotEmail}
+              onChange={(e) => setForgotEmail(e.target.value)}
+              placeholder="Enter your registered Email"
+              className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm"
+            />
+            {!forgotOtpSent ? (
+              <button
+                type="button"
+                disabled={forgotLoading || !forgotEmail}
+                onClick={async () => {
+                  setForgotLoading(true);
+                  try {
+                    const res = await fetch('/api/v1/auth/forgot-password', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ email: forgotEmail, role: forgotRole }),
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.ok) {
+                      setForgotOtpSent(true);
+                      showToast(data.message || `OTP sent to ${forgotEmail}`, 'success');
+                    } else {
+                      showToast(data.error || 'Failed to send OTP', 'error');
+                    }
+                  } catch {
+                    showToast('Network error sending OTP', 'error');
+                  } finally {
+                    setForgotLoading(false);
+                  }
+                }}
+                className="w-full bg-brand-700 text-white font-bold text-xs py-3 rounded-xl disabled:opacity-50"
+              >
+                {forgotLoading ? 'Sending OTP...' : 'Send Reset OTP to Email'}
+              </button>
+            ) : (
+              <div className="space-y-3">
+                <input
+                  value={forgotOtp}
+                  onChange={(e) => setForgotOtp(e.target.value)}
+                  placeholder="Enter 6-digit OTP"
+                  className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold tracking-widest"
+                />
+                <input
+                  type="password"
+                  value={forgotNewPass}
+                  onChange={(e) => setForgotNewPass(e.target.value)}
+                  placeholder="New Password (min 6 chars)"
+                  className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm"
+                />
+                <button
+                  type="button"
+                  disabled={forgotLoading}
+                  onClick={async () => {
+                    setForgotLoading(true);
+                    try {
+                      const res = await fetch('/api/v1/auth/reset-password', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          email: forgotEmail,
+                          role: forgotRole,
+                          otp: forgotOtp,
+                          newPassword: forgotNewPass,
+                        }),
+                      });
+                      const data = await res.json();
+                      if (res.ok && data.ok) {
+                        showToast('Password reset successfully!', 'success');
+                        setForgotOpen(false);
+                        setForgotOtp('');
+                        setForgotNewPass('');
+                      } else {
+                        showToast(data.error || 'Invalid OTP', 'error');
+                      }
+                    } catch {
+                      showToast('Network error resetting password', 'error');
+                    } finally {
+                      setForgotLoading(false);
+                    }
+                  }}
+                  className="w-full bg-emerald-600 text-white font-bold text-xs py-3 rounded-xl"
+                >
+                  Verify OTP &amp; Reset Password
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

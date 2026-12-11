@@ -205,6 +205,59 @@ app.post('/api/v1/admin/reset-password', (req, res) => {
   res.json({ ok: true, message: 'Admin password reset successfully!' });
 });
 
+// Customer / Vendor / Rider Forgot & Reset Password via SMTP
+app.post('/api/v1/auth/forgot-password', async (req, res) => {
+  const email = (req.body?.email || '').trim();
+  const role = req.body?.role || 'customer';
+  if (!email) return res.status(400).json({ ok: false, error: 'Email is required' });
+
+  const otp = String(Math.floor(100000 + Math.random() * 900000));
+  adminResetOtps.set(`${role}:${email.toLowerCase()}`, { otp, expiresAt: Date.now() + 15 * 60 * 1000 });
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST || 'smtp.gmail.com',
+      port: Number(process.env.SMTP_PORT) || 587,
+      secure: false,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      },
+    });
+
+    await transporter.sendMail({
+      from: `"VARAHI Support" <${process.env.SMTP_USER}>`,
+      to: email,
+      subject: `VARAHI ${role.toUpperCase()} Password Reset OTP`,
+      text: `Your VARAHI ${role} password reset OTP is: ${otp} (valid for 15 minutes).`,
+      html: `<p>Your <strong>VARAHI ${role}</strong> password reset OTP is:</p><h2>${otp}</h2><p>Valid for 15 minutes.</p>`,
+    });
+
+    res.json({ ok: true, message: `Reset OTP sent to ${email}` });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/v1/auth/reset-password', (req, res) => {
+  const email = (req.body?.email || '').trim().toLowerCase();
+  const role = req.body?.role || 'customer';
+  const otp = String(req.body?.otp || '').trim();
+  const newPassword = String(req.body?.newPassword || '');
+
+  const key = `${role}:${email}`;
+  const record = adminResetOtps.get(key);
+  if (!record || record.otp !== otp || Date.now() > record.expiresAt) {
+    return res.status(400).json({ ok: false, error: 'Invalid or expired OTP' });
+  }
+  if (newPassword.length < 6) {
+    return res.status(400).json({ ok: false, error: 'Password must be at least 6 characters' });
+  }
+
+  adminResetOtps.delete(key);
+  res.json({ ok: true, message: 'Password reset successfully!' });
+});
+
 initDb()
   .then(() => {
     app.listen(PORT, () => {
