@@ -315,9 +315,27 @@ export const RiderOnboardingPage: React.FC = () => {
                 <>
                   <button
                     type="button"
-                    onClick={() => {
-                      setOtpSent(true);
-                      showToast('Demo OTP sent: 1234', 'info');
+                    onClick={async () => {
+                      if (!form.email.trim() || !form.email.includes('@')) {
+                        showToast('Please enter a valid email address first', 'error');
+                        return;
+                      }
+                      try {
+                        const res = await fetch('/api/v1/auth/forgot-password', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ email: form.email.trim(), role: 'rider' }),
+                        });
+                        const data = await res.json();
+                        if (!res.ok) {
+                          showToast(data?.message || 'Failed to send OTP', 'error');
+                          return;
+                        }
+                        setOtpSent(true);
+                        showToast(`OTP sent to ${form.email.trim()}`, 'info');
+                      } catch {
+                        showToast('Network error sending OTP', 'error');
+                      }
                     }}
                     className="bg-brand-50 text-brand-800 font-bold text-xs px-4 py-2.5 rounded-xl"
                   >
@@ -326,19 +344,37 @@ export const RiderOnboardingPage: React.FC = () => {
                   {otpSent && (
                     <div className="flex items-center gap-2">
                       <input
-                        placeholder="OTP (1234)"
+                        placeholder="Enter Email OTP"
                         value={otpInput}
                         onChange={(e) => setOtpInput(e.target.value)}
-                        className="w-28 border border-slate-200 rounded-xl px-3 py-2 text-xs"
+                        className="w-36 border border-slate-200 rounded-xl px-3 py-2 text-xs"
                       />
                       <button
                         type="button"
-                        onClick={() => {
-                          if (otpInput === '1234' || otpInput.length === 4) {
+                        onClick={async () => {
+                          if (!otpInput.trim()) {
+                            showToast('Please enter the OTP sent to your email', 'error');
+                            return;
+                          }
+                          try {
+                            const res = await fetch('/api/v1/auth/verify-otp', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({
+                                email: form.email.trim(),
+                                role: 'rider',
+                                otp: otpInput.trim(),
+                              }),
+                            });
+                            const data = await res.json();
+                            if (!res.ok) {
+                              showToast(data?.error || 'Invalid or expired OTP', 'error');
+                              return;
+                            }
                             updateForm({ otpVerified: true });
-                            showToast('Mobile verified!', 'success');
-                          } else {
-                            showToast('Enter 4-digit OTP (1234)', 'error');
+                            showToast('Email OTP verified!', 'success');
+                          } catch {
+                            showToast('Network error verifying OTP', 'error');
                           }
                         }}
                         className="bg-emerald-600 text-white font-bold text-xs px-3 py-2 rounded-xl"
