@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -62,9 +62,15 @@ const BottomWaveDecor: React.FC = () => (
 
 export const AuthPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { loginUser, showToast } = useStore();
 
-  const [view, setView] = useState<AuthView>('welcome');
+  const paramView = searchParams.get('view');
+  const paramRole = searchParams.get('role');
+
+  const [view, setView] = useState<AuthView>(
+    paramView === 'customer' || paramView === 'partner' ? paramView : 'welcome'
+  );
 
   // Customer Auth State
   const [customerMode, setCustomerMode] = useState<CustomerMode>('login');
@@ -79,7 +85,18 @@ export const AuthPage: React.FC = () => {
   const [showConfirmPass, setShowConfirmPass] = useState(false);
 
   // Partner Auth State
-  const [partnerRole, setPartnerRole] = useState<PartnerRole>('vendor');
+  const [partnerRole, setPartnerRole] = useState<PartnerRole>(
+    paramRole === 'rider' ? 'rider' : 'vendor'
+  );
+
+  useEffect(() => {
+    if (paramView === 'customer' || paramView === 'partner') {
+      setView(paramView);
+    }
+    if (paramRole === 'vendor' || paramRole === 'rider') {
+      setPartnerRole(paramRole);
+    }
+  }, [paramView, paramRole]);
   const [partnerMode, setPartnerMode] = useState<'login' | 'register'>('login');
   const [forgotOpen, setForgotOpen] = useState(false);
   const [forgotRole, setForgotRole] = useState<'customer' | 'vendor' | 'rider'>('customer');
