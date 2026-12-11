@@ -148,6 +148,17 @@ app.patch('/api/v1/onboarding/:id/status', async (req, res) => {
   const { status } = req.body;
   try {
     await pool.query('UPDATE partner_applications SET status = $1 WHERE id = $2', [status, id]);
+    try {
+      const appRow = await pool.query('SELECT email, role FROM partner_applications WHERE id = $1', [id]);
+      if (appRow.rows.length > 0 && appRow.rows[0].email) {
+        const mappedStatus = status === 'Approved' ? 'Active' : status === 'Verified' ? 'Verified' : status;
+        await pool.query('UPDATE auth_accounts SET status = $1 WHERE email = $2 AND role = $3', [
+          mappedStatus,
+          appRow.rows[0].email.trim().toLowerCase(),
+          appRow.rows[0].role,
+        ]);
+      }
+    } catch {}
     res.json({ ok: true, id, status });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
@@ -329,7 +340,17 @@ app.post('/api/v1/auth/login', async (req, res) => {
       return res.status(401).json({ ok: false, error: 'Invalid email or password.' });
     }
     if ((role === 'vendor' || role === 'rider') && user.status !== 'Active' && user.status !== 'Verified') {
-      return res.status(403).json({ ok: false, pendingApproval: true, status: user.status, error: 'Your account is pending admin approval.' });
+      const appCheck = await pool.query(
+        "SELECT status FROM partner_applications WHERE LOWER(email) = $1 AND role = $2 AND status IN ('Approved', 'Active', 'Verified') LIMIT 1",
+        [email, role]
+      );
+      if (appCheck.rows.length > 0) {
+        const newStatus = role === 'vendor' ? 'Active' : 'Verified';
+        await pool.query('UPDATE auth_accounts SET status = $1 WHERE id = $2', [newStatus, user.id]);
+        user.status = newStatus;
+      } else {
+        return res.status(403).json({ ok: false, pendingApproval: true, status: user.status, error: 'Your account is pending admin approval.' });
+      }
     }
     res.json({ ok: true, user: { id: user.id, email: user.email, role: user.role, name: user.name, status: user.status } });
   } catch (err) {
@@ -352,7 +373,17 @@ app.post('/api/v1/auth/google', async (req, res) => {
     }
     const user = result.rows[0];
     if ((role === 'vendor' || role === 'rider') && user.status !== 'Active' && user.status !== 'Verified') {
-      return res.status(403).json({ ok: false, pendingApproval: true, status: user.status, error: 'Your account is pending admin approval.' });
+      const appCheck = await pool.query(
+        "SELECT status FROM partner_applications WHERE LOWER(email) = $1 AND role = $2 AND status IN ('Approved', 'Active', 'Verified') LIMIT 1",
+        [email, role]
+      );
+      if (appCheck.rows.length > 0) {
+        const newStatus = role === 'vendor' ? 'Active' : 'Verified';
+        await pool.query('UPDATE auth_accounts SET status = $1 WHERE id = $2', [newStatus, user.id]);
+        user.status = newStatus;
+      } else {
+        return res.status(403).json({ ok: false, pendingApproval: true, status: user.status, error: 'Your account is pending admin approval.' });
+      }
     }
     res.json({ ok: true, user });
   } catch (err) {
