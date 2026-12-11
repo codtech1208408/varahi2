@@ -4,6 +4,8 @@ import {
   ArrowLeft,
   CheckCircle2,
   Clock,
+  Eye,
+  EyeOff,
   Bike,
   FileText,
   ShieldCheck,
@@ -75,6 +77,8 @@ export const RiderOnboardingPage: React.FC = () => {
   const [step, setStep] = useState<RiderStep>(1);
   const [otpInput, setOtpInput] = useState('');
   const [otpSent, setOtpSent] = useState(false);
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const [form, setForm] = useState<RiderApplicationData>(() => {
     try {
@@ -302,6 +306,24 @@ export const RiderOnboardingPage: React.FC = () => {
                 onChange={(e) => updateForm({ email: e.target.value })}
                 className="border border-slate-200 rounded-xl px-4 py-2.5"
               />
+            </div>
+
+            <div className="relative text-sm">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Create Login Password (min 6 chars) *"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full border border-slate-200 rounded-xl px-4 py-2.5 pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-sm">
