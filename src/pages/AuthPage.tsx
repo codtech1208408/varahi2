@@ -131,29 +131,34 @@ export const AuthPage: React.FC = () => {
     navigate('/');
   };
 
+  const getPartnerDestination = (role: 'vendor' | 'rider') => {
+    try {
+      if (role === 'vendor') {
+        const raw = localStorage.getItem('varahi_vendor_onboarding');
+        const parsed = raw ? JSON.parse(raw) : null;
+        return parsed?.status === 'Active' ? '/partner/vendor' : '/partner/vendor/onboarding';
+      }
+      const raw = localStorage.getItem('varahi_rider_onboarding');
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed?.status === 'Verified' ? '/partner/rider' : '/partner/rider/onboarding';
+    } catch {
+      return role === 'vendor' ? '/partner/vendor/onboarding' : '/partner/rider/onboarding';
+    }
+  };
+
   const handlePartnerSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!partnerOtpSent) {
-      if (partnerPhone.trim().length < 10) {
-        showToast('Please enter a valid 10-digit mobile number', 'error');
-        return;
-      }
-      setPartnerOtpSent(true);
-      setPartnerOtp('123456');
-      showToast('Partner OTP sent! (Demo: 123456)', 'info');
-      return;
-    }
     showToast(
-      `Signed in as ${partnerRole === 'vendor' ? 'Varahi Electronics (Vendor)' : 'Rider RID10456'}`
+      `Signed in as ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'}`
     );
-    navigate(partnerRole === 'vendor' ? '/partner/vendor' : '/partner/rider');
+    navigate(getPartnerDestination(partnerRole));
   };
 
   const handlePartnerGoogle = () => {
     showToast(
       `Signed in with Google as ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'}`
     );
-    navigate(partnerRole === 'vendor' ? '/partner/vendor' : '/partner/rider');
+    navigate(getPartnerDestination(partnerRole));
   };
 
   // SCREEN 1: WELCOME ROLE CHOOSER (Customer vs Partner)
@@ -304,40 +309,18 @@ export const AuthPage: React.FC = () => {
                 <p className="text-xs sm:text-sm text-slate-500">Login to continue shopping</p>
               </div>
 
-              <form onSubmit={handleCustomerMobileSubmit} className="space-y-3.5">
+              <form onSubmit={handleCustomerEmailSubmit} className="space-y-3.5">
                 <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-3 shadow-sm">
-                  <Phone className="w-4 h-4 text-brand-700 shrink-0" />
+                  <Mail className="w-4 h-4 text-brand-700 shrink-0" />
                   <input
-                    type="tel"
-                    maxLength={10}
+                    type="email"
                     required
-                    value={custPhone}
-                    onChange={(e) => setCustPhone(e.target.value.replace(/\D/g, ''))}
-                    placeholder="Enter Mobile Number"
+                    value={custEmail}
+                    onChange={(e) => setCustEmail(e.target.value)}
+                    placeholder="Enter Email Address"
                     className="flex-1 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none bg-transparent"
                   />
                 </div>
-
-                {custOtpSent && (
-                  <div className="space-y-1.5">
-                    <div className="flex justify-between px-2 text-[11px] font-bold">
-                      <span className="text-slate-600">Enter 6-Digit OTP</span>
-                      <span className="text-emerald-700">Demo OTP: 123456</span>
-                    </div>
-                    <div className="flex items-center gap-2.5 bg-white border border-brand-300 rounded-full px-4 py-3 shadow-sm">
-                      <ShieldCheck className="w-4 h-4 text-brand-700 shrink-0" />
-                      <input
-                        type="text"
-                        maxLength={6}
-                        required
-                        value={custOtp}
-                        onChange={(e) => setCustOtp(e.target.value.replace(/\D/g, ''))}
-                        placeholder="Enter 6-digit OTP"
-                        className="flex-1 text-sm font-bold tracking-widest text-slate-900 outline-none bg-transparent"
-                      />
-                    </div>
-                  </div>
-                )}
 
                 <button
                   type="submit"
@@ -741,38 +724,16 @@ export const AuthPage: React.FC = () => {
           )}
 
           <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-3 shadow-sm">
-            <Phone className="w-4 h-4 text-brand-700 shrink-0" />
+            <Mail className="w-4 h-4 text-brand-700 shrink-0" />
             <input
-              type="tel"
-              maxLength={10}
+              type="email"
               required
-              value={partnerPhone}
-              onChange={(e) => setPartnerPhone(e.target.value.replace(/\D/g, ''))}
-              placeholder="Enter Mobile Number"
+              value={custEmail}
+              onChange={(e) => setCustEmail(e.target.value)}
+              placeholder="Enter Email Address"
               className="flex-1 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none bg-transparent"
             />
           </div>
-
-          {partnerOtpSent && (
-            <div className="space-y-1.5">
-              <div className="flex justify-between px-2 text-[11px] font-bold">
-                <span className="text-slate-600">Enter 6-Digit OTP</span>
-                <span className="text-emerald-700">Demo OTP: 123456</span>
-              </div>
-              <div className="flex items-center gap-2.5 bg-white border border-brand-300 rounded-full px-4 py-3 shadow-sm">
-                <ShieldCheck className="w-4 h-4 text-brand-700 shrink-0" />
-                <input
-                  type="text"
-                  maxLength={6}
-                  required
-                  value={partnerOtp}
-                  onChange={(e) => setPartnerOtp(e.target.value.replace(/\D/g, ''))}
-                  placeholder="Enter 6-digit OTP"
-                  className="flex-1 text-sm font-bold tracking-widest outline-none bg-transparent"
-                />
-              </div>
-            </div>
-          )}
 
           <button
             type="submit"

@@ -12,7 +12,9 @@ import { Product, Restaurant, Vendor, Coupon, Order, RechargeTransaction } from 
  * connecting to the production backend without modifying any UI component contracts.
  */
 export const API_CONFIG = {
-  baseUrl: import.meta.env.VITE_API_BASE_URL || '/api/v1',
+  baseUrl:
+    import.meta.env.VITE_API_BASE_URL ||
+    (import.meta.env.PROD ? '/api/v1' : 'http://localhost:5000/api/v1'),
   useMockFallback: true,
 };
 

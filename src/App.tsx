@@ -22,6 +22,8 @@ import { InfoPage } from './pages/InfoPage';
 import { PartnerPortalPage } from './pages/PartnerPortalPage';
 import { PartnerVendorPage } from './pages/PartnerVendorPage';
 import { PartnerRiderPage } from './pages/PartnerRiderPage';
+import { VendorOnboardingPage } from './pages/VendorOnboardingPage';
+import { RiderOnboardingPage } from './pages/RiderOnboardingPage';
 import { AdminProvider } from './admin/context/AdminContext';
 import { AdminLayout } from './admin/components/AdminLayout';
 import { AdminDashboardPage } from './admin/pages/AdminDashboardPage';
@@ -76,7 +78,9 @@ export function App() {
             <Route path="/policy/:type" element={<InfoPage pageType="policy" />} />
             <Route path="/partner" element={<PartnerPortalPage />} />
             <Route path="/partner/vendor" element={<PartnerVendorPage />} />
+            <Route path="/partner/vendor/onboarding" element={<VendorOnboardingPage />} />
             <Route path="/partner/rider" element={<PartnerRiderPage />} />
+            <Route path="/partner/rider/onboarding" element={<RiderOnboardingPage />} />
             <Route
               path="/admin/*"
               element={
@@ -87,7 +91,6 @@ export function App() {
                       <Route path="customers" element={<AdminCustomersPage />} />
                       <Route path="partners" element={<AdminPartnersPage />} />
                       <Route path="catalog" element={<AdminCatalogPage />} />
-                      <Route path="orders" element={<AdminOrdersPage />} />
                       <Route path="finance" element={<AdminFinancePage />} />
                       <Route path="promotions" element={<AdminPromotionsPage />} />
                       <Route path="recharge" element={<AdminRechargePage />} />

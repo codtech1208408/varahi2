@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Search, SlidersHorizontal, Store, Star, SearchX, RotateCcw } from 'lucide-react';
-import { PRODUCTS } from '../data/products';
+import { getLiveProducts } from '../data/products';
 import { RESTAURANTS } from '../data/restaurants';
 import { VENDORS } from '../data/vendors';
 import { CATEGORIES } from '../data/categories';
@@ -34,7 +34,7 @@ export const SearchResultsPage: React.FC = () => {
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
 
-    let products = PRODUCTS.filter((p) => {
+    let products = getLiveProducts().filter((p) => {
       const matchesQ =
         !q ||
         p.name.toLowerCase().includes(q) ||

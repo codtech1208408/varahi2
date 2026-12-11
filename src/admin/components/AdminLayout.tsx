@@ -28,7 +28,6 @@ const ADMIN_NAV = [
   { to: '/admin/customers', label: 'Customers', icon: Users },
   { to: '/admin/partners', label: 'Vendors & Riders', icon: Store },
   { to: '/admin/catalog', label: 'Catalog & Categories', icon: Layers },
-  { to: '/admin/orders', label: 'Orders & Dispatch', icon: ShoppingBag },
   { to: '/admin/finance', label: 'Finance & Payouts', icon: Wallet },
   { to: '/admin/promotions', label: 'Coupons & Banners', icon: Megaphone },
   { to: '/admin/recharge', label: 'Recharge & Bills', icon: Smartphone },
@@ -53,8 +52,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
     e.preventDefault();
     if (!quickSearch.trim()) return;
     const q = quickSearch.toLowerCase();
-    if (q.includes('ord') || q.includes('vh')) navigate('/admin/orders');
-    else if (q.includes('vend') || q.includes('rid')) navigate('/admin/partners');
+    if (q.includes('vend') || q.includes('rid')) navigate('/admin/partners');
     else if (q.includes('cust')) navigate('/admin/customers');
     else if (q.includes('pay') || q.includes('ref')) navigate('/admin/finance');
     else navigate('/admin/catalog');
@@ -91,8 +89,6 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
           const badge =
             item.to === '/admin/partners' && pendingVendors + pendingRiders > 0
               ? pendingVendors + pendingRiders
-              : item.to === '/admin/orders'
-              ? orders.filter((o) => o.status === 'New' || o.status === 'Ready for Pickup').length
               : undefined;
 
           return (

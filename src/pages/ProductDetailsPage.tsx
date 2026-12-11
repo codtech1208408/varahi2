@@ -14,7 +14,7 @@ import {
   CheckCircle2,
   MapPin,
 } from 'lucide-react';
-import { PRODUCTS } from '../data/products';
+import { getLiveProducts } from '../data/products';
 import { VENDORS } from '../data/vendors';
 import { ProductCard } from '../components/common/ProductCard';
 import { SmartImage } from '../components/common/SmartImage';
@@ -25,9 +25,9 @@ export const ProductDetailsPage: React.FC = () => {
   const navigate = useNavigate();
   const { addToCart, toggleWishlist, isInWishlist, selectedLocation, showToast } = useStore();
 
-  const product = PRODUCTS.find((p) => p.id === id) || PRODUCTS[0];
+  const product = getLiveProducts().find((p) => p.id === id) || getLiveProducts()[0];
   const vendor = VENDORS.find((v) => v.id === product.vendorId);
-  const relatedProducts = PRODUCTS.filter(
+  const relatedProducts = getLiveProducts().filter(
     (p) => p.category === product.category && p.id !== product.id
   ).slice(0, 4);
 

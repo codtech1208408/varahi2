@@ -75,7 +75,15 @@ export const PartnerPortalPage: React.FC = () => {
               <div className="space-y-1.5 pt-1">
                 <button
                   type="button"
-                  onClick={() => navigate('/partner/vendor')}
+                  onClick={() => {
+                    try {
+                      const raw = localStorage.getItem('varahi_vendor_onboarding');
+                      const parsed = raw ? JSON.parse(raw) : null;
+                      navigate(parsed?.status === 'Active' ? '/partner/vendor' : '/partner/vendor/onboarding');
+                    } catch {
+                      navigate('/partner/vendor/onboarding');
+                    }
+                  }}
                   className="w-full inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-brand-800 to-brand-700 hover:from-brand-900 hover:to-brand-800 text-white font-bold text-xs sm:text-sm py-2 sm:py-3 px-3 sm:px-4 rounded-full shadow-md transition-all"
                 >
                   Login <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -116,7 +124,15 @@ export const PartnerPortalPage: React.FC = () => {
               <div className="space-y-1.5 pt-1">
                 <button
                   type="button"
-                  onClick={() => navigate('/partner/rider')}
+                  onClick={() => {
+                    try {
+                      const raw = localStorage.getItem('varahi_rider_onboarding');
+                      const parsed = raw ? JSON.parse(raw) : null;
+                      navigate(parsed?.status === 'Verified' ? '/partner/rider' : '/partner/rider/onboarding');
+                    } catch {
+                      navigate('/partner/rider/onboarding');
+                    }
+                  }}
                   className="w-full inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-brand-800 to-brand-700 hover:from-brand-900 hover:to-brand-800 text-white font-bold text-xs sm:text-sm py-2 sm:py-3 px-3 sm:px-4 rounded-full shadow-md transition-all"
                 >
                   Login <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />

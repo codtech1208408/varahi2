@@ -8,3 +8,6 @@ dist-ssr/
 .DS_Store
 *.log
 *.tsbuildinfo
+*.pem
+server/node_modules/
+server/.env

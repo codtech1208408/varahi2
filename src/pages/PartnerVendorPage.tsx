@@ -37,7 +37,52 @@ export const PartnerVendorPage: React.FC = () => {
     'This Month': { sales: '₹12,84,900', orders: '814', earnings: '₹2,18,500' },
   }[period];
 
-  const vendorProducts = PRODUCTS.filter((p) => p.category === 'electronics');
+  const activeVendor = (() => {
+    try {
+      const raw = localStorage.getItem('varahi_vendor_onboarding');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.businessName) {
+          return {
+            id: parsed.id || 'VND10234',
+            businessName: parsed.businessName as string,
+            category: (parsed.category as string) || 'Electronics',
+            location: parsed.city ? `${parsed.address ? parsed.address + ', ' : ''}${parsed.city}, ${parsed.state || ''}` : 'MG Road, Thrissur, Kerala',
+          };
+        }
+      }
+    } catch {
+      // fallback
+    }
+    return {
+      id: 'VND10234',
+      businessName: 'Varahi Electronics',
+      category: 'Electronics',
+      location: 'MG Road, Thrissur, Kerala',
+    };
+  })();
+
+  const [vendorProducts, setVendorProducts] = useState(() => {
+    try {
+      const raw = localStorage.getItem('varahi_vendor_products');
+      if (raw) return JSON.parse(raw) as typeof PRODUCTS;
+    } catch {
+      // fallback
+    }
+    return PRODUCTS.filter((p) => p.category === 'electronics');
+  });
+  const [prodModalOpen, setProdModalOpen] = useState(false);
+  const [editingProdId, setEditingProdId] = useState<string | null>(null);
+  const [prodForm, setProdForm] = useState({ name: '', price: 999, stock: 20, image: '' });
+
+  const saveVendorProducts = (next: typeof PRODUCTS) => {
+    setVendorProducts(next);
+    try {
+      localStorage.setItem('varahi_vendor_products', JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
 
   const navItems: { id: VendorTab; label: string; icon: React.ElementType; badge?: string }[] = [
     { id: 'home', label: 'Dashboard', icon: Home },
@@ -99,8 +144,8 @@ export const PartnerVendorPage: React.FC = () => {
                 className="w-10 h-10 rounded-full object-cover border border-white shadow-sm"
               />
               <div className="min-w-0">
-                <p className="text-xs font-extrabold text-slate-900 truncate">Varahi Electronics</p>
-                <p className="text-[11px] text-slate-500 truncate">ID: VND10234</p>
+                <p className="text-xs font-extrabold text-slate-900 truncate">{activeVendor.businessName}</p>
+                <p className="text-[11px] text-slate-500 truncate">ID: {activeVendor.id}</p>
               </div>
             </div>
 
@@ -160,13 +205,13 @@ export const PartnerVendorPage: React.FC = () => {
                 <div>
                   <div className="flex items-center gap-1.5">
                     <h1 className="text-sm sm:text-base font-extrabold text-slate-900">
-                      Varahi Electronics
+                      {activeVendor.businessName}
                     </h1>
                     <span className="inline-flex items-center gap-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
                       <CheckCircle2 className="w-3 h-3" /> Verified
                     </span>
                   </div>
-                  <p className="text-[11px] sm:text-xs text-slate-500">Electronics | ID: VND10234</p>
+                  <p className="text-[11px] sm:text-xs text-slate-500 capitalize">{activeVendor.category} | ID: {activeVendor.id}</p>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -375,7 +420,11 @@ export const PartnerVendorPage: React.FC = () => {
                 </h2>
                 <button
                   type="button"
-                  onClick={() => showToast('Product editor ready', 'info')}
+                  onClick={() => {
+                    setEditingProdId(null);
+                    setProdForm({ name: '', price: 999, stock: 20, image: '' });
+                    setProdModalOpen(true);
+                  }}
                   className="inline-flex items-center gap-1.5 bg-brand-700 text-white text-xs font-bold px-4 py-2 rounded-xl"
                 >
                   <Plus className="w-4 h-4" /> Add Product
@@ -390,7 +439,7 @@ export const PartnerVendorPage: React.FC = () => {
                     <img
                       src={p.images[0]}
                       alt={p.name}
-                      className="w-14 h-14 rounded-xl object-cover bg-slate-100"
+                      className="w-14 h-14 rounded-xl object-cover bg-slate-100 shrink-0"
                     />
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-extrabold text-slate-900 truncate">{p.name}</p>
@@ -400,10 +449,152 @@ export const PartnerVendorPage: React.FC = () => {
                       <p className="text-[11px] text-emerald-700 font-semibold">
                         Stock: {p.stock} units
                       </p>
+                      <div className="flex items-center gap-2 mt-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingProdId(p.id);
+                            setProdForm({
+                              name: p.name,
+                              price: p.price,
+                              stock: p.stock,
+                              image: p.images[0] || '',
+                            });
+                            setProdModalOpen(true);
+                          }}
+                          className="text-[11px] font-bold text-brand-700 hover:underline"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            saveVendorProducts(vendorProducts.filter((x) => x.id !== p.id));
+                            showToast(`Removed "${p.name}"`, 'info');
+                          }}
+                          className="text-[11px] font-bold text-rose-600 hover:underline"
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}
               </div>
+
+              {prodModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const img =
+                        prodForm.image ||
+                        'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80';
+                      if (editingProdId) {
+                        saveVendorProducts(
+                          vendorProducts.map((x) =>
+                            x.id === editingProdId
+                              ? {
+                                  ...x,
+                                  name: prodForm.name,
+                                  price: prodForm.price,
+                                  originalPrice: Math.max(x.originalPrice, prodForm.price),
+                                  stock: prodForm.stock,
+                                  images: [img],
+                                  variants: undefined,
+                                }
+                              : x
+                          )
+                        );
+                        showToast(`Updated "${prodForm.name}"`, 'success');
+                      } else {
+                        const base = vendorProducts[0] || PRODUCTS[0];
+                        saveVendorProducts([
+                          {
+                            ...base,
+                            id: `vnd-prod-${Date.now()}`,
+                            name: prodForm.name,
+                            price: prodForm.price,
+                            originalPrice: Math.round(prodForm.price * 1.2),
+                            stock: prodForm.stock,
+                            images: [img],
+                            variants: undefined,
+                          },
+                          ...vendorProducts,
+                        ]);
+                        showToast(`Added "${prodForm.name}"`, 'success');
+                      }
+                      setProdModalOpen(false);
+                    }}
+                    className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-3 text-sm"
+                  >
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-base font-extrabold text-slate-900">
+                        {editingProdId ? 'Edit Product' : 'Add New Product'}
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => setProdModalOpen(false)}
+                        className="text-xs font-bold text-slate-500 hover:text-slate-800"
+                      >
+                        Close
+                      </button>
+                    </div>
+                    <input
+                      required
+                      placeholder="Product Name"
+                      value={prodForm.name}
+                      onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })}
+                      className="w-full border border-slate-200 rounded-xl px-3.5 py-2"
+                    />
+                    <div className="grid grid-cols-2 gap-3">
+                      <input
+                        type="number"
+                        required
+                        min={1}
+                        placeholder="Price (₹)"
+                        value={prodForm.price}
+                        onChange={(e) => setProdForm({ ...prodForm, price: Number(e.target.value) })}
+                        className="w-full border border-slate-200 rounded-xl px-3.5 py-2"
+                      />
+                      <input
+                        type="number"
+                        required
+                        min={0}
+                        placeholder="Stock Qty"
+                        value={prodForm.stock}
+                        onChange={(e) => setProdForm({ ...prodForm, stock: Number(e.target.value) })}
+                        className="w-full border border-slate-200 rounded-xl px-3.5 py-2"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold text-slate-700 block">Product Image</label>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            if (typeof reader.result === 'string') {
+                              setProdForm((prev) => ({ ...prev, image: reader.result as string }));
+                            }
+                          };
+                          reader.readAsDataURL(file);
+                        }}
+                        className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-brand-50 file:text-brand-700 file:font-bold"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="w-full bg-brand-700 text-white font-bold py-2.5 rounded-xl"
+                    >
+                      {editingProdId ? 'Save Changes' : 'Create Product'}
+                    </button>
+                  </form>
+                </div>
+              )}
             </div>
           )}
 
@@ -457,17 +648,51 @@ export const PartnerVendorPage: React.FC = () => {
           )}
 
           {activeTab === 'profile' && (
-            <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-3 max-w-2xl">
-              <h2 className="text-lg font-extrabold text-slate-900">Store Profile</h2>
-              <p className="text-sm text-slate-600">
-                <strong>Store Name:</strong> Varahi Electronics (Verified Partner)
-              </p>
-              <p className="text-sm text-slate-600">
-                <strong>Vendor ID:</strong> VND10234
-              </p>
-              <p className="text-sm text-slate-600">
-                <strong>Location:</strong> MG Road, Thrissur, Kerala
-              </p>
+            <div className="space-y-4 max-w-2xl">
+              <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-extrabold text-slate-900">Store Profile &amp; Onboarding</h2>
+                  <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Admin Approved
+                  </span>
+                </div>
+                <p className="text-sm text-slate-600">
+                  <strong>Store Name:</strong> {activeVendor.businessName} (Verified Partner)
+                </p>
+                <p className="text-sm text-slate-600">
+                  <strong>Vendor ID:</strong> {activeVendor.id} • <strong>Category:</strong> <span className="capitalize">{activeVendor.category}</span>
+                </p>
+                <p className="text-sm text-slate-600">
+                  <strong>Location:</strong> {activeVendor.location}
+                </p>
+                <div className="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <p className="font-bold text-slate-800">GST Certificate</p>
+                    <p className="text-emerald-700 font-semibold mt-0.5">Verified • 32AABCV1234F1Z5</p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <p className="font-bold text-slate-800">Trade / FSSAI Licence</p>
+                    <p className="text-emerald-700 font-semibold mt-0.5">Uploaded &amp; Approved</p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <p className="font-bold text-slate-800">Owner ID Proof</p>
+                    <p className="text-emerald-700 font-semibold mt-0.5">Verified</p>
+                  </div>
+                </div>
+              </div>
+              <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900">Offers, Reports &amp; Support</h3>
+                  <p className="text-xs text-slate-500">Manage store discounts, sales reports, and partner helpdesk</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => showToast('Partner support ticket opened. Team will respond in 15 mins.', 'info')}
+                  className="bg-brand-700 text-white text-xs font-bold px-4 py-2 rounded-xl"
+                >
+                  Contact Partner Support
+                </button>
+              </div>
             </div>
           )}
         </main>

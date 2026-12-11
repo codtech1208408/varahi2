@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { PRODUCTS } from '../data/products';
-import { COUPONS } from '../data/vendors';
+import { getLiveCoupons } from '../data/vendors';
 import { Order } from '../types';
 
 type AccountTab =
@@ -708,7 +708,7 @@ export const AccountPage: React.FC = () => {
             <div className="space-y-4">
               <h1 className="text-2xl font-extrabold text-slate-900">My Coupons &amp; Offers</h1>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {COUPONS.map((c) => (
+                {getLiveCoupons().map((c) => (
                   <div key={c.code} className="border-2 border-dashed border-brand-200 rounded-2xl p-4 space-y-2">
                     <span className="text-[11px] font-bold text-brand-700">{c.categoryLabel}</span>
                     <h3 className="font-extrabold text-slate-900">{c.title}</h3>

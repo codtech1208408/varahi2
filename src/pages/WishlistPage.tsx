@@ -1,13 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Trash2, ShoppingCart, ArrowRight, Star } from 'lucide-react';
-import { PRODUCTS } from '../data/products';
+import { getLiveProducts } from '../data/products';
 import { SmartImage } from '../components/common/SmartImage';
 import { useStore } from '../context/StoreContext';
 
 export const WishlistPage: React.FC = () => {
   const { wishlist, toggleWishlist, addToCart } = useStore();
-  const savedProducts = PRODUCTS.filter((p) => wishlist.includes(p.id));
+  const savedProducts = getLiveProducts().filter((p) => wishlist.includes(p.id));
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">

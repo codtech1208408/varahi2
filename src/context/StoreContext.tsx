@@ -9,7 +9,7 @@ import {
   UserProfile,
   Coupon,
 } from '../types';
-import { INITIAL_ADDRESSES, DELIVERY_LOCATIONS, COUPONS } from '../data/vendors';
+import { INITIAL_ADDRESSES, DELIVERY_LOCATIONS, COUPONS, getLiveCoupons } from '../data/vendors';
 import {
   INITIAL_ORDERS,
   INITIAL_RECHARGE_HISTORY,
@@ -280,7 +280,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const applyCoupon = useCallback(
     (code: string) => {
       const normalized = code.trim().toUpperCase();
-      const found = COUPONS.find((c) => c.code === normalized);
+      const found = getLiveCoupons().find((c) => c.code === normalized);
       if (!found) {
         return { ok: false, message: 'Invalid coupon code. Try VARAHI50, FOODIE25, or MEGA15.' };
       }

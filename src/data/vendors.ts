@@ -159,3 +159,53 @@ export const DELIVERY_LOCATIONS = [
   { city: 'Chennai, Tamil Nadu', area: 'Adyar • 600020', eta: '25-40 mins' },
   { city: 'Mumbai, Maharashtra', area: 'Bandra West • 400050', eta: '25-40 mins' },
 ];
+
+export function getLiveCoupons(): Coupon[] {
+  try {
+    const raw = localStorage.getItem('varahi_admin_coupons');
+    if (!raw) return COUPONS;
+    const adminList = JSON.parse(raw) as Array<{
+      code: string;
+      discountType: 'Percent' | 'Flat';
+      discountValue: number;
+      minOrder: number;
+      maxDiscount: number;
+      validity: string;
+      active: boolean;
+    }>;
+    if (!Array.isArray(adminList)) return COUPONS;
+
+    const baseMap = new Map(COUPONS.map((c) => [c.code, c]));
+    return adminList
+      .filter((ac) => ac.active !== false)
+      .map((ac) => {
+        const existing = baseMap.get(ac.code);
+        if (existing) {
+          return {
+            ...existing,
+            discountType: ac.discountType === 'Percent' ? 'percent' : 'flat',
+            discountValue: ac.discountValue,
+            maxDiscount: ac.maxDiscount,
+            minOrderValue: ac.minOrder,
+            expiry: ac.validity ? `Valid till ${ac.validity}` : existing.expiry,
+          };
+        }
+        return {
+          code: ac.code,
+          title:
+            ac.discountType === 'Percent'
+              ? `${ac.discountValue}% OFF (Max ₹${ac.maxDiscount})`
+              : `₹${ac.discountValue} OFF`,
+          description: `Save on orders above ₹${ac.minOrder}.`,
+          discountType: ac.discountType === 'Percent' ? 'percent' : 'flat',
+          discountValue: ac.discountValue,
+          maxDiscount: ac.maxDiscount,
+          minOrderValue: ac.minOrder,
+          categoryLabel: 'All Categories',
+          expiry: ac.validity ? `Valid till ${ac.validity}` : 'Limited Time',
+        };
+      });
+  } catch {
+    return COUPONS;
+  }
+}

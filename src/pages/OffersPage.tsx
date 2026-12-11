@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Copy, Check, Tag, Sparkles, ArrowRight } from 'lucide-react';
-import { COUPONS } from '../data/vendors';
-import { PRODUCTS } from '../data/products';
+import { getLiveCoupons } from '../data/vendors';
+import { INITIAL_ADMIN_OFFERS } from '../admin/data/adminMockData';
+import { getLiveProducts } from '../data/products';
 import { ProductCard } from '../components/common/ProductCard';
 import { useStore } from '../context/StoreContext';
 
@@ -10,7 +11,7 @@ export const OffersPage: React.FC = () => {
   const { showToast } = useStore();
   const [copied, setCopied] = useState<string | null>(null);
 
-  const dealProducts = PRODUCTS.filter(
+  const dealProducts = getLiveProducts().filter(
     (p) => Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) >= 25
   );
 
@@ -36,9 +37,43 @@ export const OffersPage: React.FC = () => {
         </p>
       </div>
 
+      {/* Promotional Offers */}
+      {(() => {
+        let liveOffers = INITIAL_ADMIN_OFFERS;
+        try {
+          const raw = localStorage.getItem('varahi_admin_offers');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) liveOffers = parsed;
+          }
+        } catch {
+          // fallback
+        }
+        const activeOffers = liveOffers.filter((o) => o.active !== false);
+        if (activeOffers.length === 0) return null;
+        return (
+          <section className="space-y-4">
+            <h2 className="text-xl font-extrabold text-slate-900">Promotional Offers</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {activeOffers.map((o) => (
+                <div key={o.id} className="bg-white rounded-2xl border border-slate-100 p-6 shadow-card space-y-2.5">
+                  <span className="inline-block text-xs font-extrabold bg-gold-100 text-amber-800 px-3 py-0.5 rounded-full">
+                    {o.discountLabel}
+                  </span>
+                  <h3 className="text-lg font-extrabold text-slate-900">{o.title}</h3>
+                  <p className="text-xs text-slate-500">
+                    {o.targetType}: <strong>{o.targetName}</strong> • {o.validity}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
+
       {/* Coupons */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {COUPONS.map((c) => (
+        {getLiveCoupons().map((c) => (
           <div
             key={c.code}
             className="bg-white rounded-2xl border-2 border-dashed border-brand-200 p-6 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4"

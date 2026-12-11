@@ -40,6 +40,11 @@ export const AdminPartnersPage: React.FC = () => {
               : v
           )
         );
+        fetch(`/api/v1/onboarding/${vendor.id}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: decision }),
+        }).catch(() => {});
         notify(`${vendor.businessName} ${decision.toLowerCase()}`);
       },
     });
@@ -58,6 +63,11 @@ export const AdminPartnersPage: React.FC = () => {
               : r
           )
         );
+        fetch(`/api/v1/onboarding/${rider.id}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: decision }),
+        }).catch(() => {});
         notify(`Rider ${rider.name} KYC ${decision.toLowerCase()}`);
       },
     });
@@ -124,6 +134,11 @@ export const AdminPartnersPage: React.FC = () => {
             onClick={() => {
               const next = v.status === 'Active' ? 'Blocked' : 'Active';
               setVendors((prev) => prev.map((x) => (x.id === v.id ? { ...x, status: next } : x)));
+              fetch(`/api/v1/onboarding/${v.id}/status`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: next === 'Blocked' ? 'Blocked' : 'Approved' }),
+              }).catch(() => {});
               notify(`${v.businessName} is now ${next}`);
             }}
             className={`p-1.5 rounded-lg ${
@@ -283,6 +298,13 @@ export const AdminPartnersPage: React.FC = () => {
                 <div className="flex gap-2 pt-1">
                   <button
                     type="button"
+                    onClick={() => setViewingVendor(v)}
+                    className="inline-flex items-center justify-center gap-1 bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-bold px-3 py-2.5 rounded-xl"
+                  >
+                    <Eye className="w-4 h-4" /> View Details
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => handleVendorApproval(v, 'Approved')}
                     className="flex-1 inline-flex items-center justify-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-xl"
                   >
@@ -338,6 +360,13 @@ export const AdminPartnersPage: React.FC = () => {
                 <div className="flex gap-2">
                   <button
                     type="button"
+                    onClick={() => setViewingRider(r)}
+                    className="inline-flex items-center justify-center gap-1 bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-bold px-3 py-2.5 rounded-xl"
+                  >
+                    <Eye className="w-4 h-4" /> View Details
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => handleRiderKyc(r, 'Verified')}
                     className="flex-1 bg-emerald-600 text-white text-xs font-bold py-2.5 rounded-xl"
                   >
@@ -387,6 +416,64 @@ export const AdminPartnersPage: React.FC = () => {
                   </div>
                 ))}
               </div>
+            </div>
+
+            <div>
+              <h4 className="font-extrabold text-sm text-slate-900 mb-2">
+                Onboarding Details &amp; Uploaded Documents
+              </h4>
+              {(() => {
+                let details = (viewingVendor as AdminVendor & { onboardingDetails?: Record<string, string> }).onboardingDetails;
+                if (!details) {
+                  try {
+                    const raw = localStorage.getItem('varahi_vendor_onboarding');
+                    if (raw) {
+                      const parsed = JSON.parse(raw);
+                      if (parsed?.id === viewingVendor.id || parsed?.businessName === viewingVendor.businessName) details = parsed;
+                    }
+                  } catch {
+                    // ignore
+                  }
+                }
+                if (!details) {
+                  return <p className="text-xs text-slate-500">Standard partner record ({viewingVendor.licenseDoc}, {viewingVendor.idProofDoc}).</p>;
+                }
+                const docs = [
+                  { label: 'Profile Photo', src: details.profilePhoto },
+                  { label: 'Business Logo', src: details.businessLogo },
+                  { label: 'Aadhaar / ID Proof', src: details.aadhaarDoc },
+                  { label: 'PAN Card', src: details.panDoc },
+                  { label: 'Registration Cert', src: details.regCertDoc },
+                ].filter((d) => Boolean(d.src));
+
+                return (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl">
+                      <p><strong>Subcategory:</strong> {details.subcategory || '—'}</p>
+                      <p><strong>Experience:</strong> {details.yearsExperience || '—'} yrs</p>
+                      <p><strong>GPS:</strong> {details.gpsCoords || '—'}</p>
+                      <p><strong>Coverage:</strong> {details.coverageArea || '—'}</p>
+                      {details.description && <p className="col-span-2"><strong>Description:</strong> {details.description}</p>}
+                    </div>
+                    {docs.length > 0 && (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        {docs.map((d) => (
+                          <div key={d.label} className="border border-slate-200 rounded-xl p-2 space-y-1.5 bg-white">
+                            <p className="text-[11px] font-bold text-slate-700">{d.label}</p>
+                            {d.src.startsWith('data:image') || d.src.startsWith('http') ? (
+                              <img src={d.src} alt={d.label} className="w-full h-24 object-cover rounded-lg bg-slate-100" />
+                            ) : (
+                              <a href={d.src} target="_blank" rel="noreferrer" className="text-xs font-bold text-brand-700 underline">
+                                View Document
+                              </a>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
 
             <div>
@@ -463,6 +550,64 @@ export const AdminPartnersPage: React.FC = () => {
               <div><p className="text-slate-400 font-bold">Phone</p><p className="font-bold">{viewingRider.phone}</p></div>
               <div><p className="text-slate-400 font-bold">Vehicle</p><p className="font-bold">{viewingRider.vehicle}</p></div>
               <div><p className="text-slate-400 font-bold">KYC</p><StatusBadge status={viewingRider.kycStatus} /></div>
+            </div>
+            <div>
+              <h4 className="font-extrabold text-sm text-slate-900 mb-2">
+                Onboarding Details &amp; Uploaded KYC Documents
+              </h4>
+              {(() => {
+                let details = (viewingRider as AdminRider & { onboardingDetails?: Record<string, string> }).onboardingDetails;
+                if (!details) {
+                  try {
+                    const raw = localStorage.getItem('varahi_rider_onboarding');
+                    if (raw) {
+                      const parsed = JSON.parse(raw);
+                      if (parsed?.id === viewingRider.id || parsed?.fullName === viewingRider.name) {
+                        details = parsed;
+                      }
+                    }
+                  } catch {
+                    // ignore
+                  }
+                }
+                if (!details) {
+                  return <p className="text-xs text-slate-500">Standard rider record ({viewingRider.kycDocs || 'KYC Verified'}).</p>;
+                }
+                const docs = [
+                  { label: 'Rider Selfie', src: details.selfiePhoto },
+                  { label: 'Driving Licence', src: details.dlDoc },
+                  { label: 'Aadhaar Card', src: details.aadhaarDoc },
+                  { label: 'PAN Card', src: details.panDoc },
+                  { label: 'Vehicle RC Book', src: details.rcDoc },
+                ].filter((d) => Boolean(d.src));
+
+                return (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl">
+                      <p><strong>Shift:</strong> {details.shiftType || '—'}</p>
+                      <p><strong>Kit Size:</strong> {details.kitSize || '—'}</p>
+                      <p><strong>UPI ID:</strong> {details.upiId || '—'}</p>
+                      <p><strong>Bank A/C:</strong> {details.accountNumber || '—'}</p>
+                    </div>
+                    {docs.length > 0 && (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        {docs.map((d) => (
+                          <div key={d.label} className="border border-slate-200 rounded-xl p-2 space-y-1.5 bg-white">
+                            <p className="text-[11px] font-bold text-slate-700">{d.label}</p>
+                            {d.src.startsWith('data:image') || d.src.startsWith('http') ? (
+                              <img src={d.src} alt={d.label} className="w-full h-24 object-cover rounded-lg bg-slate-100" />
+                            ) : (
+                              <a href={d.src} target="_blank" rel="noreferrer" className="text-xs font-bold text-brand-700 underline">
+                                View Document
+                              </a>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
             <div>
               <h4 className="font-extrabold text-sm text-slate-900 mb-2">Delivery History</h4>

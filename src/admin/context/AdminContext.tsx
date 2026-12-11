@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import {
   AdminCustomer,
   AdminVendor,
@@ -121,26 +121,70 @@ interface AdminContextValue {
 
 const AdminContext = createContext<AdminContextValue | undefined>(undefined);
 
+function usePersistedAdminState<T>(key: string, initialValue: T) {
+  const storageKey = `varahi_admin_${key}`;
+  const [state, setState] = useState<T>(() => {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      return raw ? (JSON.parse(raw) as T) : initialValue;
+    } catch {
+      return initialValue;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    } catch {
+      // Ignore storage quota errors (e.g., large base64 images)
+    }
+  }, [storageKey, state]);
+
+  return [state, setState] as const;
+}
+
 export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [customers, setCustomers] = useState(INITIAL_ADMIN_CUSTOMERS);
-  const [vendors, setVendors] = useState(INITIAL_ADMIN_VENDORS);
-  const [riders, setRiders] = useState(INITIAL_ADMIN_RIDERS);
-  const [categories, setCategories] = useState(INITIAL_ADMIN_CATEGORIES);
-  const [products, setProducts] = useState(INITIAL_ADMIN_PRODUCTS);
-  const [orders, setOrders] = useState(INITIAL_ADMIN_ORDERS);
+  const [customers, setCustomers] = usePersistedAdminState('customers', INITIAL_ADMIN_CUSTOMERS);
+  const [vendors, setVendors] = usePersistedAdminState('vendors', INITIAL_ADMIN_VENDORS);
+  const safeVendors = vendors.map((v) => ({
+    ...v,
+    approvalStatus: v.approvalStatus || ((v.status as string) === 'Pending' ? 'Pending' : 'Approved'),
+    status: (v.status as string) === 'Pending' ? ('Inactive' as const) : v.status,
+    idProofDoc: v.idProofDoc || 'Uploaded',
+    totalProducts: v.totalProducts ?? 0,
+    totalOrders: v.totalOrders ?? 0,
+    totalSales: v.totalSales ?? 0,
+    commissionRate: v.commissionRate ?? 10,
+    netEarnings: v.netEarnings ?? 0,
+  }));
+  const [riders, setRiders] = usePersistedAdminState('riders', INITIAL_ADMIN_RIDERS);
+  const safeRiders = riders.map((r) => ({
+    ...r,
+    city: r.city || (r as unknown as { zone?: string }).zone || 'Thrissur',
+    onlineStatus: r.onlineStatus || 'Offline',
+    status: r.status || 'Inactive',
+    kycDocs: r.kycDocs || 'Uploaded',
+    completedDeliveries: r.completedDeliveries ?? 0,
+    pendingDeliveries: r.pendingDeliveries ?? 0,
+    earnings: r.earnings ?? 0,
+    incentives: r.incentives ?? 0,
+  }));
+  const [categories, setCategories] = usePersistedAdminState('categories', INITIAL_ADMIN_CATEGORIES);
+  const [products, setProducts] = usePersistedAdminState('products', INITIAL_ADMIN_PRODUCTS);
+  const [orders, setOrders] = usePersistedAdminState('orders', INITIAL_ADMIN_ORDERS);
   const [transactions] = useState(INITIAL_ADMIN_TRANSACTIONS);
-  const [payouts, setPayouts] = useState(INITIAL_ADMIN_PAYOUTS);
-  const [refunds, setRefunds] = useState(INITIAL_ADMIN_REFUNDS);
-  const [banners, setBanners] = useState(INITIAL_ADMIN_BANNERS);
-  const [offers, setOffers] = useState(INITIAL_ADMIN_OFFERS);
-  const [coupons, setCoupons] = useState(INITIAL_ADMIN_COUPONS);
-  const [operators, setOperators] = useState(INITIAL_RECHARGE_OPERATORS);
+  const [payouts, setPayouts] = usePersistedAdminState('payouts', INITIAL_ADMIN_PAYOUTS);
+  const [refunds, setRefunds] = usePersistedAdminState('refunds', INITIAL_ADMIN_REFUNDS);
+  const [banners, setBanners] = usePersistedAdminState('banners', INITIAL_ADMIN_BANNERS);
+  const [offers, setOffers] = usePersistedAdminState('offers', INITIAL_ADMIN_OFFERS);
+  const [coupons, setCoupons] = usePersistedAdminState('coupons', INITIAL_ADMIN_COUPONS);
+  const [operators, setOperators] = usePersistedAdminState('operators', INITIAL_RECHARGE_OPERATORS);
   const [rechargeTxs] = useState(INITIAL_ADMIN_RECHARGE_TX);
-  const [notificationLogs, setNotificationLogs] = useState(INITIAL_NOTIFICATION_LOGS);
-  const [tickets, setTickets] = useState(INITIAL_SUPPORT_TICKETS);
-  const [cmsPages, setCmsPages] = useState(INITIAL_CMS_PAGES);
-  const [roles, setRoles] = useState(INITIAL_ADMIN_ROLES);
-  const [settings, setSettings] = useState<AdminSettings>({
+  const [notificationLogs, setNotificationLogs] = usePersistedAdminState('notificationLogs', INITIAL_NOTIFICATION_LOGS);
+  const [tickets, setTickets] = usePersistedAdminState('tickets', INITIAL_SUPPORT_TICKETS);
+  const [cmsPages, setCmsPages] = usePersistedAdminState('cmsPages', INITIAL_CMS_PAGES);
+  const [roles, setRoles] = usePersistedAdminState('roles', INITIAL_ADMIN_ROLES);
+  const [settings, setSettings] = usePersistedAdminState<AdminSettings>('settings', {
     siteName: 'VARAHI Marketplace',
     supportEmail: 'support@varahimart.in',
     supportPhone: '1800-419-8274',
@@ -179,14 +223,46 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setConfirmDialog(null);
   }, []);
 
+  // Sync cross-device Vendor & Rider onboarding applications from PostgreSQL
+  useEffect(() => {
+    fetch('/api/v1/onboarding/applications')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((rows: Array<{ id: string; role: string; status: string; payload: Record<string, unknown> }>) => {
+        if (!Array.isArray(rows) || rows.length === 0) return;
+        const dbVendors = rows
+          .filter((r) => r.role === 'vendor')
+          .map((r) => ({
+            ...(r.payload as unknown as AdminVendor),
+            status: (r.status === 'Blocked' ? 'Blocked' : r.status === 'Approved' ? 'Active' : 'Inactive') as AdminVendor['status'],
+            approvalStatus: (r.status === 'Approved' || r.status === 'Blocked' ? 'Approved' : r.status === 'Rejected' ? 'Rejected' : 'Pending') as AdminVendor['approvalStatus'],
+          }));
+        if (dbVendors.length > 0) {
+          setVendors((prev) => {
+            const ids = new Set(dbVendors.map((v) => v.id));
+            return [...dbVendors, ...prev.filter((v) => !ids.has(v.id))];
+          });
+        }
+        const dbRiders = rows
+          .filter((r) => r.role === 'rider')
+          .map((r) => ({ ...(r.payload as unknown as AdminRider), kycStatus: (r.status === 'Verified' ? 'Verified' : r.status === 'Rejected' ? 'Rejected' : 'Pending') as AdminRider['kycStatus'] }));
+        if (dbRiders.length > 0) {
+          setRiders((prev) => {
+            const ids = new Set(dbRiders.map((r) => r.id));
+            return [...dbRiders, ...prev.filter((r) => !ids.has(r.id))];
+          });
+        }
+      })
+      .catch(() => {});
+  }, [setVendors, setRiders]);
+
   return (
     <AdminContext.Provider
       value={{
         customers,
         setCustomers,
-        vendors,
+        vendors: safeVendors,
         setVendors,
-        riders,
+        riders: safeRiders,
         setRiders,
         categories,
         setCategories,

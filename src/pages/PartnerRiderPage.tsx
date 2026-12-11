@@ -444,17 +444,51 @@ export const PartnerRiderPage: React.FC = () => {
           )}
 
           {activeTab === 'profile' && (
-            <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-2 max-w-2xl">
-              <h2 className="text-lg font-extrabold text-slate-900">Rider Profile</h2>
-              <p className="text-sm text-slate-600">
-                <strong>Rider ID:</strong> RID10456 (Verified)
-              </p>
-              <p className="text-sm text-slate-600">
-                <strong>Zone:</strong> Thrissur Central, Kerala
-              </p>
-              <p className="text-sm text-slate-600">
-                <strong>Vehicle:</strong> KL-08-BX-4920 • Electric Scooter
-              </p>
+            <div className="space-y-4 max-w-2xl">
+              <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-extrabold text-slate-900">Rider Profile &amp; Onboarding</h2>
+                  <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    KYC Approved
+                  </span>
+                </div>
+                <p className="text-sm text-slate-600">
+                  <strong>Rider ID:</strong> RID10456 (Verified)
+                </p>
+                <p className="text-sm text-slate-600">
+                  <strong>Zone:</strong> Thrissur Central, Kerala
+                </p>
+                <p className="text-sm text-slate-600">
+                  <strong>Vehicle:</strong> KL-08-BX-4920 • Electric Scooter
+                </p>
+                <div className="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <p className="font-bold text-slate-800">Driving Licence</p>
+                    <p className="text-emerald-700 font-semibold mt-0.5">Verified</p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <p className="font-bold text-slate-800">Aadhaar / PAN KYC</p>
+                    <p className="text-emerald-700 font-semibold mt-0.5">Uploaded &amp; Approved</p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <p className="font-bold text-slate-800">Live GPS Sharing</p>
+                    <p className="text-emerald-700 font-semibold mt-0.5">{online ? 'Active' : 'Paused'}</p>
+                  </div>
+                </div>
+              </div>
+              <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900">Rider Support &amp; Alerts</h3>
+                  <p className="text-xs text-slate-500">24/7 delivery helpline &amp; SOS support</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => showToast('Rider support ticket created. Dispatch will call you shortly.', 'info')}
+                  className="bg-brand-700 text-white text-xs font-bold px-4 py-2 rounded-xl"
+                >
+                  Contact Dispatch Support
+                </button>
+              </div>
             </div>
           )}
         </main>

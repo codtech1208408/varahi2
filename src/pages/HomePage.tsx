@@ -25,9 +25,9 @@ import {
   ShoppingBasket,
 } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
-import { PRODUCTS } from '../data/products';
+import { getLiveProducts } from '../data/products';
 import { RESTAURANTS } from '../data/restaurants';
-import { COUPONS } from '../data/vendors';
+import { getLiveCoupons } from '../data/vendors';
 import { ProductCard } from '../components/common/ProductCard';
 import { RestaurantCard } from '../components/common/RestaurantCard';
 import { SmartImage } from '../components/common/SmartImage';
@@ -173,16 +173,62 @@ export const HomePage: React.FC = () => {
     },
   ];
 
+  const liveSlides = (() => {
+    try {
+      const raw = localStorage.getItem('varahi_admin_banners');
+      if (!raw) return HERO_SLIDES;
+      const adminBanners = JSON.parse(raw) as Array<{
+        id: string;
+        title: string;
+        image: string;
+        redirectLink: string;
+        displayOrder: number;
+        enabled: boolean;
+      }>;
+      if (!Array.isArray(adminBanners)) return HERO_SLIDES;
+      const enabled = adminBanners
+        .filter((b) => b.enabled !== false)
+        .sort((a, b) => (a.displayOrder || 1) - (b.displayOrder || 1));
+      if (enabled.length === 0) return HERO_SLIDES;
+      const baseMap = new Map(HERO_SLIDES.map((s, idx) => [`BNR-${idx + 1}`, s]));
+      return enabled.map((b) => {
+        const matched = baseMap.get(b.id);
+        if (matched) {
+          return {
+            ...matched,
+            title: b.title,
+            image: b.image || matched.image,
+            ctaPrimary: { ...matched.ctaPrimary, to: b.redirectLink || matched.ctaPrimary.to },
+          };
+        }
+        return {
+          id: b.id,
+          badge: 'FEATURED OFFER',
+          title: b.title,
+          subtitle: 'Limited-time marketplace deal — shop now on VARAHI.',
+          ctaPrimary: { label: 'Shop Now', to: b.redirectLink || '/offers' },
+          ctaSecondary: { label: 'View Offers', to: '/offers' },
+          gradient: 'from-brand-950 via-brand-800 to-purple-700',
+          image: b.image || HERO_SLIDES[0].image,
+          highlight: 'VARAHI Special',
+        };
+      });
+    } catch {
+      return HERO_SLIDES;
+    }
+  })();
+
   useEffect(() => {
     const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+      setActiveSlide((prev) => (prev + 1) % liveSlides.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, []);
+  }, [liveSlides.length]);
 
-  const slide = HERO_SLIDES[activeSlide];
-  const popularProducts = PRODUCTS.filter((p) => p.isPopular).slice(0, 6);
-  const trendingProducts = PRODUCTS.filter((p) =>
+  const slide = liveSlides[activeSlide % liveSlides.length] || liveSlides[0];
+  const liveProducts = getLiveProducts();
+  const popularProducts = liveProducts.filter((p) => p.isPopular).slice(0, 6);
+  const trendingProducts = liveProducts.filter((p) =>
     trendingTab === 'all' ? p.isTrending : p.category === trendingTab
   ).slice(0, 6);
 
@@ -376,7 +422,7 @@ export const HomePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() =>
-                  setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
+                  setActiveSlide((prev) => (prev - 1 + liveSlides.length) % liveSlides.length)
                 }
                 aria-label="Previous slide"
                 className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md flex items-center justify-center transition-colors"
@@ -385,7 +431,7 @@ export const HomePage: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
+                onClick={() => setActiveSlide((prev) => (prev + 1) % liveSlides.length)}
                 aria-label="Next slide"
                 className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md flex items-center justify-center transition-colors"
               >
@@ -395,7 +441,7 @@ export const HomePage: React.FC = () => {
 
             {/* Dots */}
             <div className="absolute bottom-5 left-6 sm:left-10 flex items-center gap-1.5 z-10">
-              {HERO_SLIDES.map((s, idx) => (
+              {liveSlides.map((s, idx) => (
                 <button
                   key={s.id}
                   type="button"
@@ -693,7 +739,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {COUPONS.map((coupon) => (
+            {getLiveCoupons().map((coupon) => (
               <div
                 key={coupon.code}
                 className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex flex-col justify-between"

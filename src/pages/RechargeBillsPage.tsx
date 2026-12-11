@@ -19,9 +19,22 @@ type BillTab = 'prepaid' | 'postpaid';
 export const RechargeBillsPage: React.FC = () => {
   const { rechargeHistory, addRechargeTransaction, showToast } = useStore();
 
+  const liveOperators = (() => {
+    try {
+      const raw = localStorage.getItem('varahi_admin_operators');
+      if (!raw) return TELECOM_OPERATORS;
+      const parsed = JSON.parse(raw) as Array<{ id: string; name: string; enabled: boolean }>;
+      if (!Array.isArray(parsed)) return TELECOM_OPERATORS;
+      const enabled = parsed.filter((op) => op.enabled !== false);
+      return enabled.length > 0 ? enabled : TELECOM_OPERATORS;
+    } catch {
+      return TELECOM_OPERATORS;
+    }
+  })();
+
   const [activeTab, setActiveTab] = useState<BillTab>('prepaid');
   const [mobileNumber, setMobileNumber] = useState('9847055120');
-  const [selectedOperator, setSelectedOperator] = useState(TELECOM_OPERATORS[0].name);
+  const [selectedOperator, setSelectedOperator] = useState(liveOperators[0].name);
   const [planFilter, setPlanFilter] = useState<'All' | RechargePlan['category']>('All');
   const [selectedPlan, setSelectedPlan] = useState<RechargePlan | null>(MOBILE_PLANS[1]);
   const [customAmount, setCustomAmount] = useState('599');
@@ -133,7 +146,7 @@ export const RechargeBillsPage: React.FC = () => {
                 onChange={(e) => setSelectedOperator(e.target.value)}
                 className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold bg-slate-50 outline-none focus:border-brand-600"
               >
-                {TELECOM_OPERATORS.map((op) => (
+                {liveOperators.map((op) => (
                   <option key={op.id} value={op.name}>
                     {op.name}
                   </option>

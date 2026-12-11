@@ -260,43 +260,31 @@ export const AdminCatalogPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Catalog &amp; Category Management</h1>
+          <h1 className="text-2xl font-extrabold text-slate-900">Category &amp; Subcategory Management</h1>
           <p className="text-sm text-slate-500">
-            Manage marketplace categories, subcategories, product inventory, variants, and approvals
+            Manage marketplace categories and subcategories (products are added &amp; managed by vendors)
           </p>
         </div>
         <button
           type="button"
           onClick={() => {
-            if (tab === 'products') openAddProduct();
-            else {
-              setEditingCat(null);
-              setCatForm({
-                name: '',
-                description: '',
-                image: '',
-                subcategoriesText: '',
-              });
-              setCatModalOpen(true);
-            }
+            setEditingCat(null);
+            setCatForm({
+              name: '',
+              description: '',
+              image: '',
+              subcategoriesText: '',
+            });
+            setCatModalOpen(true);
           }}
           className="inline-flex items-center gap-1.5 bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow"
         >
           <Plus className="w-4 h-4" />
-          {tab === 'products' ? 'Add Product' : 'Add Category'}
+          Add Category
         </button>
       </div>
 
-      <SubTabBar
-        activeTab={tab}
-        onChange={(id) => setTab(id as typeof tab)}
-        tabs={[
-          { id: 'products', label: 'Products', count: products.length },
-          { id: 'categories', label: 'Categories & Subcategories', count: categories.length },
-        ]}
-      />
-
-      {tab === 'products' ? (
+      {false ? (
         <DataTable
           data={filteredProducts}
           columns={productColumns}

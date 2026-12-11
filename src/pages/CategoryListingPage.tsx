@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
-import { PRODUCTS } from '../data/products';
+import { getLiveProducts } from '../data/products';
 import { RESTAURANTS } from '../data/restaurants';
 import { ProductCard } from '../components/common/ProductCard';
 import { RestaurantCard } from '../components/common/RestaurantCard';
@@ -44,7 +44,7 @@ export const CategoryListingPage: React.FC = () => {
   }, [slug, isFood]);
 
   const categoryProducts = useMemo(() => {
-    let list = PRODUCTS.filter((p) => p.category === category.slug);
+    let list = getLiveProducts().filter((p) => p.category === category.slug);
     if (query.trim()) {
       const q = query.toLowerCase();
       list = list.filter(

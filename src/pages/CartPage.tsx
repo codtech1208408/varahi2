@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { COUPONS } from '../data/vendors';
+import { getLiveCoupons } from '../data/vendors';
 import { SmartImage } from '../components/common/SmartImage';
 import { CartItem } from '../types';
 
@@ -246,7 +246,7 @@ export const CartPage: React.FC = () => {
             )}
 
             <div className="pt-1 flex flex-wrap gap-1.5">
-              {COUPONS.map((c) => (
+              {getLiveCoupons().map((c) => (
                 <button
                   key={c.code}
                   type="button"
