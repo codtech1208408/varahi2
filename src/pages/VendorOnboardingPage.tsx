@@ -525,17 +525,35 @@ export const VendorOnboardingPage: React.FC = () => {
                 onChange={(e) => updateForm({ yearsExperience: e.target.value })}
                 className="border border-slate-200 rounded-xl px-4 py-2.5"
               />
-              <select
-                value={form.category}
-                onChange={(e) => updateForm({ category: e.target.value })}
-                className="border border-slate-200 rounded-xl px-4 py-2.5 bg-slate-50"
-              >
-                {liveCategories.map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+              <div className="sm:col-span-2">
+                <p className="text-xs font-bold text-slate-600 mb-2">Select Business Categories (Multiple allowed) *</p>
+                <div className="flex flex-wrap gap-2">
+                  {liveCategories.map((c) => {
+                    const selectedList = form.category ? form.category.split(',').map((s) => s.trim()).filter(Boolean) : [];
+                    const isSelected = selectedList.includes(c.slug);
+                    return (
+                      <button
+                        key={c.slug}
+                        type="button"
+                        onClick={() => {
+                          const next = isSelected
+                            ? selectedList.filter((s) => s !== c.slug)
+                            : [...selectedList, c.slug];
+                          updateForm({ category: next.length > 0 ? next.join(', ') : c.slug });
+                        }}
+                        className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
+                          isSelected
+                            ? 'bg-brand-700 text-white border-brand-700 shadow-sm'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400'
+                        }`}
+                      >
+                        {isSelected ? '✓ ' : '+ '}
+                        {c.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
               <select
                 value={form.subcategory}
                 onChange={(e) => updateForm({ subcategory: e.target.value })}
