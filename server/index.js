@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import nodemailer from 'nodemailer';
+import crypto from 'crypto';
 import { pool, initDb } from './db.js';
 
 dotenv.config();
@@ -239,7 +240,7 @@ app.post('/api/v1/auth/forgot-password', async (req, res) => {
   }
 });
 
-app.post('/api/v1/auth/reset-password', (req, res) => {
+app.post('/api/v1/auth/reset-password', async (req, res) => {
   const email = (req.body?.email || '').trim().toLowerCase();
   const role = req.body?.role || 'customer';
   const otp = String(req.body?.otp || '').trim();
@@ -255,7 +256,108 @@ app.post('/api/v1/auth/reset-password', (req, res) => {
   }
 
   adminResetOtps.delete(key);
+  try {
+    const hash = crypto.createHash('sha256').update(newPassword).digest('hex');
+    await pool.query('UPDATE auth_accounts SET password_hash = $1 WHERE email = $2 AND role = $3', [hash, email, role]);
+  } catch {}
   res.json({ ok: true, message: 'Password reset successfully!' });
+});
+
+function hashPassword(pw) {
+  return crypto.createHash('sha256').update(String(pw || '')).digest('hex');
+}
+
+async function ensureAuthTable() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS auth_accounts (
+      id SERIAL PRIMARY KEY,
+      email TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'customer',
+      name TEXT NOT NULL DEFAULT '',
+      password_hash TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'Active',
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      UNIQUE(email, role)
+    )
+  `);
+}
+
+app.post('/api/v1/auth/register', async (req, res) => {
+  try {
+    await ensureAuthTable();
+    const email = (req.body?.email || '').trim().toLowerCase();
+    const role = (req.body?.role || 'customer').trim().toLowerCase();
+    const name = (req.body?.name || '').trim();
+    const password = String(req.body?.password || '');
+
+    if (!email || !email.includes('@')) {
+      return res.status(400).json({ ok: false, error: 'Valid email is required' });
+    }
+    if (password.length < 6) {
+      return res.status(400).json({ ok: false, error: 'Password must be at least 6 characters' });
+    }
+
+    const status = role === 'customer' ? 'Active' : 'Pending';
+    const existing = await pool.query('SELECT id FROM auth_accounts WHERE email = $1 AND role = $2', [email, role]);
+    if (existing.rows.length > 0) {
+      return res.status(409).json({ ok: false, error: 'Account already registered. Please login.' });
+    }
+
+    const result = await pool.query(
+      'INSERT INTO auth_accounts (email, role, name, password_hash, status) VALUES ($1, $2, $3, $4, $5) RETURNING id, email, role, name, status',
+      [email, role, name || email.split('@')[0], hashPassword(password), status]
+    );
+    res.json({ ok: true, user: result.rows[0] });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/v1/auth/login', async (req, res) => {
+  try {
+    await ensureAuthTable();
+    const email = (req.body?.email || '').trim().toLowerCase();
+    const role = (req.body?.role || 'customer').trim().toLowerCase();
+    const password = String(req.body?.password || '');
+
+    const result = await pool.query('SELECT id, email, role, name, password_hash, status FROM auth_accounts WHERE email = $1 AND role = $2', [email, role]);
+    if (result.rows.length === 0) {
+      return res.status(404).json({ ok: false, notRegistered: true, error: 'Account not registered. Please sign up first.' });
+    }
+    const user = result.rows[0];
+    if (user.password_hash !== hashPassword(password)) {
+      return res.status(401).json({ ok: false, error: 'Invalid email or password.' });
+    }
+    if ((role === 'vendor' || role === 'rider') && user.status !== 'Active' && user.status !== 'Verified') {
+      return res.status(403).json({ ok: false, pendingApproval: true, status: user.status, error: 'Your account is pending admin approval.' });
+    }
+    res.json({ ok: true, user: { id: user.id, email: user.email, role: user.role, name: user.name, status: user.status } });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/v1/auth/google', async (req, res) => {
+  try {
+    await ensureAuthTable();
+    const email = (req.body?.email || '').trim().toLowerCase();
+    const role = (req.body?.role || 'customer').trim().toLowerCase();
+
+    if (!email || !email.includes('@')) {
+      return res.status(400).json({ ok: false, error: 'Valid Google email is required' });
+    }
+    const result = await pool.query('SELECT id, email, role, name, status FROM auth_accounts WHERE email = $1 AND role = $2', [email, role]);
+    if (result.rows.length === 0) {
+      return res.status(404).json({ ok: false, notRegistered: true, error: 'Account not registered. Please sign up first.' });
+    }
+    const user = result.rows[0];
+    if ((role === 'vendor' || role === 'rider') && user.status !== 'Active' && user.status !== 'Verified') {
+      return res.status(403).json({ ok: false, pendingApproval: true, status: user.status, error: 'Your account is pending admin approval.' });
+    }
+    res.json({ ok: true, user });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
 });
 
 app.post('/api/v1/auth/verify-otp', (req, res) => {

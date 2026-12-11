@@ -109,6 +109,8 @@ export const AuthPage: React.FC = () => {
   const [partnerOtpSent, setPartnerOtpSent] = useState(false);
   const [partnerOtp, setPartnerOtp] = useState('');
   const [partnerBusinessName, setPartnerBusinessName] = useState('');
+  const [partnerPassword, setPartnerPassword] = useState('');
+  const [showPartnerPass, setShowPartnerPass] = useState(false);
 
   // Handlers
   const handleCustomerMobileSubmit = (e: React.FormEvent) => {
@@ -127,32 +129,78 @@ export const AuthPage: React.FC = () => {
     navigate('/');
   };
 
-  const handleCustomerEmailSubmit = (e: React.FormEvent) => {
+  const handleCustomerEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    loginUser({ email: custEmail || 'customer@varahi.in' });
-    navigate('/');
+    try {
+      const res = await fetch('/api/v1/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: custEmail.trim(), password: custPassword, role: 'customer' }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data?.error || 'Login failed', 'error');
+        return;
+      }
+      loginUser({ name: data.user?.name, email: data.user?.email || custEmail });
+      navigate('/');
+    } catch {
+      showToast('Network error during login', 'error');
+    }
   };
 
-  const handleCustomerRegisterSubmit = (e: React.FormEvent) => {
+  const handleCustomerRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (custPassword && custConfirmPassword && custPassword !== custConfirmPassword) {
       showToast('Passwords do not match', 'error');
       return;
     }
-    loginUser({
-      name: custName || 'New VARAHI Customer',
-      phone: custPhone ? `+91 ${custPhone}` : '+91 98470 55120',
-      email: custEmail || 'customer@varahi.in',
-    });
-    navigate('/');
+    try {
+      const res = await fetch('/api/v1/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: custName.trim(),
+          email: custEmail.trim(),
+          password: custPassword,
+          role: 'customer',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data?.error || 'Registration failed', 'error');
+        return;
+      }
+      loginUser({
+        name: data.user?.name || custName || 'New VARAHI Customer',
+        email: data.user?.email || custEmail,
+      });
+      showToast('Account registered successfully!', 'success');
+      navigate('/');
+    } catch {
+      showToast('Network error during registration', 'error');
+    }
   };
 
-  const handleGoogleCustomer = () => {
-    loginUser({
-      name: 'Arjun Menon',
-      email: 'arjun.menon@gmail.com',
-    });
-    navigate('/');
+  const handleGoogleCustomer = async () => {
+    const googleEmail = custEmail.trim() || window.prompt('Enter your Google Email to sign in:')?.trim() || '';
+    if (!googleEmail) return;
+    try {
+      const res = await fetch('/api/v1/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: googleEmail, role: 'customer' }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data?.error || 'Account not registered. Please sign up first.', 'error');
+        return;
+      }
+      loginUser({ name: data.user?.name, email: data.user?.email || googleEmail });
+      navigate('/');
+    } catch {
+      showToast('Network error during Google sign-in', 'error');
+    }
   };
 
   const getPartnerDestination = (role: 'vendor' | 'rider', email?: string) => {
@@ -179,60 +227,87 @@ export const AuthPage: React.FC = () => {
 
   const handlePartnerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!partnerOtpSent) {
-      if (!custEmail.trim() || !custEmail.includes('@')) {
-        showToast('Please enter a valid email address', 'error');
-        return;
-      }
-      try {
-        const res = await fetch('/api/v1/auth/forgot-password', {
+    if (!custEmail.trim() || !custEmail.includes('@')) {
+      showToast('Please enter a valid email address', 'error');
+      return;
+    }
+    if (partnerPassword.length < 6) {
+      showToast('Password must be at least 6 characters', 'error');
+      return;
+    }
+
+    try {
+      if (partnerMode === 'register') {
+        const res = await fetch('/api/v1/auth/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: custEmail.trim(), role: partnerRole }),
+          body: JSON.stringify({
+            name: partnerBusinessName.trim(),
+            email: custEmail.trim(),
+            password: partnerPassword,
+            role: partnerRole,
+          }),
         });
         const data = await res.json();
         if (!res.ok) {
-          showToast(data?.message || 'Failed to send OTP to email', 'error');
+          showToast(data?.error || 'Registration failed', 'error');
           return;
         }
-        setPartnerOtp('');
-        setPartnerOtpSent(true);
-        showToast(`OTP sent to ${custEmail.trim()}`, 'info');
-      } catch {
-        showToast('Network error while sending OTP', 'error');
-      }
-      return;
-    }
-    if (partnerOtp.trim().length < 4) {
-      showToast('Please enter the OTP sent to your email', 'error');
-      return;
-    }
-    try {
-      const res = await fetch('/api/v1/auth/verify-otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: custEmail.trim(), role: partnerRole, otp: partnerOtp.trim() }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        showToast(data?.error || 'Invalid or expired OTP', 'error');
+        showToast('Account created! Please complete your onboarding details.', 'info');
+        navigate(partnerRole === 'vendor' ? '/partner/vendor/onboarding' : '/partner/rider/onboarding');
         return;
       }
+
+      const res = await fetch('/api/v1/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: custEmail.trim(),
+          password: partnerPassword,
+          role: partnerRole,
+        }),
+      });
+      const data = await res.json();
+      if (res.status === 403 && data?.pendingApproval) {
+        showToast(data.error || 'Your account is pending admin approval.', 'info');
+        navigate(partnerRole === 'vendor' ? '/partner/vendor/onboarding' : '/partner/rider/onboarding');
+        return;
+      }
+      if (!res.ok) {
+        showToast(data?.error || 'Login failed', 'error');
+        return;
+      }
+      showToast(`Signed in as ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'}`);
+      navigate(partnerRole === 'vendor' ? '/partner/vendor' : '/partner/rider');
     } catch {
-      showToast('Network error while verifying OTP', 'error');
-      return;
+      showToast('Network error during partner authentication', 'error');
     }
-    showToast(
-      `Signed in as ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'}`
-    );
-    navigate(getPartnerDestination(partnerRole, custEmail));
   };
 
-  const handlePartnerGoogle = () => {
-    showToast(
-      `Signed in with Google as ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'}`
-    );
-    navigate(getPartnerDestination(partnerRole));
+  const handlePartnerGoogle = async () => {
+    const googleEmail = custEmail.trim() || window.prompt('Enter your Google Email to sign in:')?.trim() || '';
+    if (!googleEmail) return;
+    try {
+      const res = await fetch('/api/v1/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: googleEmail, role: partnerRole }),
+      });
+      const data = await res.json();
+      if (res.status === 403 && data?.pendingApproval) {
+        showToast(data.error || 'Your account is pending admin approval.', 'info');
+        navigate(partnerRole === 'vendor' ? '/partner/vendor/onboarding' : '/partner/rider/onboarding');
+        return;
+      }
+      if (!res.ok) {
+        showToast(data?.error || 'Account not registered. Please sign up first.', 'error');
+        return;
+      }
+      showToast(`Signed in with Google as ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'}`);
+      navigate(partnerRole === 'vendor' ? '/partner/vendor' : '/partner/rider');
+    } catch {
+      showToast('Network error during Google sign-in', 'error');
+    }
   };
 
   // SCREEN 1: WELCOME ROLE CHOOSER (Customer vs Partner)
@@ -821,29 +896,33 @@ export const AuthPage: React.FC = () => {
             />
           </div>
 
-          {partnerOtpSent && (
-            <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-3 shadow-sm">
-              <ShieldCheck className="w-4 h-4 text-brand-700 shrink-0" />
-              <input
-                type="text"
-                required
-                value={partnerOtp}
-                onChange={(e) => setPartnerOtp(e.target.value)}
-                placeholder="Enter 6-digit OTP sent to your email"
-                className="flex-1 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none bg-transparent"
-              />
-            </div>
-          )}
+          <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-3 shadow-sm">
+            <Lock className="w-4 h-4 text-brand-700 shrink-0" />
+            <input
+              type={showPartnerPass ? 'text' : 'password'}
+              required
+              value={partnerPassword}
+              onChange={(e) => setPartnerPassword(e.target.value)}
+              placeholder="Enter Password"
+              className="flex-1 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none bg-transparent"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPartnerPass((v) => !v)}
+              className="text-slate-400 hover:text-slate-600 shrink-0"
+              aria-label={showPartnerPass ? 'Hide password' : 'Show password'}
+            >
+              {showPartnerPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
 
           <button
             type="submit"
             className="w-full bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] hover:from-[#4C1D95] hover:to-[#6D28D9] text-white font-bold text-sm py-3.5 rounded-full shadow-lg transition-all"
           >
-            {partnerOtpSent
-              ? partnerMode === 'register'
-                ? `Register & Open ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'} Dashboard`
-                : `Verify & Open ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'} Dashboard`
-              : 'Get OTP'}
+            {partnerMode === 'register'
+              ? `Register & Continue to ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'} Onboarding`
+              : `Login as ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'}`}
           </button>
         </form>
 
