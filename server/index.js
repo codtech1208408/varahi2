@@ -258,6 +258,21 @@ app.post('/api/v1/auth/reset-password', (req, res) => {
   res.json({ ok: true, message: 'Password reset successfully!' });
 });
 
+app.post('/api/v1/auth/verify-otp', (req, res) => {
+  const email = (req.body?.email || '').trim().toLowerCase();
+  const role = req.body?.role || 'customer';
+  const otp = String(req.body?.otp || '').trim();
+
+  const key = `${role}:${email}`;
+  const record = adminResetOtps.get(key);
+  if (!record || record.otp !== otp || Date.now() > record.expiresAt) {
+    return res.status(400).json({ ok: false, error: 'Invalid or expired OTP' });
+  }
+
+  adminResetOtps.delete(key);
+  res.json({ ok: true, message: 'OTP verified successfully!' });
+});
+
 initDb()
   .then(() => {
     app.listen(PORT, () => {

@@ -161,14 +161,14 @@ export const AuthPage: React.FC = () => {
       if (role === 'vendor') {
         const raw = localStorage.getItem('varahi_vendor_onboarding');
         const parsed = raw ? JSON.parse(raw) : null;
-        if (normalized && parsed?.email && parsed.email.toLowerCase() !== normalized) {
+        if (normalized && (!parsed?.email || parsed.email.toLowerCase() !== normalized)) {
           return '/partner/vendor/onboarding';
         }
         return parsed?.status === 'Active' ? '/partner/vendor' : '/partner/vendor/onboarding';
       }
       const raw = localStorage.getItem('varahi_rider_onboarding');
       const parsed = raw ? JSON.parse(raw) : null;
-      if (normalized && parsed?.email && parsed.email.toLowerCase() !== normalized) {
+      if (normalized && (!parsed?.email || parsed.email.toLowerCase() !== normalized)) {
         return '/partner/rider/onboarding';
       }
       return parsed?.status === 'Verified' ? '/partner/rider' : '/partner/rider/onboarding';
@@ -205,6 +205,21 @@ export const AuthPage: React.FC = () => {
     }
     if (partnerOtp.trim().length < 4) {
       showToast('Please enter the OTP sent to your email', 'error');
+      return;
+    }
+    try {
+      const res = await fetch('/api/v1/auth/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: custEmail.trim(), role: partnerRole, otp: partnerOtp.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data?.error || 'Invalid or expired OTP', 'error');
+        return;
+      }
+    } catch {
+      showToast('Network error while verifying OTP', 'error');
       return;
     }
     showToast(
