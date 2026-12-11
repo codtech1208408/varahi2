@@ -149,7 +149,7 @@ app.patch('/api/v1/onboarding/:id/status', async (req, res) => {
   try {
     await pool.query('UPDATE partner_applications SET status = $1 WHERE id = $2', [status, id]);
     try {
-      const appRow = await pool.query("SELECT data->>'email' AS email, role FROM partner_applications WHERE id = $1", [id]);
+      const appRow = await pool.query("SELECT payload->>'email' AS email, role FROM partner_applications WHERE id = $1", [id]);
       if (appRow.rows.length > 0 && appRow.rows[0].email) {
         const mappedStatus = status === 'Approved' ? 'Active' : status === 'Verified' ? 'Verified' : status;
         await pool.query('UPDATE auth_accounts SET status = $1 WHERE email = $2 AND role = $3', [
@@ -341,7 +341,7 @@ app.post('/api/v1/auth/login', async (req, res) => {
     }
     if ((role === 'vendor' || role === 'rider') && user.status !== 'Active' && user.status !== 'Verified') {
       const appCheck = await pool.query(
-        "SELECT status FROM partner_applications WHERE LOWER(data->>'email') = $1 AND role = $2 AND status IN ('Approved', 'Active', 'Verified') LIMIT 1",
+        "SELECT status FROM partner_applications WHERE LOWER(payload->>'email') = $1 AND role = $2 AND status IN ('Approved', 'Active', 'Verified') LIMIT 1",
         [email, role]
       );
       if (appCheck.rows.length > 0) {
@@ -374,7 +374,7 @@ app.post('/api/v1/auth/google', async (req, res) => {
     const user = result.rows[0];
     if ((role === 'vendor' || role === 'rider') && user.status !== 'Active' && user.status !== 'Verified') {
       const appCheck = await pool.query(
-        "SELECT status FROM partner_applications WHERE LOWER(data->>'email') = $1 AND role = $2 AND status IN ('Approved', 'Active', 'Verified') LIMIT 1",
+        "SELECT status FROM partner_applications WHERE LOWER(payload->>'email') = $1 AND role = $2 AND status IN ('Approved', 'Active', 'Verified') LIMIT 1",
         [email, role]
       );
       if (appCheck.rows.length > 0) {
