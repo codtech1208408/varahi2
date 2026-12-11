@@ -86,6 +86,13 @@ export const VendorOnboardingPage: React.FC = () => {
   const navigate = useNavigate();
 
   const [step, setStep] = useState<OnboardingStep>(1);
+  const [bankHolder, setBankHolder] = useState('');
+  const [bankName, setBankName] = useState('');
+  const [bankAccount, setBankAccount] = useState('');
+  const [bankConfirm, setBankConfirm] = useState('');
+  const [bankIfsc, setBankIfsc] = useState('');
+  const [upiId, setUpiId] = useState('');
+  const [tradeLicenceNo, setTradeLicenceNo] = useState('');
   const [otpInput, setOtpInput] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [password, setPassword] = useState('');
@@ -196,6 +203,11 @@ export const VendorOnboardingPage: React.FC = () => {
   };
 
   const handleSubmitApplication = () => {
+    const selectedCats = form.category ? form.category.split(',').map((s) => s.trim()).filter(Boolean) : [];
+    if (selectedCats.length === 0) {
+      showToast('Please select at least 1 business category/service', 'error');
+      return;
+    }
     if (!form.acceptedTerms) {
       showToast('Please accept Terms & Conditions first', 'error');
       return;
@@ -526,8 +538,15 @@ export const VendorOnboardingPage: React.FC = () => {
                 className="border border-slate-200 rounded-xl px-4 py-2.5"
               />
               <div className="sm:col-span-2">
-                <p className="text-xs font-bold text-slate-600 mb-2">Select Business Categories (Multiple allowed) *</p>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex items-center justify-between mb-2.5">
+                  <p className="text-xs font-bold text-slate-700">
+                    Select Your Business Types & Offered Services * (Select Multiple, Min 1)
+                  </p>
+                  <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                    {(form.category ? form.category.split(',').map((s) => s.trim()).filter(Boolean) : []).length} Selected
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
                   {liveCategories.map((c) => {
                     const selectedList = form.category ? form.category.split(',').map((s) => s.trim()).filter(Boolean) : [];
                     const isSelected = selectedList.includes(c.slug);
@@ -539,16 +558,19 @@ export const VendorOnboardingPage: React.FC = () => {
                           const next = isSelected
                             ? selectedList.filter((s) => s !== c.slug)
                             : [...selectedList, c.slug];
-                          updateForm({ category: next.length > 0 ? next.join(', ') : c.slug });
+                          updateForm({ category: next.join(', ') });
                         }}
-                        className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
+                        className={`flex flex-col items-center justify-center text-center p-3 rounded-xl border transition-all ${
                           isSelected
-                            ? 'bg-brand-700 text-white border-brand-700 shadow-sm'
-                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400'
+                            ? 'bg-brand-50 border-brand-700 text-brand-900 shadow-sm ring-1 ring-brand-600'
+                            : 'bg-white border-slate-200 text-slate-700 hover:border-brand-300'
                         }`}
                       >
-                        {isSelected ? '✓ ' : '+ '}
-                        {c.name}
+                        <Store className={`w-5 h-5 mb-1.5 ${isSelected ? 'text-brand-700' : 'text-slate-400'}`} />
+                        <span className="text-xs font-bold leading-tight">{c.name}</span>
+                        <span className="text-[10px] text-slate-400 mt-0.5 line-clamp-1">
+                          {c.subcategories?.[0] || 'VARAHI Service'}
+                        </span>
                       </button>
                     );
                   })}
