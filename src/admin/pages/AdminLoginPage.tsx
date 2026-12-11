@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Lock, Mail, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { VarahiLogo } from '../../components/common/VarahiLogo';
 
 export const AdminLoginPage: React.FC = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState('admin@varahimart.in');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
 
   const [forgotOpen, setForgotOpen] = useState(false);
@@ -53,13 +54,21 @@ export const AdminLoginPage: React.FC = () => {
           <div className="flex items-center gap-2.5 bg-slate-50 border border-slate-200 focus-within:border-brand-600 rounded-xl px-3.5 py-2.5">
             <Lock className="w-4 h-4 text-brand-700 shrink-0" />
             <input
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Admin Password"
               className="flex-1 text-sm bg-transparent outline-none"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="text-slate-400 hover:text-slate-600 shrink-0"
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
           </div>
           {error && <p className="text-xs font-bold text-rose-600">{error}</p>}
           <button
