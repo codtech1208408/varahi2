@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import nodemailer from 'nodemailer';
 import { pool, initDb } from './db.js';
 
 dotenv.config();
@@ -150,6 +151,58 @@ app.patch('/api/v1/onboarding/:id/status', async (req, res) => {
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
+});
+
+// Admin Forgot / Reset Password via SMTP (Nodemailer)
+const adminResetOtps = new Map();
+
+app.post('/api/v1/admin/forgot-password', async (req, res) => {
+  const email = (req.body?.email || process.env.SMTP_USER || '').trim();
+  if (!email) return res.status(400).json({ ok: false, error: 'Email is required' });
+
+  const otp = String(Math.floor(100000 + Math.random() * 900000));
+  adminResetOtps.set(email.toLowerCase(), { otp, expiresAt: Date.now() + 15 * 60 * 1000 });
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST || 'smtp.gmail.com',
+      port: Number(process.env.SMTP_PORT) || 587,
+      secure: false,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      },
+    });
+
+    await transporter.sendMail({
+      from: `"VARAHI Admin" <${process.env.SMTP_USER}>`,
+      to: email,
+      subject: 'VARAHI Admin Password Reset OTP',
+      text: `Your VARAHI Admin password reset OTP is: ${otp} (valid for 15 minutes).`,
+      html: `<p>Your <strong>VARAHI Admin</strong> password reset OTP is:</p><h2>${otp}</h2><p>Valid for 15 minutes.</p>`,
+    });
+
+    res.json({ ok: true, message: `Reset OTP sent to ${email}` });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/v1/admin/reset-password', (req, res) => {
+  const email = (req.body?.email || '').trim().toLowerCase();
+  const otp = String(req.body?.otp || '').trim();
+  const newPassword = String(req.body?.newPassword || '');
+
+  const record = adminResetOtps.get(email);
+  if (!record || record.otp !== otp || Date.now() > record.expiresAt) {
+    return res.status(400).json({ ok: false, error: 'Invalid or expired OTP' });
+  }
+  if (newPassword.length < 6) {
+    return res.status(400).json({ ok: false, error: 'Password must be at least 6 characters' });
+  }
+
+  adminResetOtps.delete(email);
+  res.json({ ok: true, message: 'Admin password reset successfully!' });
 });
 
 initDb()

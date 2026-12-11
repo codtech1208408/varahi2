@@ -22,6 +22,11 @@ export const AdminSettingsPage: React.FC = () => {
   const [tab, setTab] = useState<'general' | 'payments' | 'profile' | 'roles'>('general');
   const [roleModal, setRoleModal] = useState(false);
   const [newRoleName, setNewRoleName] = useState('');
+  const [resetEmail, setResetEmail] = useState('rampower070@gmail.com');
+  const [resetOtpSent, setResetOtpSent] = useState(false);
+  const [resetOtp, setResetOtp] = useState('');
+  const [resetNewPass, setResetNewPass] = useState('');
+  const [resetLoading, setResetLoading] = useState(false);
   const [newRoleDesc, setNewRoleDesc] = useState('');
   const [newRolePerms, setNewRolePerms] = useState<string[]>(['Dashboard', 'Orders']);
 
@@ -155,21 +160,122 @@ export const AdminSettingsPage: React.FC = () => {
       )}
 
       {tab === 'profile' && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            notify('Admin profile & security settings updated!');
-          }}
-          className="bg-white rounded-2xl border border-slate-100 p-6 shadow-card max-w-lg space-y-4"
-        >
-          <h2 className="text-base font-extrabold text-slate-900">Admin Profile &amp; Password</h2>
-          <input value={settings.adminName} onChange={(e) => setSettings({ ...settings, adminName: e.target.value })} placeholder="Admin Name" className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-bold" />
-          <input type="email" value={settings.adminEmail} onChange={(e) => setSettings({ ...settings, adminEmail: e.target.value })} placeholder="Admin Email" className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
-          <input type="password" placeholder="New Password (leave blank to keep current)" className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
-          <button type="submit" className="bg-brand-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl">
-            Update Admin Profile
-          </button>
-        </form>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              notify('Admin profile & security settings updated!');
+            }}
+            className="bg-white rounded-2xl border border-slate-100 p-6 shadow-card space-y-4"
+          >
+            <h2 className="text-base font-extrabold text-slate-900">Admin Profile &amp; Password</h2>
+            <input value={settings.adminName} onChange={(e) => setSettings({ ...settings, adminName: e.target.value })} placeholder="Admin Name" className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-bold" />
+            <input type="email" value={settings.adminEmail} onChange={(e) => setSettings({ ...settings, adminEmail: e.target.value })} placeholder="Admin Email" className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
+            <input type="password" placeholder="New Password (leave blank to keep current)" className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm" />
+            <button type="submit" className="bg-brand-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl">
+              Update Admin Profile
+            </button>
+          </form>
+
+          <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-card space-y-4">
+            <h2 className="text-base font-extrabold text-slate-900">Forgot / Reset Password (Email OTP)</h2>
+            <p className="text-xs text-slate-500">
+              Send a 6-digit verification OTP to your admin email via SMTP to reset your password.
+            </p>
+            <input
+              type="email"
+              value={resetEmail}
+              onChange={(e) => setResetEmail(e.target.value)}
+              placeholder="Admin Email (e.g. rampower070@gmail.com)"
+              className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm"
+            />
+            {!resetOtpSent ? (
+              <button
+                type="button"
+                disabled={resetLoading}
+                onClick={async () => {
+                  setResetLoading(true);
+                  try {
+                    const res = await fetch('/api/v1/admin/forgot-password', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ email: resetEmail }),
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.ok) {
+                      setResetOtpSent(true);
+                      notify(data.message || `OTP sent to ${resetEmail}`);
+                    } else {
+                      notify(data.error || 'Failed to send OTP', 'error');
+                    }
+                  } catch {
+                    notify('Network error sending OTP', 'error');
+                  } finally {
+                    setResetLoading(false);
+                  }
+                }}
+                className="bg-brand-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl disabled:opacity-50"
+              >
+                {resetLoading ? 'Sending OTP...' : 'Send Reset OTP to Email'}
+              </button>
+            ) : (
+              <div className="space-y-3">
+                <input
+                  value={resetOtp}
+                  onChange={(e) => setResetOtp(e.target.value)}
+                  placeholder="Enter 6-digit OTP from email"
+                  className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-bold tracking-widest"
+                />
+                <input
+                  type="password"
+                  value={resetNewPass}
+                  onChange={(e) => setResetNewPass(e.target.value)}
+                  placeholder="Enter New Password (min 6 chars)"
+                  className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm"
+                />
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={resetLoading}
+                    onClick={async () => {
+                      setResetLoading(true);
+                      try {
+                        const res = await fetch('/api/v1/admin/reset-password', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ email: resetEmail, otp: resetOtp, newPassword: resetNewPass }),
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.ok) {
+                          notify('Admin password reset successfully!');
+                          setResetOtpSent(false);
+                          setResetOtp('');
+                          setResetNewPass('');
+                        } else {
+                          notify(data.error || 'Invalid OTP', 'error');
+                        }
+                      } catch {
+                        notify('Network error resetting password', 'error');
+                      } finally {
+                        setResetLoading(false);
+                      }
+                    }}
+                    className="bg-emerald-600 text-white text-xs font-bold px-5 py-2.5 rounded-xl"
+                  >
+                    Verify OTP &amp; Reset Password
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setResetOtpSent(false)}
+                    className="text-xs font-bold text-slate-600 px-3 py-2"
+                  >
+                    Resend
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       )}
 
       {tab === 'roles' && (
