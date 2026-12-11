@@ -74,7 +74,29 @@ export const PartnerVendorPage: React.FC = () => {
   });
   const [prodModalOpen, setProdModalOpen] = useState(false);
   const [editingProdId, setEditingProdId] = useState<string | null>(null);
-  const [prodForm, setProdForm] = useState({ name: '', price: 999, stock: 20, image: '' });
+  const [prodForm, setProdForm] = useState({
+    name: '',
+    category: 'groceries',
+    price: 999,
+    originalPrice: 1299,
+    stock: 20,
+    image: '',
+    variants: [] as { label: string; price: number; originalPrice: number; stock: number }[],
+    specs: [{ key: '', value: '' }] as { key: string; value: string }[],
+  });
+
+  const vendorAllowedCategories = (() => {
+    try {
+      const raw = localStorage.getItem('varahi_vendor_onboarding');
+      const parsed = raw ? JSON.parse(raw) : null;
+      const list = parsed?.category
+        ? String(parsed.category).split(',').map((s: string) => s.trim()).filter(Boolean)
+        : [];
+      return list.length > 0 ? list : ['groceries', 'electronics', 'fashion', 'home-living', 'food', 'beauty'];
+    } catch {
+      return ['groceries', 'electronics', 'fashion', 'home-living', 'food', 'beauty'];
+    }
+  })();
 
   const saveVendorProducts = (next: typeof PRODUCTS) => {
     setVendorProducts(next);
@@ -435,7 +457,16 @@ export const PartnerVendorPage: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setEditingProdId(null);
-                    setProdForm({ name: '', price: 999, stock: 20, image: '' });
+                    setProdForm({
+                      name: '',
+                      category: vendorAllowedCategories[0] || 'groceries',
+                      price: 999,
+                      originalPrice: 1299,
+                      stock: 20,
+                      image: '',
+                      variants: [],
+                      specs: [{ key: '', value: '' }],
+                    });
                     setProdModalOpen(true);
                   }}
                   className="inline-flex items-center gap-1.5 bg-brand-700 text-white text-xs font-bold px-4 py-2 rounded-xl"
@@ -469,9 +500,23 @@ export const PartnerVendorPage: React.FC = () => {
                             setEditingProdId(p.id);
                             setProdForm({
                               name: p.name,
+                              category: p.category || vendorAllowedCategories[0] || 'groceries',
                               price: p.price,
+                              originalPrice: p.originalPrice || p.price,
                               stock: p.stock,
                               image: p.images[0] || '',
+                              variants: (p.variants || []).map((v) => ({
+                                label: v.label,
+                                price: v.price,
+                                originalPrice: v.originalPrice || v.price,
+                                stock: v.stock,
+                              })),
+                              specs: (() => {
+                                const sp = (p as { specs?: Record<string, string> }).specs;
+                                return sp && Object.keys(sp).length > 0
+                                  ? Object.entries(sp).map(([key, value]) => ({ key, value: String(value) }))
+                                  : [{ key: '', value: '' }];
+                              })(),
                             });
                             setProdModalOpen(true);
                           }}
@@ -539,7 +584,7 @@ export const PartnerVendorPage: React.FC = () => {
                       }
                       setProdModalOpen(false);
                     }}
-                    className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-3 text-sm"
+                    className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-3.5 text-sm"
                   >
                     <div className="flex items-center justify-between">
                       <h3 className="text-base font-extrabold text-slate-900">
@@ -555,30 +600,196 @@ export const PartnerVendorPage: React.FC = () => {
                     </div>
                     <input
                       required
-                      placeholder="Product Name"
+                      placeholder="Product Name *"
                       value={prodForm.name}
                       onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })}
                       className="w-full border border-slate-200 rounded-xl px-3.5 py-2"
                     />
-                    <div className="grid grid-cols-2 gap-3">
-                      <input
-                        type="number"
-                        required
-                        min={1}
-                        placeholder="Price (₹)"
-                        value={prodForm.price}
-                        onChange={(e) => setProdForm({ ...prodForm, price: Number(e.target.value) })}
-                        className="w-full border border-slate-200 rounded-xl px-3.5 py-2"
-                      />
-                      <input
-                        type="number"
-                        required
-                        min={0}
-                        placeholder="Stock Qty"
-                        value={prodForm.stock}
-                        onChange={(e) => setProdForm({ ...prodForm, stock: Number(e.target.value) })}
-                        className="w-full border border-slate-200 rounded-xl px-3.5 py-2"
-                      />
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 block mb-1">Category *</label>
+                      <select
+                        value={prodForm.category}
+                        onChange={(e) => setProdForm({ ...prodForm, category: e.target.value })}
+                        className="w-full border border-slate-200 rounded-xl px-3.5 py-2 bg-slate-50"
+                      >
+                        {vendorAllowedCategories.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2.5">
+                      <div>
+                        <label className="text-[11px] font-bold text-slate-500 block mb-1">MRP Price (₹) *</label>
+                        <input
+                          type="number"
+                          required
+                          min={1}
+                          placeholder="MRP"
+                          value={prodForm.originalPrice}
+                          onChange={(e) => setProdForm({ ...prodForm, originalPrice: Number(e.target.value) })}
+                          className="w-full border border-slate-200 rounded-xl px-3 py-2"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-bold text-slate-500 block mb-1">Discount Price (₹) *</label>
+                        <input
+                          type="number"
+                          required
+                          min={1}
+                          placeholder="Selling Price"
+                          value={prodForm.price}
+                          onChange={(e) => setProdForm({ ...prodForm, price: Number(e.target.value) })}
+                          className="w-full border border-slate-200 rounded-xl px-3 py-2"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-bold text-slate-500 block mb-1">Stock Qty *</label>
+                        <input
+                          type="number"
+                          required
+                          min={0}
+                          placeholder="Stock"
+                          value={prodForm.stock}
+                          onChange={(e) => setProdForm({ ...prodForm, stock: Number(e.target.value) })}
+                          className="w-full border border-slate-200 rounded-xl px-3 py-2"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Quantity / Weight / Volume Variants */}
+                    <div className="border border-slate-200 rounded-2xl p-3 space-y-2 bg-slate-50/60">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-slate-700">
+                          Quantity / Pack Variants (e.g. 1 kg, 2 kg, 500 ml, 1 Liter)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setProdForm((prev) => ({
+                              ...prev,
+                              variants: [...prev.variants, { label: '', price: 0, originalPrice: 0, stock: prev.stock }],
+                            }))
+                          }
+                          className="text-xs font-bold text-brand-700 hover:underline"
+                        >
+                          + Add Variant
+                        </button>
+                      </div>
+                      {prodForm.variants.map((v, idx) => (
+                        <div key={idx} className="grid grid-cols-4 gap-2 items-center">
+                          <input
+                            placeholder="e.g. 1 kg / 500 ml"
+                            value={v.label}
+                            onChange={(e) => {
+                              const next = [...prodForm.variants];
+                              next[idx] = { ...next[idx], label: e.target.value };
+                              setProdForm({ ...prodForm, variants: next });
+                            }}
+                            className="col-span-2 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white"
+                          />
+                          <input
+                            type="number"
+                            placeholder="MRP ₹"
+                            value={v.originalPrice || ''}
+                            onChange={(e) => {
+                              const next = [...prodForm.variants];
+                              next[idx] = { ...next[idx], originalPrice: Number(e.target.value) };
+                              setProdForm({ ...prodForm, variants: next });
+                            }}
+                            className="border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white"
+                          />
+                          <div className="flex items-center gap-1">
+                            <input
+                              type="number"
+                              placeholder="Price ₹"
+                              value={v.price || ''}
+                              onChange={(e) => {
+                                const next = [...prodForm.variants];
+                                next[idx] = { ...next[idx], price: Number(e.target.value) };
+                                setProdForm({ ...prodForm, variants: next });
+                              }}
+                              className="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setProdForm({
+                                  ...prodForm,
+                                  variants: prodForm.variants.filter((_, i) => i !== idx),
+                                })
+                              }
+                              className="text-rose-500 font-bold text-xs px-1"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Mandatory Product Specifications */}
+                    <div className="border border-slate-200 rounded-2xl p-3 space-y-2 bg-slate-50/60">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-slate-700">
+                          Product Specifications * (Mandatory, Min 1)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setProdForm((prev) => ({
+                              ...prev,
+                              specs: [...prev.specs, { key: '', value: '' }],
+                            }))
+                          }
+                          className="text-xs font-bold text-brand-700 hover:underline"
+                        >
+                          + Add Spec
+                        </button>
+                      </div>
+                      {prodForm.specs.map((s, idx) => (
+                        <div key={idx} className="grid grid-cols-2 gap-2 items-center">
+                          <input
+                            required
+                            placeholder="Spec Name (e.g. RAM, Brand)"
+                            value={s.key}
+                            onChange={(e) => {
+                              const next = [...prodForm.specs];
+                              next[idx] = { ...next[idx], key: e.target.value };
+                              setProdForm({ ...prodForm, specs: next });
+                            }}
+                            className="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white"
+                          />
+                          <div className="flex items-center gap-1">
+                            <input
+                              required
+                              placeholder="Value (e.g. 8GB, Tata)"
+                              value={s.value}
+                              onChange={(e) => {
+                                const next = [...prodForm.specs];
+                                next[idx] = { ...next[idx], value: e.target.value };
+                                setProdForm({ ...prodForm, specs: next });
+                              }}
+                              className="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white"
+                            />
+                            {prodForm.specs.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setProdForm({
+                                    ...prodForm,
+                                    specs: prodForm.specs.filter((_, i) => i !== idx),
+                                  })
+                                }
+                                className="text-rose-500 font-bold text-xs px-1"
+                              >
+                                ×
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
                     </div>
                     <div className="space-y-1.5">
                       <label className="text-xs font-bold text-slate-700 block">Product Image</label>
