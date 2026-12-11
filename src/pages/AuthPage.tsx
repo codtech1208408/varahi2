@@ -182,25 +182,75 @@ export const AuthPage: React.FC = () => {
     }
   };
 
-  const handleGoogleCustomer = async () => {
-    const googleEmail = custEmail.trim() || window.prompt('Enter your Google Email to sign in:')?.trim() || '';
-    if (!googleEmail) return;
-    try {
-      const res = await fetch('/api/v1/auth/google', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: googleEmail, role: 'customer' }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        showToast(data?.error || 'Account not registered. Please sign up first.', 'error');
-        return;
+  const triggerGoogleSignIn = (role: 'customer' | 'vendor' | 'rider') => {
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+    const googleAccounts = (window as unknown as { google?: { accounts?: { oauth2?: { initTokenClient: (cfg: { client_id: string; scope: string; callback: (resp: { access_token?: string; error?: string }) => void }) => { requestAccessToken: () => void } } } } }).google?.accounts?.oauth2;
+
+    const completeGoogleAuth = async (googleEmail: string) => {
+      try {
+        const res = await fetch('/api/v1/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: googleEmail, role }),
+        });
+        const data = await res.json();
+        if (role !== 'customer' && res.status === 403 && data?.pendingApproval) {
+          showToast(data.error || 'Your account is pending admin approval.', 'info');
+          navigate(role === 'vendor' ? '/partner/vendor/onboarding' : '/partner/rider/onboarding');
+          return;
+        }
+        if (!res.ok) {
+          showToast(data?.error || 'Account not registered. Please sign up first.', 'error');
+          return;
+        }
+        if (role === 'customer') {
+          loginUser({ name: data.user?.name, email: data.user?.email || googleEmail });
+          navigate('/');
+        } else {
+          showToast(`Signed in with Google as ${role === 'vendor' ? 'Vendor' : 'Rider'}`);
+          navigate(role === 'vendor' ? '/partner/vendor' : '/partner/rider');
+        }
+      } catch {
+        showToast('Network error during Google sign-in', 'error');
       }
-      loginUser({ name: data.user?.name, email: data.user?.email || googleEmail });
-      navigate('/');
-    } catch {
-      showToast('Network error during Google sign-in', 'error');
+    };
+
+    if (clientId && googleAccounts) {
+      const tokenClient = googleAccounts.initTokenClient({
+        client_id: clientId,
+        scope: 'email profile',
+        callback: async (tokenResp) => {
+          if (!tokenResp?.access_token) {
+            showToast('Google sign-in was cancelled or failed', 'error');
+            return;
+          }
+          try {
+            const infoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+              headers: { Authorization: `Bearer ${tokenResp.access_token}` },
+            });
+            const profile = await infoRes.json();
+            if (!profile?.email) {
+              showToast('Could not read Google email', 'error');
+              return;
+            }
+            await completeGoogleAuth(profile.email);
+          } catch {
+            showToast('Failed to fetch Google profile', 'error');
+          }
+        },
+      });
+      tokenClient.requestAccessToken();
+      return;
     }
+
+    const fallbackEmail = custEmail.trim() || window.prompt('Enter your Google Email to sign in:')?.trim() || '';
+    if (fallbackEmail) {
+      completeGoogleAuth(fallbackEmail);
+    }
+  };
+
+  const handleGoogleCustomer = () => {
+    triggerGoogleSignIn('customer');
   };
 
   const getPartnerDestination = (role: 'vendor' | 'rider', email?: string) => {
@@ -289,30 +339,8 @@ export const AuthPage: React.FC = () => {
     }
   };
 
-  const handlePartnerGoogle = async () => {
-    const googleEmail = custEmail.trim() || window.prompt('Enter your Google Email to sign in:')?.trim() || '';
-    if (!googleEmail) return;
-    try {
-      const res = await fetch('/api/v1/auth/google', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: googleEmail, role: partnerRole }),
-      });
-      const data = await res.json();
-      if (res.status === 403 && data?.pendingApproval) {
-        showToast(data.error || 'Your account is pending admin approval.', 'info');
-        navigate(partnerRole === 'vendor' ? '/partner/vendor/onboarding' : '/partner/rider/onboarding');
-        return;
-      }
-      if (!res.ok) {
-        showToast(data?.error || 'Account not registered. Please sign up first.', 'error');
-        return;
-      }
-      showToast(`Signed in with Google as ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'}`);
-      navigate(partnerRole === 'vendor' ? '/partner/vendor' : '/partner/rider');
-    } catch {
-      showToast('Network error during Google sign-in', 'error');
-    }
+  const handlePartnerGoogle = () => {
+    triggerGoogleSignIn(partnerRole);
   };
 
   // SCREEN 1: WELCOME ROLE CHOOSER (Customer vs Partner)
