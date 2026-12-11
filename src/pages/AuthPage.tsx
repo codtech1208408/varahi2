@@ -253,6 +253,11 @@ export const AuthPage: React.FC = () => {
           showToast(data?.error || 'Registration failed', 'error');
           return;
         }
+        if (partnerRole === 'vendor') {
+          localStorage.removeItem('varahi_vendor_onboarding');
+        } else {
+          localStorage.removeItem('varahi_rider_onboarding');
+        }
         showToast('Account created! Please complete your onboarding details.', 'info');
         navigate(partnerRole === 'vendor' ? '/partner/vendor/onboarding' : '/partner/rider/onboarding');
         return;
