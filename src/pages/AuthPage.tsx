@@ -231,8 +231,8 @@ export const AuthPage: React.FC = () => {
       showToast('Please enter a valid email address', 'error');
       return;
     }
-    if (partnerPassword.length < 6) {
-      showToast('Password must be at least 6 characters', 'error');
+    if (!partnerPassword) {
+      showToast('Please enter your password', 'error');
       return;
     }
 

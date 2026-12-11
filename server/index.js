@@ -293,8 +293,8 @@ app.post('/api/v1/auth/register', async (req, res) => {
     if (!email || !email.includes('@')) {
       return res.status(400).json({ ok: false, error: 'Valid email is required' });
     }
-    if (password.length < 6) {
-      return res.status(400).json({ ok: false, error: 'Password must be at least 6 characters' });
+    if (!password) {
+      return res.status(400).json({ ok: false, error: 'Password is required' });
     }
 
     const status = role === 'customer' ? 'Active' : 'Pending';
