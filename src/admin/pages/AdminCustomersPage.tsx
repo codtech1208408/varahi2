@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, Edit3, Ban, CheckCircle2 } from 'lucide-react';
+import { Eye, Edit3, Ban, CheckCircle2, Trash2 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { AdminCustomer } from '../types';
 import { DataTable, StatusBadge, ModalDialog, ColumnDef } from '../components/AdminUI';
@@ -109,6 +109,24 @@ export const AdminCustomersPage: React.FC = () => {
             title={c.status === 'Active' ? 'Block customer' : 'Unblock customer'}
           >
             {c.status === 'Active' ? <Ban className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              askConfirm({
+                title: `Delete customer ${c.name}?`,
+                message: 'This customer account will be permanently removed.',
+                tone: 'danger',
+                onConfirm: () => {
+                  setCustomers((prev) => prev.filter((x) => x.id !== c.id));
+                  notify(`Deleted customer ${c.name}`, 'info');
+                },
+              })
+            }
+            className="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100"
+            title="Delete customer"
+          >
+            <Trash2 className="w-4 h-4" />
           </button>
         </div>
       ),

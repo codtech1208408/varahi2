@@ -139,7 +139,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
           type="button"
           onClick={() => {
             notify('Signed out of Admin Console', 'info');
-            navigate('/');
+            navigate('/auth');
           }}
           className="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-bold transition-colors"
         >

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   Bell,
@@ -27,6 +27,7 @@ type VendorTab = 'home' | 'products' | 'orders' | 'wallet' | 'profile';
 
 export const PartnerVendorPage: React.FC = () => {
   const { showToast } = useStore();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<VendorTab>('home');
   const [period, setPeriod] = useState<'Today' | 'This Week' | 'This Month'>('Today');
   const [walletBal, setWalletBal] = useState(56430);
@@ -183,12 +184,24 @@ export const PartnerVendorPage: React.FC = () => {
             </nav>
           </div>
 
-          <Link
-            to="/"
-            className="text-center text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 py-2.5 rounded-xl transition-colors"
-          >
-            ← Back to Customer Store
-          </Link>
+          <div className="space-y-2">
+            <Link
+              to="/"
+              className="block text-center text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 py-2.5 rounded-xl transition-colors"
+            >
+              ← Back to Customer Store
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                showToast('Logged out of Vendor Panel', 'info');
+                navigate('/auth');
+              }}
+              className="w-full text-center text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 py-2.5 rounded-xl transition-colors"
+            >
+              Logout
+            </button>
+          </div>
         </aside>
 
         {/* Independently Scrollable Main Panel */}
