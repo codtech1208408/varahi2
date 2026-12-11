@@ -963,6 +963,9 @@ export const AuthPage: React.FC = () => {
           <button
             type="button"
             onClick={() => {
+              localStorage.removeItem(
+                partnerRole === 'vendor' ? 'varahi_vendor_onboarding' : 'varahi_rider_onboarding'
+              );
               navigate(partnerRole === 'vendor' ? '/partner/vendor/onboarding' : '/partner/rider/onboarding');
             }}
             className="font-extrabold text-brand-800 underline"
