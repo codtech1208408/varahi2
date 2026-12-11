@@ -177,16 +177,30 @@ export const AuthPage: React.FC = () => {
     }
   };
 
-  const handlePartnerSubmit = (e: React.FormEvent) => {
+  const handlePartnerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!partnerOtpSent) {
       if (!custEmail.trim() || !custEmail.includes('@')) {
         showToast('Please enter a valid email address', 'error');
         return;
       }
-      setPartnerOtpSent(true);
-      setPartnerOtp('123456');
-      showToast(`OTP sent to ${custEmail} (Demo: 123456)`, 'info');
+      try {
+        const res = await fetch('/api/v1/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: custEmail.trim(), role: partnerRole }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data?.message || 'Failed to send OTP to email', 'error');
+          return;
+        }
+        setPartnerOtp('');
+        setPartnerOtpSent(true);
+        showToast(`OTP sent to ${custEmail.trim()}`, 'info');
+      } catch {
+        showToast('Network error while sending OTP', 'error');
+      }
       return;
     }
     if (partnerOtp.trim().length < 4) {
@@ -800,7 +814,7 @@ export const AuthPage: React.FC = () => {
                 required
                 value={partnerOtp}
                 onChange={(e) => setPartnerOtp(e.target.value)}
-                placeholder="Enter 6-digit OTP (Demo: 123456)"
+                placeholder="Enter 6-digit OTP sent to your email"
                 className="flex-1 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none bg-transparent"
               />
             </div>
