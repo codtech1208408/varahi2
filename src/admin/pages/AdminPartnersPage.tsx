@@ -45,6 +45,17 @@ export const AdminPartnersPage: React.FC = () => {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ status: decision }),
         }).catch(() => {});
+        if (vendor.email) {
+          fetch('/api/v1/auth/partner-status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: vendor.email,
+              role: 'vendor',
+              status: decision === 'Approved' ? 'Active' : 'Rejected',
+            }),
+          }).catch(() => {});
+        }
         notify(`${vendor.businessName} ${decision.toLowerCase()}`);
       },
     });
@@ -68,6 +79,17 @@ export const AdminPartnersPage: React.FC = () => {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ status: decision }),
         }).catch(() => {});
+        if (rider.email) {
+          fetch('/api/v1/auth/partner-status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: rider.email,
+              role: 'rider',
+              status: decision === 'Verified' ? 'Verified' : 'Rejected',
+            }),
+          }).catch(() => {});
+        }
         notify(`Rider ${rider.name} KYC ${decision.toLowerCase()}`);
       },
     });

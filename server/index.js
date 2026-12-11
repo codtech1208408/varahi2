@@ -360,6 +360,22 @@ app.post('/api/v1/auth/google', async (req, res) => {
   }
 });
 
+app.post('/api/v1/auth/partner-status', async (req, res) => {
+  try {
+    await ensureAuthTable();
+    const email = (req.body?.email || '').trim().toLowerCase();
+    const role = (req.body?.role || '').trim().toLowerCase();
+    const status = (req.body?.status || '').trim();
+    if (!email || !role || !status) {
+      return res.status(400).json({ ok: false, error: 'email, role, and status are required' });
+    }
+    await pool.query('UPDATE auth_accounts SET status = $1 WHERE email = $2 AND role = $3', [status, email, role]);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 app.post('/api/v1/auth/verify-otp', (req, res) => {
   const email = (req.body?.email || '').trim().toLowerCase();
   const role = req.body?.role || 'customer';
