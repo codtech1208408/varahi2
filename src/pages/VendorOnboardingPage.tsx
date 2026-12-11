@@ -576,17 +576,7 @@ export const VendorOnboardingPage: React.FC = () => {
                   })}
                 </div>
               </div>
-              <select
-                value={form.subcategory}
-                onChange={(e) => updateForm({ subcategory: e.target.value })}
-                className="border border-slate-200 rounded-xl px-4 py-2.5 bg-slate-50"
-              >
-                {selectedCat.subcategories.map((sub) => (
-                  <option key={sub} value={sub}>
-                    {sub}
-                  </option>
-                ))}
-              </select>
+
             </div>
             <textarea
               rows={3}
