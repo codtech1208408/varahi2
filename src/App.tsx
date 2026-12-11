@@ -37,6 +37,7 @@ import { AdminRechargePage } from './admin/pages/AdminRechargePage';
 import { AdminReportsPage } from './admin/pages/AdminReportsPage';
 import { AdminEngagementPage } from './admin/pages/AdminEngagementPage';
 import { AdminSettingsPage } from './admin/pages/AdminSettingsPage';
+import { AdminLoginPage } from './admin/pages/AdminLoginPage';
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
@@ -81,6 +82,7 @@ export function App() {
             <Route path="/partner/vendor/onboarding" element={<VendorOnboardingPage />} />
             <Route path="/partner/rider" element={<PartnerRiderPage />} />
             <Route path="/partner/rider/onboarding" element={<RiderOnboardingPage />} />
+            <Route path="/admin/login" element={<AdminLoginPage />} />
             <Route
               path="/admin/*"
               element={
