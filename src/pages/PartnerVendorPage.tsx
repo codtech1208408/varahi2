@@ -26,7 +26,7 @@ import { PRODUCTS } from '../data/products';
 type VendorTab = 'home' | 'products' | 'orders' | 'wallet' | 'profile';
 
 export const PartnerVendorPage: React.FC = () => {
-  const { orders: allOrders, showToast } = useStore();
+  const { orders: allOrders, user, showToast } = useStore();
   const orders = allOrders.filter((ord) => !['VH95258', 'VH48291', 'VH47904'].includes(ord.id));
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<VendorTab>('home');
@@ -865,7 +865,7 @@ export const PartnerVendorPage: React.FC = () => {
                       <div>
                         <p className="text-sm font-extrabold text-slate-900">Order #{ord.id}</p>
                         <p className="text-xs text-slate-500">
-                          Customer: {ord.address?.fullName || 'Customer'} • {ord.address?.city || ''} • ₹{ord.total.toLocaleString('en-IN')} ({ord.paymentMethod})
+                          Customer: {user?.name || ord.address?.fullName || 'Customer'} • {ord.address?.city || ''} • ₹{ord.total.toLocaleString('en-IN')} ({ord.paymentMethod})
                         </p>
                       </div>
                       <button
