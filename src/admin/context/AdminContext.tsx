@@ -145,6 +145,15 @@ function usePersistedAdminState<T>(key: string, initialValue: T) {
 
 export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [customers, setCustomers] = usePersistedAdminState<typeof INITIAL_ADMIN_CUSTOMERS>('customers', []);
+  useEffect(() => {
+    if (!localStorage.getItem('varahi_mock_cleared_v1')) {
+      ['customers', 'vendors', 'riders', 'orders', 'payouts', 'refunds', 'notificationLogs', 'tickets'].forEach((k) => {
+        localStorage.removeItem(`varahi_admin_${k}`);
+      });
+      localStorage.setItem('varahi_mock_cleared_v1', '1');
+      window.location.reload();
+    }
+  }, []);
   const [vendors, setVendors] = usePersistedAdminState<typeof INITIAL_ADMIN_VENDORS>('vendors', []);
   const safeVendors = vendors.map((v) => ({
     ...v,
