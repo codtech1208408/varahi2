@@ -133,7 +133,7 @@ export const PartnerVendorPage: React.FC = () => {
   const navItems: { id: VendorTab; label: string; icon: React.ElementType; badge?: string }[] = [
     { id: 'home', label: 'Dashboard', icon: Home },
     { id: 'products', label: 'Products', icon: Box },
-    { id: 'orders', label: 'Orders', icon: ClipboardList, badge: '5' },
+    { id: 'orders', label: 'Orders', icon: ClipboardList },
     { id: 'wallet', label: 'Wallet', icon: Wallet },
     { id: 'profile', label: 'Store Profile', icon: User },
   ];
