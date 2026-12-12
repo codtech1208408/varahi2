@@ -26,7 +26,7 @@ import { PRODUCTS } from '../data/products';
 type VendorTab = 'home' | 'products' | 'orders' | 'wallet' | 'profile';
 
 export const PartnerVendorPage: React.FC = () => {
-  const { showToast } = useStore();
+  const { orders, showToast } = useStore();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<VendorTab>('home');
   const [period, setPeriod] = useState<'Today' | 'This Week' | 'This Month'>('Today');
@@ -133,7 +133,7 @@ export const PartnerVendorPage: React.FC = () => {
   const navItems: { id: VendorTab; label: string; icon: React.ElementType; badge?: string }[] = [
     { id: 'home', label: 'Dashboard', icon: Home },
     { id: 'products', label: 'Products', icon: Box },
-    { id: 'orders', label: 'Orders', icon: ClipboardList },
+    { id: 'orders', label: 'Orders', icon: ClipboardList, badge: orders.length > 0 ? String(orders.length) : undefined },
     { id: 'wallet', label: 'Wallet', icon: Wallet },
     { id: 'profile', label: 'Store Profile', icon: User },
   ];
@@ -850,9 +850,34 @@ export const PartnerVendorPage: React.FC = () => {
           {activeTab === 'orders' && (
             <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
               <h2 className="text-lg font-extrabold text-slate-900">Vendor Orders Queue</h2>
-              <div className="text-center py-10 text-slate-400 text-sm font-semibold">
-                No orders yet. New customer orders will appear here.
-              </div>
+              {orders.length === 0 ? (
+                <div className="text-center py-10 text-slate-400 text-sm font-semibold">
+                  No orders yet. New customer orders will appear here.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {orders.map((ord) => (
+                    <div
+                      key={ord.id}
+                      className="flex flex-wrap items-center justify-between gap-3 border border-slate-100 rounded-2xl p-4"
+                    >
+                      <div>
+                        <p className="text-sm font-extrabold text-slate-900">Order #{ord.id}</p>
+                        <p className="text-xs text-slate-500">
+                          Customer: {ord.address?.fullName || 'Customer'} • {ord.address?.city || ''} • ₹{ord.total.toLocaleString('en-IN')} ({ord.paymentMethod})
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => showToast(`Order #${ord.id} accepted!`, 'success')}
+                        className="bg-brand-700 text-white text-xs font-bold px-4 py-2 rounded-xl"
+                      >
+                        Accept Order
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
               <div className="space-y-3">
                 {([] as string[]).map((oid, idx) => (
                   <div
