@@ -77,6 +77,7 @@ export const AuthPage: React.FC = () => {
   const [custPhone, setCustPhone] = useState('');
   const [custOtpSent, setCustOtpSent] = useState(false);
   const [custOtp, setCustOtp] = useState('');
+  const [custOtpVerified, setCustOtpVerified] = useState(false);
   const [custName, setCustName] = useState('');
   const [custEmail, setCustEmail] = useState('');
   const [custPassword, setCustPassword] = useState('');
@@ -160,19 +161,22 @@ export const AuthPage: React.FC = () => {
       return;
     }
     try {
-      const verifyRes = await fetch('/api/v1/auth/verify-otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: custEmail.trim(),
-          role: 'customer',
-          otp: custOtp.trim(),
-        }),
-      });
-      const verifyData = await verifyRes.json();
-      if (!verifyRes.ok) {
-        showToast(verifyData?.error || 'Invalid or expired OTP', 'error');
-        return;
+      if (!custOtpVerified) {
+        const verifyRes = await fetch('/api/v1/auth/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: custEmail.trim(),
+            role: 'customer',
+            otp: custOtp.trim(),
+          }),
+        });
+        const verifyData = await verifyRes.json();
+        if (!verifyRes.ok) {
+          showToast(verifyData?.error || 'Invalid or expired OTP', 'error');
+          return;
+        }
+        setCustOtpVerified(true);
       }
 
       const res = await fetch('/api/v1/auth/register', {
@@ -786,17 +790,59 @@ export const AuthPage: React.FC = () => {
                   </button>
                 </div>
 
-                <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-2.5 shadow-sm">
-                  <ShieldCheck className="w-4 h-4 text-slate-500 shrink-0" />
-                  <input
-                    type="text"
-                    maxLength={6}
-                    required
-                    value={custOtp}
-                    onChange={(e) => setCustOtp(e.target.value.replace(/\D/g, ''))}
-                    placeholder="Enter Email OTP"
-                    className="flex-1 text-sm outline-none bg-transparent"
-                  />
+                <div className="flex items-center gap-2">
+                  <div className="flex-1 flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-2.5 shadow-sm">
+                    <ShieldCheck className="w-4 h-4 text-slate-500 shrink-0" />
+                    <input
+                      type="text"
+                      maxLength={6}
+                      required
+                      value={custOtp}
+                      onChange={(e) => {
+                        setCustOtp(e.target.value.replace(/\D/g, ''));
+                        setCustOtpVerified(false);
+                      }}
+                      placeholder="Enter Email OTP"
+                      className="flex-1 min-w-0 text-sm outline-none bg-transparent"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={custOtpVerified}
+                    onClick={async () => {
+                      if (!custOtp.trim()) {
+                        showToast('Enter the OTP sent to your email', 'error');
+                        return;
+                      }
+                      try {
+                        const res = await fetch('/api/v1/auth/verify-otp', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            email: custEmail.trim(),
+                            role: 'customer',
+                            otp: custOtp.trim(),
+                          }),
+                        });
+                        const data = await res.json();
+                        if (!res.ok) {
+                          showToast(data?.error || 'Invalid or expired OTP', 'error');
+                          return;
+                        }
+                        setCustOtpVerified(true);
+                        showToast('Email OTP verified!', 'success');
+                      } catch {
+                        showToast('Network error verifying OTP', 'error');
+                      }
+                    }}
+                    className={`text-xs font-bold px-4 py-2.5 rounded-full shadow-sm shrink-0 ${
+                      custOtpVerified
+                        ? 'bg-emerald-600 text-white cursor-default'
+                        : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                    }`}
+                  >
+                    {custOtpVerified ? '✓ Verified' : 'Verify OTP'}
+                  </button>
                 </div>
 
                 <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-2.5 shadow-sm">
