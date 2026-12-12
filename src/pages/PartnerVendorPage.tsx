@@ -111,11 +111,6 @@ export const PartnerVendorPage: React.FC = () => {
 
   const saveVendorProducts = (next: typeof PRODUCTS) => {
     setVendorProducts(next);
-    try {
-      localStorage.setItem('varahi_vendor_products', JSON.stringify(next));
-    } catch {
-      // ignore
-    }
     fetch('/api/v1/store/varahi_vendor_products', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },

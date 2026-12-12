@@ -407,6 +407,44 @@ app.post('/api/v1/auth/partner-status', async (req, res) => {
   }
 });
 
+async function ensureStoreTable() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS app_store (
+      key TEXT PRIMARY KEY,
+      value JSONB NOT NULL,
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `);
+}
+
+app.get('/api/v1/store/:key', async (req, res) => {
+  try {
+    await ensureStoreTable();
+    const result = await pool.query('SELECT value FROM app_store WHERE key = $1', [req.params.key]);
+    if (result.rows.length === 0) {
+      return res.json({ ok: true, value: null });
+    }
+    res.json({ ok: true, value: result.rows[0].value });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.put('/api/v1/store/:key', async (req, res) => {
+  try {
+    await ensureStoreTable();
+    const { key } = req.params;
+    const value = req.body?.value ?? null;
+    await pool.query(
+      'INSERT INTO app_store (key, value, updated_at) VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()',
+      [key, JSON.stringify(value)]
+    );
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 app.post('/api/v1/auth/verify-otp', (req, res) => {
   const email = (req.body?.email || '').trim().toLowerCase();
   const role = req.body?.role || 'customer';
