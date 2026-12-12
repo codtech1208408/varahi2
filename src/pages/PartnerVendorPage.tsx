@@ -109,18 +109,25 @@ export const PartnerVendorPage: React.FC = () => {
       .catch(() => {});
   }, []);
 
-  const saveVendorProducts = (next: typeof PRODUCTS) => {
+  const saveVendorProducts = async (next: typeof PRODUCTS) => {
     setVendorProducts(next);
-    fetch('/api/v1/store/varahi_vendor_products', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ value: next }),
-    }).catch(() => {});
-    fetch('/api/v1/store/varahi_admin_products', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ value: next }),
-    }).catch(() => {});
+    try {
+      const r1 = await fetch('/api/v1/store/varahi_vendor_products', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ value: next }),
+      });
+      if (!r1.ok) {
+        showToast(`Failed to save product to DB (${r1.status})`, 'error');
+      }
+      await fetch('/api/v1/store/varahi_admin_products', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ value: next }),
+      });
+    } catch {
+      showToast('Network error saving product to DB', 'error');
+    }
   };
 
   const navItems: { id: VendorTab; label: string; icon: React.ElementType; badge?: string }[] = [
