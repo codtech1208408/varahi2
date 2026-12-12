@@ -30,10 +30,10 @@ export const PartnerVendorPage: React.FC = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<VendorTab>('home');
   const [period, setPeriod] = useState<'Today' | 'This Week' | 'This Month'>('Today');
-  const [walletBal, setWalletBal] = useState(56430);
+  const [walletBal, setWalletBal] = useState(0);
 
   const metrics = {
-    Today: { sales: '₹48,560', orders: '32', earnings: '₹8,920' },
+    Today: { sales: '₹0', orders: '0', earnings: '₹0' },
     'This Week': { sales: '₹3,12,400', orders: '198', earnings: '₹54,280' },
     'This Month': { sales: '₹12,84,900', orders: '814', earnings: '₹2,18,500' },
   }[period];
@@ -850,8 +850,11 @@ export const PartnerVendorPage: React.FC = () => {
           {activeTab === 'orders' && (
             <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
               <h2 className="text-lg font-extrabold text-slate-900">Vendor Orders Queue</h2>
+              <div className="text-center py-10 text-slate-400 text-sm font-semibold">
+                No orders yet. New customer orders will appear here.
+              </div>
               <div className="space-y-3">
-                {['VH48291', 'VH48284', 'VH48270', 'VH48261', 'VH48252'].map((oid, idx) => (
+                {([] as string[]).map((oid, idx) => (
                   <div
                     key={oid}
                     className="p-4 rounded-2xl border border-slate-100 flex flex-wrap items-center justify-between gap-3"
