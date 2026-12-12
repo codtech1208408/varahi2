@@ -121,6 +121,11 @@ export const PartnerVendorPage: React.FC = () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ value: next }),
     }).catch(() => {});
+    fetch('/api/v1/store/varahi_admin_products', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ value: next }),
+    }).catch(() => {});
   };
 
   const navItems: { id: VendorTab; label: string; icon: React.ElementType; badge?: string }[] = [
