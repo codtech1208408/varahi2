@@ -417,6 +417,18 @@ async function ensureStoreTable() {
   `);
 }
 
+app.get('/api/v1/admin/customers', async (_req, res) => {
+  try {
+    await ensureAuthTable();
+    const result = await pool.query(
+      "SELECT id, email, name, status, created_at FROM auth_accounts WHERE role = 'customer' ORDER BY created_at DESC"
+    );
+    res.json({ ok: true, customers: result.rows });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 app.get('/api/v1/store/:key', async (req, res) => {
   try {
     await ensureStoreTable();

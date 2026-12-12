@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Eye, Edit3, Ban, CheckCircle2, Trash2 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { AdminCustomer } from '../types';
@@ -6,6 +6,34 @@ import { DataTable, StatusBadge, ModalDialog, ColumnDef } from '../components/Ad
 
 export const AdminCustomersPage: React.FC = () => {
   const { customers, setCustomers, orders, transactions, askConfirm, notify } = useAdmin();
+
+  useEffect(() => {
+    fetch('/api/v1/admin/customers')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.customers) && res.customers.length > 0) {
+          setCustomers((prev) => {
+            const existingEmails = new Set(prev.map((c) => c.email.toLowerCase()));
+            const added = res.customers
+              .filter((u: { email: string }) => u.email && !existingEmails.has(u.email.toLowerCase()))
+              .map((u: { id: number; name: string; email: string; status: string; created_at: string }) => ({
+                id: `CUST-${1000 + u.id}`,
+                name: u.name || u.email.split('@')[0],
+                email: u.email,
+                phone: '—',
+                city: 'Registered User',
+                joinedAt: u.created_at ? new Date(u.created_at).toLocaleDateString('en-IN') : 'Today',
+                totalOrders: 0,
+                totalSpent: 0,
+                walletBalance: 0,
+                status: (u.status === 'Blocked' ? 'Blocked' : 'Active') as 'Active' | 'Blocked',
+              }));
+            return added.length > 0 ? [...added, ...prev] : prev;
+          });
+        }
+      })
+      .catch(() => {});
+  }, [setCustomers]);
   const [statusFilter, setStatusFilter] = useState<'All' | 'Active' | 'Blocked'>('All');
   const [viewingCustomer, setViewingCustomer] = useState<AdminCustomer | null>(null);
   const [editingCustomer, setEditingCustomer] = useState<AdminCustomer | null>(null);
