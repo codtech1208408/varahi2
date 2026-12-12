@@ -155,7 +155,26 @@ export const AuthPage: React.FC = () => {
       showToast('Passwords do not match', 'error');
       return;
     }
+    if (!custOtp.trim()) {
+      showToast('Please enter the OTP sent to your email', 'error');
+      return;
+    }
     try {
+      const verifyRes = await fetch('/api/v1/auth/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: custEmail.trim(),
+          role: 'customer',
+          otp: custOtp.trim(),
+        }),
+      });
+      const verifyData = await verifyRes.json();
+      if (!verifyRes.ok) {
+        showToast(verifyData?.error || 'Invalid or expired OTP', 'error');
+        return;
+      }
+
       const res = await fetch('/api/v1/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -712,28 +731,54 @@ export const AuthPage: React.FC = () => {
                   />
                 </div>
 
+                <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-2.5 shadow-sm">
+                  <Phone className="w-4 h-4 text-slate-500 shrink-0" />
+                  <input
+                    type="tel"
+                    maxLength={10}
+                    required
+                    value={custPhone}
+                    onChange={(e) => setCustPhone(e.target.value.replace(/\D/g, ''))}
+                    placeholder="Mobile Number"
+                    className="flex-1 min-w-0 text-sm outline-none bg-transparent"
+                  />
+                </div>
+
                 <div className="flex items-center gap-2">
                   <div className="flex-1 flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-2.5 shadow-sm">
-                    <Phone className="w-4 h-4 text-slate-500 shrink-0" />
+                    <Mail className="w-4 h-4 text-slate-500 shrink-0" />
                     <input
-                      type="tel"
-                      maxLength={10}
+                      type="email"
                       required
-                      value={custPhone}
-                      onChange={(e) => setCustPhone(e.target.value.replace(/\D/g, ''))}
-                      placeholder="Mobile Number"
+                      value={custEmail}
+                      onChange={(e) => setCustEmail(e.target.value)}
+                      placeholder="Email Address"
                       className="flex-1 min-w-0 text-sm outline-none bg-transparent"
                     />
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      if (custPhone.length < 10) {
-                        showToast('Enter a 10-digit mobile number first', 'error');
+                    onClick={async () => {
+                      if (!custEmail.trim() || !custEmail.includes('@')) {
+                        showToast('Enter a valid email address first', 'error');
                         return;
                       }
-                      setCustOtp('123456');
-                      showToast('OTP sent! Demo code: 123456', 'info');
+                      try {
+                        const res = await fetch('/api/v1/auth/forgot-password', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ email: custEmail.trim(), role: 'customer' }),
+                        });
+                        const data = await res.json();
+                        if (!res.ok) {
+                          showToast(data?.message || 'Failed to send OTP', 'error');
+                          return;
+                        }
+                        setCustOtp('');
+                        showToast(`OTP sent to ${custEmail.trim()}`, 'info');
+                      } catch {
+                        showToast('Network error sending OTP', 'error');
+                      }
                     }}
                     className="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-sm shrink-0"
                   >
@@ -749,18 +794,7 @@ export const AuthPage: React.FC = () => {
                     required
                     value={custOtp}
                     onChange={(e) => setCustOtp(e.target.value.replace(/\D/g, ''))}
-                    placeholder="Enter OTP"
-                    className="flex-1 text-sm outline-none bg-transparent"
-                  />
-                </div>
-
-                <div className="flex items-center gap-2.5 bg-white border border-slate-200 focus-within:border-brand-600 rounded-full px-4 py-2.5 shadow-sm">
-                  <Mail className="w-4 h-4 text-slate-500 shrink-0" />
-                  <input
-                    type="email"
-                    value={custEmail}
-                    onChange={(e) => setCustEmail(e.target.value)}
-                    placeholder="Email Address (Optional)"
+                    placeholder="Enter Email OTP"
                     className="flex-1 text-sm outline-none bg-transparent"
                   />
                 </div>
