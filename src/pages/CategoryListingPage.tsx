@@ -61,7 +61,9 @@ export const CategoryListingPage: React.FC = () => {
   }, [slug, isFood]);
 
   const categoryProducts = useMemo(() => {
-    let list = dbProducts.filter((p) => (p.category || '').toLowerCase() === category.slug.toLowerCase());
+    let list = dbProducts.filter(
+      (p) => (p.category || '').toLowerCase().replace('groceries', 'grocery') === category.slug.toLowerCase()
+    );
     if (query.trim()) {
       const q = query.toLowerCase();
       list = list.filter(

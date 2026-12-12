@@ -76,7 +76,7 @@ export const PartnerVendorPage: React.FC = () => {
   const [editingProdId, setEditingProdId] = useState<string | null>(null);
   const [prodForm, setProdForm] = useState({
     name: '',
-    category: 'groceries',
+    category: 'grocery',
     price: 999,
     originalPrice: 1299,
     stock: 20,
