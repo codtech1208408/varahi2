@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -98,6 +98,17 @@ export const PartnerVendorPage: React.FC = () => {
     }
   })();
 
+  useEffect(() => {
+    fetch('/api/v1/store/varahi_vendor_products')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value) && res.value.length > 0) {
+          setVendorProducts(res.value);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const saveVendorProducts = (next: typeof PRODUCTS) => {
     setVendorProducts(next);
     try {
@@ -105,6 +116,11 @@ export const PartnerVendorPage: React.FC = () => {
     } catch {
       // ignore
     }
+    fetch('/api/v1/store/varahi_vendor_products', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ value: next }),
+    }).catch(() => {});
   };
 
   const navItems: { id: VendorTab; label: string; icon: React.ElementType; badge?: string }[] = [
