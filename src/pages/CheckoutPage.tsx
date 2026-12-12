@@ -51,7 +51,7 @@ export const CheckoutPage: React.FC = () => {
   });
 
   const [couponCode, setCouponCode] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<Order['paymentMethod']>('UPI');
+  const [paymentMethod, setPaymentMethod] = useState<Order['paymentMethod'] | ''>('');
   const [upiId, setUpiId] = useState('arjun.menon@okicici');
   const [cardNumber, setCardNumber] = useState('4532 •••• •••• 8910');
   const [selectedBank, setSelectedBank] = useState('HDFC Bank');
@@ -98,6 +98,10 @@ export const CheckoutPage: React.FC = () => {
   };
 
   const handlePlaceOrder = () => {
+    if (!paymentMethod) {
+      showToast('Please select a payment method', 'error');
+      return;
+    }
     if (!selectedAddress) {
       showToast('Please select a delivery address', 'error');
       setStep(1);
