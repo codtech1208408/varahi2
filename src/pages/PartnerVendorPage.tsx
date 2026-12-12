@@ -26,7 +26,8 @@ import { PRODUCTS } from '../data/products';
 type VendorTab = 'home' | 'products' | 'orders' | 'wallet' | 'profile';
 
 export const PartnerVendorPage: React.FC = () => {
-  const { orders, showToast } = useStore();
+  const { orders: allOrders, showToast } = useStore();
+  const orders = allOrders.filter((ord) => !['VH95258', 'VH48291', 'VH47904'].includes(ord.id));
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<VendorTab>('home');
   const [period, setPeriod] = useState<'Today' | 'This Week' | 'This Month'>('Today');
