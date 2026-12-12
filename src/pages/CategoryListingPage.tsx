@@ -82,7 +82,7 @@ export const CategoryListingPage: React.FC = () => {
     if (sortBy === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
     if (sortBy === 'rating') list = [...list].sort((a, b) => b.rating - a.rating);
     return list;
-  }, [category.slug, query, selectedSub, maxPrice, minRating, sortBy]);
+  }, [dbProducts, category.slug, query, selectedSub, maxPrice, minRating, sortBy]);
 
   const filteredRestaurants = useMemo(() => {
     if (!isFood) return [];
