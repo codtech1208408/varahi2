@@ -28,6 +28,23 @@ export const CategoryListingPage: React.FC = () => {
 
   const [query, setQuery] = useState('');
   const [selectedSub, setSelectedSub] = useState('All');
+  const [dbProducts, setDbProducts] = useState(() => getLiveProducts());
+
+  useEffect(() => {
+    fetch('/api/v1/store/varahi_vendor_products')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value) && res.value.length > 0) {
+          const base = getLiveProducts();
+          const map = new Map(base.map((p) => [p.id, p]));
+          res.value.forEach((p: typeof base[number]) => {
+            if (p && p.id) map.set(p.id, p);
+          });
+          setDbProducts(Array.from(map.values()));
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [maxPrice, setMaxPrice] = useState<number>(80000);
   const [minRating, setMinRating] = useState<number>(0);
   const [sortBy, setSortBy] = useState<'relevance' | 'price-asc' | 'price-desc' | 'rating'>('relevance');
@@ -44,7 +61,7 @@ export const CategoryListingPage: React.FC = () => {
   }, [slug, isFood]);
 
   const categoryProducts = useMemo(() => {
-    let list = getLiveProducts().filter((p) => p.category === category.slug);
+    let list = dbProducts.filter((p) => (p.category || '').toLowerCase() === category.slug.toLowerCase());
     if (query.trim()) {
       const q = query.toLowerCase();
       list = list.filter(
