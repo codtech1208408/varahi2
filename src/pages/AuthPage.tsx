@@ -73,7 +73,7 @@ export const AuthPage: React.FC = () => {
   );
 
   // Customer Auth State
-  const [customerMode, setCustomerMode] = useState<CustomerMode>('login');
+  const [customerMode, setCustomerMode] = useState<CustomerMode>('email');
   const [custPhone, setCustPhone] = useState('');
   const [custOtpSent, setCustOtpSent] = useState(false);
   const [custOtp, setCustOtp] = useState('');
