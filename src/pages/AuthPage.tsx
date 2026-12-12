@@ -404,7 +404,7 @@ export const AuthPage: React.FC = () => {
               type="button"
               onClick={() => {
                 setView('customer');
-                setCustomerMode('login');
+                setCustomerMode('email');
                 setCustOtpSent(false);
               }}
               className="group text-left rounded-3xl bg-gradient-to-r from-[#FAF7FF] via-[#F4EEFF] to-[#EDE5FF] border border-brand-200/80 hover:border-brand-400 p-4 sm:p-5 shadow-card hover:shadow-card-hover transition-all flex items-center justify-between gap-3"
@@ -633,7 +633,7 @@ export const AuthPage: React.FC = () => {
                 <div className="flex justify-between px-2 text-xs">
                   <button
                     type="button"
-                    onClick={() => setCustomerMode('login')}
+                    onClick={() => setCustomerMode('email')}
                     className="font-bold text-slate-500 hover:text-brand-700"
                   >
                     ← Use Mobile OTP
@@ -895,7 +895,7 @@ export const AuthPage: React.FC = () => {
                 Already have an account?{' '}
                 <button
                   type="button"
-                  onClick={() => setCustomerMode('login')}
+                  onClick={() => setCustomerMode('email')}
                   className="font-extrabold text-brand-800 underline"
                 >
                   Login Now
