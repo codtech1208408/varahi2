@@ -22,8 +22,21 @@ import {
 import { VarahiLogo } from '../components/common/VarahiLogo';
 import { useStore } from '../context/StoreContext';
 import { PRODUCTS } from '../data/products';
+import { VendorExtraModules } from './vendor/VendorModules';
 
-type VendorTab = 'home' | 'products' | 'orders' | 'wallet' | 'profile';
+type VendorTab =
+  | 'home'
+  | 'profile'
+  | 'products'
+  | 'orders'
+  | 'inventory'
+  | 'delivery'
+  | 'finance'
+  | 'customers'
+  | 'marketing'
+  | 'support'
+  | 'reports'
+  | 'settings';
 
 export const PartnerVendorPage: React.FC = () => {
   const { orders: allOrders, user, showToast } = useStore();
@@ -233,10 +246,17 @@ export const PartnerVendorPage: React.FC = () => {
 
   const navItems: { id: VendorTab; label: string; icon: React.ElementType; badge?: string }[] = [
     { id: 'home', label: 'Dashboard', icon: Home },
-    { id: 'products', label: 'Products', icon: Box },
-    { id: 'orders', label: 'Orders', icon: ClipboardList, badge: orders.length > 0 ? String(orders.length) : undefined },
-    { id: 'wallet', label: 'Wallet', icon: Wallet },
-    { id: 'profile', label: 'Store Profile', icon: User },
+    { id: 'profile', label: 'My Business', icon: User },
+    { id: 'products', label: 'Catalog Management', icon: Box },
+    { id: 'orders', label: 'Orders & Bookings', icon: ClipboardList, badge: orders.length > 0 ? String(orders.length) : undefined },
+    { id: 'inventory', label: 'Inventory', icon: Package },
+    { id: 'delivery', label: 'Delivery', icon: TrendingUp },
+    { id: 'finance', label: 'Finance & Wallet', icon: Wallet },
+    { id: 'customers', label: 'Customers & Reviews', icon: User },
+    { id: 'marketing', label: 'Marketing & Offers', icon: Tag },
+    { id: 'support', label: 'Support & Messages', icon: BarChart3 },
+    { id: 'reports', label: 'Reports & Analytics', icon: BarChart3 },
+    { id: 'settings', label: 'Settings', icon: BarChart3 },
   ];
 
   const handleWithdraw = () => {
@@ -1070,7 +1090,7 @@ export const PartnerVendorPage: React.FC = () => {
             </div>
           )}
 
-          {activeTab === 'wallet' && (
+          {false && activeTab === ('wallet' as VendorTab) && (
             <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4 max-w-2xl">
               <h2 className="text-lg font-extrabold text-slate-900">Vendor Payout Wallet</h2>
               <div className="rounded-2xl bg-gradient-to-r from-[#EFEAFF] to-[#F6F3FF] border border-brand-100 p-6 flex items-center justify-between">
@@ -1090,6 +1110,18 @@ export const PartnerVendorPage: React.FC = () => {
               </div>
             </div>
           )}
+
+          <VendorExtraModules
+            section={activeTab}
+            products={vendorProducts}
+            orders={orders}
+            walletBal={walletBal}
+            onWithdraw={handleWithdraw}
+            showToast={showToast}
+            onUpdateStock={(id, stock) =>
+              saveVendorProducts(vendorProducts.map((p) => (p.id === id ? { ...p, stock } : p)))
+            }
+          />
 
           {activeTab === 'profile' && (
             <div className="space-y-4 max-w-2xl">

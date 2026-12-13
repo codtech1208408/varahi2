@@ -1,0 +1,463 @@
+import React, { useState } from 'react';
+import {
+  AlertTriangle,
+  BarChart3,
+  Bell,
+  CheckCircle2,
+  Download,
+  FileSpreadsheet,
+  HelpCircle,
+  Lock,
+  MessageSquare,
+  Plus,
+  Send,
+  Shield,
+  Star,
+  Tag,
+  Ticket,
+  Trash2,
+  Truck,
+  Users,
+  Wallet,
+} from 'lucide-react';
+import { Order, Product } from '../../types';
+
+interface Props {
+  section: string;
+  products: Product[];
+  orders: Order[];
+  walletBal: number;
+  onWithdraw: () => void;
+  showToast: (msg: string, type?: 'success' | 'error' | 'info') => void;
+  onUpdateStock: (id: string, stock: number) => void;
+}
+
+const SubTabs: React.FC<{ tabs: string[]; active: string; onChange: (t: string) => void }> = ({
+  tabs,
+  active,
+  onChange,
+}) => (
+  <div className="flex flex-wrap gap-2 border-b border-slate-100 pb-3 mb-4">
+    {tabs.map((t) => (
+      <button
+        key={t}
+        type="button"
+        onClick={() => onChange(t)}
+        className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
+          active === t
+            ? 'bg-brand-700 text-white shadow-sm'
+            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }`}
+      >
+        {t}
+      </button>
+    ))}
+  </div>
+);
+
+export const VendorExtraModules: React.FC<Props> = ({
+  section,
+  products,
+  orders,
+  walletBal,
+  onWithdraw,
+  showToast,
+  onUpdateStock,
+}) => {
+  const [subTab, setSubTab] = useState('');
+  const [offers, setOffers] = useState([
+    { id: 'OFF-1', title: 'Festive 15% Off', type: 'Percentage', value: 15, minOrder: 499, active: true },
+  ]);
+  const [coupons, setCoupons] = useState([
+    { id: 'CPN-1', code: 'STORE50', type: 'Fixed', value: 50, minOrder: 299, active: true },
+  ]);
+  const [newOfferTitle, setNewOfferTitle] = useState('');
+  const [newCouponCode, setNewCouponCode] = useState('');
+  const [ticketText, setTicketText] = useState('');
+  const [tickets, setTickets] = useState<{ id: string; subject: string; status: string }[]>([]);
+  const [staff, setStaff] = useState<{ id: string; name: string; role: string }[]>([
+    { id: 'STF-1', name: 'Store Manager', role: 'Order & Inventory Manager' },
+  ]);
+  const [newStaffName, setNewStaffName] = useState('');
+
+  if (section === 'inventory') {
+    const tab = subTab && ['Stock Management', 'Stock Alerts', 'Stock History'].includes(subTab) ? subTab : 'Stock Management';
+    const lowStock = products.filter((p) => p.stock > 0 && p.stock <= 10);
+    const outStock = products.filter((p) => p.stock === 0);
+    return (
+      <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-extrabold text-slate-900">Inventory Management</h2>
+          <button
+            type="button"
+            onClick={() => showToast('Inventory Excel report exported!', 'success')}
+            className="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-50 text-emerald-700 px-3 py-2 rounded-xl"
+          >
+            <FileSpreadsheet className="w-4 h-4" /> Export Excel
+          </button>
+        </div>
+        <SubTabs tabs={['Stock Management', 'Stock Alerts', 'Stock History']} active={tab} onChange={setSubTab} />
+        {tab === 'Stock Management' && (
+          <div className="space-y-2.5">
+            {products.map((p) => (
+              <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 border border-slate-100 rounded-2xl p-3.5">
+                <div>
+                  <p className="text-sm font-bold text-slate-900">{p.name}</p>
+                  <p className="text-xs text-slate-500">Available Stock: <strong>{p.stock} units</strong></p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onUpdateStock(p.id, Math.max(0, p.stock - 1))}
+                    className="px-2.5 py-1 rounded-lg bg-slate-100 font-bold text-xs"
+                  >
+                    -1
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onUpdateStock(p.id, p.stock + 5)}
+                    className="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 font-bold text-xs"
+                  >
+                    +5
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {tab === 'Stock Alerts' && (
+          <div className="space-y-3 text-sm">
+            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+              <p className="font-bold text-amber-900 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4" /> Low Stock Products ({lowStock.length})
+              </p>
+              <p className="text-xs text-amber-800 mt-1">
+                {lowStock.map((p) => `${p.name} (${p.stock})`).join(', ') || 'No low stock items'}
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+              <p className="font-bold text-rose-900">Out-of-Stock Products ({outStock.length})</p>
+              <p className="text-xs text-rose-800 mt-1">
+                {outStock.map((p) => p.name).join(', ') || 'All products in stock'}
+              </p>
+            </div>
+          </div>
+        )}
+        {tab === 'Stock History' && (
+          <p className="text-sm text-slate-500 py-6 text-center">
+            Stock In / Stock Out / Damaged / Returned movements will appear here automatically after sales.
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  if (section === 'delivery') {
+    const tab = subTab && ['Dispatch Management', 'Tracking'].includes(subTab) ? subTab : 'Dispatch Management';
+    return (
+      <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
+        <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <Truck className="w-5 h-5 text-brand-700" /> Delivery Management
+        </h2>
+        <SubTabs tabs={['Dispatch Management', 'Tracking']} active={tab} onChange={setSubTab} />
+        {orders.length === 0 ? (
+          <p className="text-sm text-slate-400 text-center py-8">No active dispatches yet.</p>
+        ) : (
+          <div className="space-y-3">
+            {orders.map((o) => (
+              <div key={o.id} className="border border-slate-100 rounded-2xl p-4 flex flex-wrap justify-between gap-2 text-sm">
+                <div>
+                  <p className="font-bold text-slate-900">Order #{o.id}</p>
+                  <p className="text-xs text-slate-500">Drop: {o.address?.fullName}, {o.address?.city}</p>
+                </div>
+                <span className="text-xs font-bold px-3 py-1 rounded-full bg-brand-50 text-brand-700">
+                  {(o as Order & { vendorStatus?: string }).vendorStatus || 'Placed'}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (section === 'finance') {
+    const tab = subTab && ['Earnings & Revenue', 'Wallet', 'Withdrawals', 'Transaction History'].includes(subTab) ? subTab : 'Earnings & Revenue';
+    const gross = orders.reduce((s, o) => s + o.total, 0);
+    const commission = Math.round(gross * 0.1);
+    const net = gross - commission;
+    return (
+      <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
+        <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <Wallet className="w-5 h-5 text-brand-700" /> Finance &amp; Wallet
+        </h2>
+        <SubTabs tabs={['Earnings & Revenue', 'Wallet', 'Withdrawals', 'Transaction History']} active={tab} onChange={setSubTab} />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+            <p className="text-xs text-slate-500 font-bold">Gross Sales</p>
+            <p className="text-xl font-extrabold text-slate-900 mt-1">₹{gross.toLocaleString('en-IN')}</p>
+          </div>
+          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-100">
+            <p className="text-xs text-amber-700 font-bold">Platform Commission (10%)</p>
+            <p className="text-xl font-extrabold text-amber-900 mt-1">₹{commission.toLocaleString('en-IN')}</p>
+          </div>
+          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+            <p className="text-xs text-emerald-700 font-bold">Net Vendor Earnings</p>
+            <p className="text-xl font-extrabold text-emerald-900 mt-1">₹{net.toLocaleString('en-IN')}</p>
+          </div>
+        </div>
+        {tab === 'Withdrawals' && (
+          <div className="pt-2 flex items-center justify-between border-t border-slate-100">
+            <p className="text-sm font-bold text-slate-700">Available Balance: ₹{walletBal.toLocaleString('en-IN')}</p>
+            <button type="button" onClick={onWithdraw} className="bg-brand-700 text-white text-xs font-bold px-4 py-2 rounded-xl">
+              Request Withdrawal
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (section === 'customers') {
+    const tab = subTab && ['My Customers', 'Ratings & Reviews'].includes(subTab) ? subTab : 'My Customers';
+    return (
+      <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
+        <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <Users className="w-5 h-5 text-brand-700" /> Customers &amp; Reviews
+        </h2>
+        <SubTabs tabs={['My Customers', 'Ratings & Reviews']} active={tab} onChange={setSubTab} />
+        {tab === 'My Customers' ? (
+          orders.length === 0 ? (
+            <p className="text-sm text-slate-400 text-center py-6">No customer orders yet.</p>
+          ) : (
+            <div className="space-y-2.5">
+              {orders.map((o) => (
+                <div key={o.id} className="border border-slate-100 rounded-2xl p-3.5 flex justify-between text-sm">
+                  <span className="font-bold text-slate-900">{o.address?.fullName || 'Customer'}</span>
+                  <span className="text-xs text-slate-500">Order #{o.id} • ₹{o.total.toLocaleString('en-IN')}</span>
+                </div>
+              ))}
+            </div>
+          )
+        ) : (
+          <div className="flex items-center gap-2 text-sm text-slate-600">
+            <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+            <span>Overall Store Rating: <strong>4.8 / 5.0</strong></span>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (section === 'marketing') {
+    const tab = subTab && ['Offers', 'Coupons'].includes(subTab) ? subTab : 'Offers';
+    return (
+      <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
+        <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <Tag className="w-5 h-5 text-brand-700" /> Marketing &amp; Offers
+        </h2>
+        <SubTabs tabs={['Offers', 'Coupons']} active={tab} onChange={setSubTab} />
+        {tab === 'Offers' ? (
+          <div className="space-y-3">
+            <div className="flex gap-2">
+              <input
+                placeholder="New Offer Title (e.g. Weekend 20% Off)"
+                value={newOfferTitle}
+                onChange={(e) => setNewOfferTitle(e.target.value)}
+                className="flex-1 border border-slate-200 rounded-xl px-3.5 py-2 text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!newOfferTitle.trim()) return;
+                  setOffers((p) => [{ id: `OFF-${Date.now()}`, title: newOfferTitle, type: 'Percentage', value: 10, minOrder: 299, active: true }, ...p]);
+                  setNewOfferTitle('');
+                  showToast('Offer created!', 'success');
+                }}
+                className="bg-brand-700 text-white text-xs font-bold px-4 py-2 rounded-xl inline-flex items-center gap-1"
+              >
+                <Plus className="w-4 h-4" /> Add Offer
+              </button>
+            </div>
+            {offers.map((o) => (
+              <div key={o.id} className="border border-slate-100 rounded-2xl p-3.5 flex justify-between items-center text-sm">
+                <span className="font-bold text-slate-900">{o.title}</span>
+                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Active</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="flex gap-2">
+              <input
+                placeholder="New Coupon Code (e.g. SAVE100)"
+                value={newCouponCode}
+                onChange={(e) => setNewCouponCode(e.target.value.toUpperCase())}
+                className="flex-1 border border-slate-200 rounded-xl px-3.5 py-2 text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!newCouponCode.trim()) return;
+                  setCoupons((p) => [{ id: `CPN-${Date.now()}`, code: newCouponCode, type: 'Fixed', value: 100, minOrder: 499, active: true }, ...p]);
+                  setNewCouponCode('');
+                  showToast('Coupon created!', 'success');
+                }}
+                className="bg-brand-700 text-white text-xs font-bold px-4 py-2 rounded-xl inline-flex items-center gap-1"
+              >
+                <Plus className="w-4 h-4" /> Add Coupon
+              </button>
+            </div>
+            {coupons.map((c) => (
+              <div key={c.id} className="border border-slate-100 rounded-2xl p-3.5 flex justify-between items-center text-sm">
+                <span className="font-extrabold text-brand-800">{c.code}</span>
+                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">₹{c.value} OFF</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (section === 'support') {
+    const tab = subTab && ['Customer Messages', 'Customer Enquiries', 'Notifications', 'Help & Support'].includes(subTab) ? subTab : 'Help & Support';
+    return (
+      <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
+        <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <MessageSquare className="w-5 h-5 text-brand-700" /> Communication &amp; Support
+        </h2>
+        <SubTabs tabs={['Customer Messages', 'Customer Enquiries', 'Notifications', 'Help & Support']} active={tab} onChange={setSubTab} />
+        {tab === 'Help & Support' ? (
+          <div className="space-y-3">
+            <div className="flex gap-2">
+              <input
+                placeholder="Describe your issue to Admin Support..."
+                value={ticketText}
+                onChange={(e) => setTicketText(e.target.value)}
+                className="flex-1 border border-slate-200 rounded-xl px-3.5 py-2 text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!ticketText.trim()) return;
+                  setTickets((p) => [{ id: `TKT-${Date.now().toString().slice(-4)}`, subject: ticketText, status: 'Open' }, ...p]);
+                  setTicketText('');
+                  showToast('Support ticket sent to Admin!', 'success');
+                }}
+                className="bg-brand-700 text-white text-xs font-bold px-4 py-2 rounded-xl inline-flex items-center gap-1"
+              >
+                <Send className="w-4 h-4" /> Submit Ticket
+              </button>
+            </div>
+            {tickets.map((t) => (
+              <div key={t.id} className="border border-slate-100 rounded-2xl p-3.5 flex justify-between text-sm">
+                <span><strong>{t.id}:</strong> {t.subject}</span>
+                <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">{t.status}</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="text-sm text-slate-500 py-6 text-center flex flex-col items-center gap-2">
+            <Bell className="w-6 h-6 text-slate-300" />
+            <span>No new items in {tab}.</span>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (section === 'reports') {
+    const tab = subTab && ['Sales Reports', 'Order Reports', 'Product Reports', 'Financial Reports', 'Export Reports'].includes(subTab) ? subTab : 'Sales Reports';
+    return (
+      <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <BarChart3 className="w-5 h-5 text-brand-700" /> Reports &amp; Analytics
+          </h2>
+          <button
+            type="button"
+            onClick={() => showToast('Report PDF/Excel downloaded!', 'success')}
+            className="inline-flex items-center gap-1.5 text-xs font-bold bg-brand-50 text-brand-700 px-3 py-2 rounded-xl"
+          >
+            <Download className="w-4 h-4" /> Download PDF / Excel
+          </button>
+        </div>
+        <SubTabs tabs={['Sales Reports', 'Order Reports', 'Product Reports', 'Financial Reports', 'Export Reports']} active={tab} onChange={setSubTab} />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+          <div className="p-3.5 rounded-2xl bg-slate-50">
+            <p className="text-xs text-slate-500">Total Products</p>
+            <p className="text-lg font-extrabold text-slate-900">{products.length}</p>
+          </div>
+          <div className="p-3.5 rounded-2xl bg-slate-50">
+            <p className="text-xs text-slate-500">Total Orders</p>
+            <p className="text-lg font-extrabold text-slate-900">{orders.length}</p>
+          </div>
+          <div className="p-3.5 rounded-2xl bg-slate-50">
+            <p className="text-xs text-slate-500">Gross Sales</p>
+            <p className="text-lg font-extrabold text-slate-900">₹{orders.reduce((s, o) => s + o.total, 0).toLocaleString('en-IN')}</p>
+          </div>
+          <div className="p-3.5 rounded-2xl bg-slate-50">
+            <p className="text-xs text-slate-500">Wallet Balance</p>
+            <p className="text-lg font-extrabold text-emerald-700">₹{walletBal.toLocaleString('en-IN')}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (section === 'settings') {
+    const tab = subTab && ['Account Settings', 'Staff Management', 'Preferences', 'Legal & Account'].includes(subTab) ? subTab : 'Account Settings';
+    return (
+      <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
+        <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <Shield className="w-5 h-5 text-brand-700" /> Settings
+        </h2>
+        <SubTabs tabs={['Account Settings', 'Staff Management', 'Preferences', 'Legal & Account']} active={tab} onChange={setSubTab} />
+        {tab === 'Staff Management' ? (
+          <div className="space-y-3">
+            <div className="flex gap-2">
+              <input
+                placeholder="Staff Name"
+                value={newStaffName}
+                onChange={(e) => setNewStaffName(e.target.value)}
+                className="flex-1 border border-slate-200 rounded-xl px-3.5 py-2 text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!newStaffName.trim()) return;
+                  setStaff((p) => [...p, { id: `STF-${Date.now().toString().slice(-3)}`, name: newStaffName, role: 'Staff' }]);
+                  setNewStaffName('');
+                  showToast('Staff member added!', 'success');
+                }}
+                className="bg-brand-700 text-white text-xs font-bold px-4 py-2 rounded-xl"
+              >
+                + Add Staff
+              </button>
+            </div>
+            {staff.map((s) => (
+              <div key={s.id} className="border border-slate-100 rounded-2xl p-3 flex justify-between items-center text-sm">
+                <span><strong>{s.name}</strong> ({s.role})</span>
+                <button
+                  type="button"
+                  onClick={() => setStaff((p) => p.filter((x) => x.id !== s.id))}
+                  className="text-rose-500"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="text-sm text-slate-600 space-y-2">
+            <p className="flex items-center gap-2"><Lock className="w-4 h-4 text-brand-700" /> Two-Factor &amp; Password settings are managed via your registered email.</p>
+            <p className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Preferences &amp; Legal Terms accepted.</p>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return null;
+};
