@@ -1041,6 +1041,21 @@ export const AuthPage: React.FC = () => {
               ? `Register & Continue to ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'} Onboarding`
               : `Login as ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'}`}
           </button>
+
+          <div className="text-right">
+            <button
+              type="button"
+              onClick={() => {
+                setForgotRole(partnerRole);
+                setForgotEmail(custEmail);
+                setForgotOtpSent(false);
+                setForgotOpen(true);
+              }}
+              className="text-xs font-extrabold text-brand-800 underline"
+            >
+              Forgot Password?
+            </button>
+          </div>
         </form>
 
         <div className="w-full relative flex items-center py-1">
@@ -1059,18 +1074,6 @@ export const AuthPage: React.FC = () => {
         </button>
 
         <p className="text-center text-xs sm:text-sm text-slate-600">
-          <button
-            type="button"
-            onClick={() => {
-              setForgotRole(partnerRole);
-              setForgotEmail(custEmail);
-              setForgotOtpSent(false);
-              setForgotOpen(true);
-            }}
-            className="font-extrabold text-brand-800 underline mr-3"
-          >
-            Forgot Password?
-          </button>
           {partnerMode === 'login' ? 'New Partner? ' : 'Already a Partner? '}
           <button
             type="button"
