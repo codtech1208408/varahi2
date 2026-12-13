@@ -525,26 +525,18 @@ export const PartnerRiderPage: React.FC = () => {
                     KYC Approved
                   </span>
                 </div>
-                <p className="text-sm text-slate-600">
-                  <strong>Rider ID:</strong> {dbRider?.id || 'RID10456'} (Verified) • <strong>Name:</strong> {dbRider?.name || 'Rider'} • <strong>Location:</strong> {dbRider?.location || 'Thrissur, Kerala'}
-                </p>
-                {(dbRider?.email || dbRider?.mobile || dbRider?.vehicleType || dbRider?.shift) && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-600 pt-1">
-                    {dbRider?.email && <div><strong>Email:</strong> {dbRider.email}</div>}
-                    {dbRider?.mobile && <div><strong>Mobile:</strong> {dbRider.mobile}</div>}
-                    {dbRider?.vehicleType && (
-                      <div><strong>Vehicle:</strong> {dbRider.vehicleType} {dbRider.vehicleNumber ? `(${dbRider.vehicleNumber})` : ''}</div>
-                    )}
-                    {dbRider?.shift && <div><strong>Shift:</strong> {dbRider.shift}</div>}
-                    {dbRider?.upiOrBank && <div className="sm:col-span-2"><strong>Payout (UPI / Bank):</strong> {dbRider.upiOrBank}</div>}
-                  </div>
-                )}
-                <p className="text-sm text-slate-600">
-                  <strong>Zone:</strong> Thrissur Central, Kerala
-                </p>
-                <p className="text-sm text-slate-600">
-                  <strong>Vehicle:</strong> KL-08-BX-4920 • Electric Scooter
-                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-600">
+                  <div><strong>Rider ID:</strong> {dbRider?.id || 'RID10456'}</div>
+                  <div><strong>Rider Name:</strong> {dbRider?.name || 'Rider'}</div>
+                  {dbRider?.email && <div><strong>Email:</strong> {dbRider.email}</div>}
+                  {dbRider?.mobile && <div><strong>Mobile:</strong> {dbRider.mobile}</div>}
+                  <div><strong>Location / Zone:</strong> {dbRider?.location || 'Thrissur, Kerala'}</div>
+                  {dbRider?.shift && <div><strong>Shift:</strong> {dbRider.shift}</div>}
+                  {dbRider?.vehicleType && (
+                    <div><strong>Vehicle:</strong> {dbRider.vehicleType}{dbRider.vehicleNumber ? ` (${dbRider.vehicleNumber})` : ''}</div>
+                  )}
+                  {dbRider?.upiOrBank && <div className="sm:col-span-2"><strong>Payout (UPI / Bank):</strong> {dbRider.upiOrBank}</div>}
+                </div>
                 <div className="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
                     <p className="font-bold text-slate-800">Driving Licence</p>
