@@ -330,6 +330,24 @@ export const PartnerRiderPage: React.FC = () => {
                 </div>
 
                 {online &&
+                  liveOrders.filter((o) =>
+                    ['Out for Delivery', 'Rider Assigned', 'Picked Up'].includes(o.vendorStatus || '')
+                  ).length === 0 && (
+                    <div className="bg-white rounded-3xl border border-brand-100 p-6 shadow-card flex items-center gap-4">
+                      <div className="relative flex items-center justify-center w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 shrink-0">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-2xl bg-brand-400 opacity-30" />
+                        <Bike className="w-6 h-6 relative" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-extrabold text-slate-900">Searching for nearby orders...</p>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          You are Online. New orders marked Out for Delivery will alert you here automatically.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                {online &&
                   liveOrders
                     .filter((o) =>
                       ['Out for Delivery', 'Rider Assigned', 'Picked Up'].includes(o.vendorStatus || '')
