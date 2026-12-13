@@ -15,7 +15,7 @@ app.use(
     origin: process.env.CORS_ORIGIN || '*',
   })
 );
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '50mb' }));
 
 app.get('/api/v1/health', async (_req, res) => {
   try {
