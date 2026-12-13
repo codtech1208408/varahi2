@@ -215,7 +215,11 @@ export const RiderOnboardingPage: React.FC = () => {
       const filtered = Array.isArray(existing)
         ? existing.filter((r: { id: string }) => r.id !== riderId)
         : [];
-      localStorage.setItem('varahi_admin_riders', JSON.stringify([newRiderRecord, ...filtered]));
+      try {
+        localStorage.setItem('varahi_admin_riders', JSON.stringify([newRiderRecord, ...filtered]));
+      } catch {
+        // ignore localStorage quota errors
+      }
       const appRes = await fetch('/api/v1/onboarding/rider', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
