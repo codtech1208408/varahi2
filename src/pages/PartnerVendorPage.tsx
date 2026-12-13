@@ -39,7 +39,15 @@ export const PartnerVendorPage: React.FC = () => {
     'This Month': { sales: '₹12,84,900', orders: '814', earnings: '₹2,18,500' },
   }[period];
 
-  const activeVendor = (() => {
+  const [dbVendor, setDbVendor] = useState<{
+    id: string;
+    businessName: string;
+    category: string;
+    location: string;
+    logo?: string;
+  } | null>(null);
+
+  const activeVendor = dbVendor || (() => {
     try {
       const raw = localStorage.getItem('varahi_vendor_onboarding');
       if (raw) {
@@ -134,6 +142,27 @@ export const PartnerVendorPage: React.FC = () => {
       .then((res) => {
         if (res?.ok && Array.isArray(res.value)) {
           setApprovedExtraCats(res.value);
+        }
+      })
+      .catch(() => {});
+    fetch('/api/v1/onboarding/applications')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.applications)) {
+          const email = (localStorage.getItem('varahi_partner_email') || '').toLowerCase();
+          const match = res.applications.find(
+            (a: { role: string; payload?: { email?: string } }) =>
+              a.role === 'vendor' && (!email || (a.payload?.email || '').toLowerCase() === email)
+          );
+          if (match?.payload) {
+            setDbVendor({
+              id: match.id,
+              businessName: match.payload.businessName || match.payload.fullName || 'Vendor Store',
+              category: match.payload.category || 'Grocery',
+              location: [match.payload.city, match.payload.state].filter(Boolean).join(', ') || 'India',
+              logo: match.payload.businessLogo || match.payload.profilePhoto,
+            });
+          }
         }
       })
       .catch(() => {});

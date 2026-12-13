@@ -20,6 +20,30 @@ export const PartnerRiderPage: React.FC = () => {
   const { showToast } = useStore();
   const navigate = useNavigate();
   const [online, setOnline] = useState(true);
+  const [dbRider, setDbRider] = useState<{ id: string; name: string; location: string; photo?: string } | null>(null);
+
+  React.useEffect(() => {
+    fetch('/api/v1/onboarding/applications')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.applications)) {
+          const email = (localStorage.getItem('varahi_partner_email') || '').toLowerCase();
+          const match = res.applications.find(
+            (a: { role: string; payload?: { email?: string } }) =>
+              a.role === 'rider' && (!email || (a.payload?.email || '').toLowerCase() === email)
+          );
+          if (match?.payload) {
+            setDbRider({
+              id: match.id,
+              name: match.payload.fullName || 'Delivery Rider',
+              location: [match.payload.city, match.payload.state].filter(Boolean).join(', ') || 'India',
+              photo: match.payload.profilePhoto,
+            });
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [countdown, setCountdown] = useState(57);
   const [requestState, setRequestState] = useState<'pending' | 'accepted' | 'rejected'>('pending');
   const [activeTab, setActiveTab] = useState<'home' | 'wallet' | 'history' | 'profile'>('home');
@@ -96,7 +120,7 @@ export const PartnerRiderPage: React.FC = () => {
                 className="w-10 h-10 rounded-full object-cover border border-white shadow-sm"
               />
               <div className="min-w-0">
-                <p className="text-xs font-extrabold text-slate-900 truncate">RID10456</p>
+                <p className="text-xs font-extrabold text-slate-900 truncate">{dbRider?.name || 'RID10456'}</p>
                 <p className="text-[11px] text-emerald-700 font-bold">
                   {online ? '● Online' : '● Offline'}
                 </p>
@@ -159,7 +183,7 @@ export const PartnerRiderPage: React.FC = () => {
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-sm sm:text-lg font-extrabold text-slate-900">
-                    Rider ID: RID10456
+                    {dbRider ? `${dbRider.name} (${dbRider.id})` : 'Rider ID: RID10456'}
                   </h1>
                   <span className="inline-flex items-center gap-0.5 bg-emerald-50 text-emerald-700 text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full">
                     <CheckCircle2 className="w-3 h-3" /> Verified
@@ -466,7 +490,7 @@ export const PartnerRiderPage: React.FC = () => {
                   </span>
                 </div>
                 <p className="text-sm text-slate-600">
-                  <strong>Rider ID:</strong> RID10456 (Verified)
+                  <strong>Rider ID:</strong> {dbRider?.id || 'RID10456'} (Verified) • <strong>Name:</strong> {dbRider?.name || 'Rider'} • <strong>Location:</strong> {dbRider?.location || 'Thrissur, Kerala'}
                 </p>
                 <p className="text-sm text-slate-600">
                   <strong>Zone:</strong> Thrissur Central, Kerala

@@ -230,6 +230,7 @@ export const AuthPage: React.FC = () => {
           loginUser({ name: data.user?.name, email: data.user?.email || googleEmail });
           navigate('/');
         } else {
+          localStorage.setItem('varahi_partner_email', googleEmail.trim().toLowerCase());
           showToast(`Signed in with Google as ${role === 'vendor' ? 'Vendor' : 'Rider'}`);
           navigate(role === 'vendor' ? '/partner/vendor' : '/partner/rider');
         }
@@ -355,6 +356,7 @@ export const AuthPage: React.FC = () => {
         showToast(data?.error || 'Login failed', 'error');
         return;
       }
+      localStorage.setItem('varahi_partner_email', custEmail.trim().toLowerCase());
       showToast(`Signed in as ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'}`);
       navigate(partnerRole === 'vendor' ? '/partner/vendor' : '/partner/rider');
     } catch {
