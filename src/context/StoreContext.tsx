@@ -402,7 +402,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         ]);
       }
 
-      setOrders((prev) => [newOrder, ...prev]);
+      setOrders((prev) => {
+        const next = [newOrder, ...prev];
+        fetch('/api/v1/store/varahi_orders', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ value: next }),
+        }).catch(() => {});
+        return next;
+      });
       setNotifications((prev) => [
         {
           id: `notif-${Date.now()}`,

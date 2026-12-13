@@ -27,7 +27,9 @@ type VendorTab = 'home' | 'products' | 'orders' | 'wallet' | 'profile';
 
 export const PartnerVendorPage: React.FC = () => {
   const { orders: allOrders, user, showToast } = useStore();
-  const orders = allOrders.filter((ord) => !['VH95258', 'VH48291', 'VH47904'].includes(ord.id));
+  const [dbOrders, setDbOrders] = useState<typeof allOrders>([]);
+  const ordersSource = dbOrders.length > 0 ? dbOrders : allOrders;
+  const orders = ordersSource.filter((ord) => !['VH95258', 'VH48291', 'VH47904'].includes(ord.id));
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<VendorTab>('home');
   const [period, setPeriod] = useState<'Today' | 'This Week' | 'This Month'>('Today');
@@ -193,6 +195,19 @@ export const PartnerVendorPage: React.FC = () => {
         }
       })
       .catch(() => {});
+    const syncOrders = () => {
+      fetch('/api/v1/store/varahi_orders')
+        .then((r) => r.json())
+        .then((res) => {
+          if (res?.ok && Array.isArray(res.value)) {
+            setDbOrders(res.value);
+          }
+        })
+        .catch(() => {});
+    };
+    syncOrders();
+    window.addEventListener('focus', syncOrders);
+    return () => window.removeEventListener('focus', syncOrders);
   }, []);
 
   const saveVendorProducts = async (next: typeof PRODUCTS) => {
