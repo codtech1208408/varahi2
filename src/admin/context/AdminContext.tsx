@@ -257,6 +257,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           .filter((r) => r.role === 'vendor')
           .map((r) => ({
             ...(r.payload as unknown as AdminVendor),
+            id: r.id,
             status: (r.status === 'Blocked' ? 'Blocked' : r.status === 'Approved' ? 'Active' : 'Inactive') as AdminVendor['status'],
             approvalStatus: (r.status === 'Approved' || r.status === 'Blocked' ? 'Approved' : r.status === 'Rejected' ? 'Rejected' : 'Pending') as AdminVendor['approvalStatus'],
           }));
@@ -268,7 +269,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
         const dbRiders = rows
           .filter((r) => r.role === 'rider')
-          .map((r) => ({ ...(r.payload as unknown as AdminRider), kycStatus: (r.status === 'Verified' ? 'Verified' : r.status === 'Rejected' ? 'Rejected' : 'Pending') as AdminRider['kycStatus'] }));
+          .map((r) => ({ ...(r.payload as unknown as AdminRider), id: r.id, kycStatus: (r.status === 'Verified' ? 'Verified' : r.status === 'Rejected' ? 'Rejected' : 'Pending') as AdminRider['kycStatus'] }));
         if (dbRiders.length > 0) {
           setRiders((prev) => {
             const ids = new Set(dbRiders.map((r) => r.id));
