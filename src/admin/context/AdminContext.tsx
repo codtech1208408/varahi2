@@ -144,17 +144,8 @@ function usePersistedAdminState<T>(key: string, initialValue: T) {
 }
 
 export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [customers, setCustomers] = usePersistedAdminState<typeof INITIAL_ADMIN_CUSTOMERS>('customers', []);
-  useEffect(() => {
-    if (!localStorage.getItem('varahi_mock_cleared_v1')) {
-      ['customers', 'vendors', 'riders', 'orders', 'payouts', 'refunds', 'notificationLogs', 'tickets'].forEach((k) => {
-        localStorage.removeItem(`varahi_admin_${k}`);
-      });
-      localStorage.setItem('varahi_mock_cleared_v1', '1');
-      window.location.reload();
-    }
-  }, []);
-  const [vendors, setVendors] = usePersistedAdminState<typeof INITIAL_ADMIN_VENDORS>('vendors', []);
+  const [customers, setCustomers] = usePersistedAdminState('customers', INITIAL_ADMIN_CUSTOMERS);
+  const [vendors, setVendors] = usePersistedAdminState('vendors', INITIAL_ADMIN_VENDORS);
   const safeVendors = vendors.map((v) => ({
     ...v,
     approvalStatus: v.approvalStatus || ((v.status as string) === 'Pending' ? 'Pending' : 'Approved'),
@@ -166,7 +157,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     commissionRate: v.commissionRate ?? 10,
     netEarnings: v.netEarnings ?? 0,
   }));
-  const [riders, setRiders] = usePersistedAdminState<typeof INITIAL_ADMIN_RIDERS>('riders', []);
+  const [riders, setRiders] = usePersistedAdminState('riders', INITIAL_ADMIN_RIDERS);
   const safeRiders = riders.map((r) => ({
     ...r,
     city: r.city || (r as unknown as { zone?: string }).zone || 'Thrissur',
@@ -179,18 +170,40 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     incentives: r.incentives ?? 0,
   }));
   const [categories, setCategories] = usePersistedAdminState('categories', INITIAL_ADMIN_CATEGORIES);
+  const [catsLoaded, setCatsLoaded] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/v1/store/varahi_admin_categories')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value) && res.value.length > 0) {
+          setCategories(res.value);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setCatsLoaded(true));
+  }, [setCategories]);
+
+  useEffect(() => {
+    if (!catsLoaded) return;
+    fetch('/api/v1/store/varahi_admin_categories', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ value: categories }),
+    }).catch(() => {});
+  }, [categories, catsLoaded]);
   const [products, setProducts] = usePersistedAdminState('products', INITIAL_ADMIN_PRODUCTS);
-  const [orders, setOrders] = usePersistedAdminState<typeof INITIAL_ADMIN_ORDERS>('orders', []);
-  const [transactions] = useState<typeof INITIAL_ADMIN_TRANSACTIONS>([]);
-  const [payouts, setPayouts] = usePersistedAdminState<typeof INITIAL_ADMIN_PAYOUTS>('payouts', []);
-  const [refunds, setRefunds] = usePersistedAdminState<typeof INITIAL_ADMIN_REFUNDS>('refunds', []);
+  const [orders, setOrders] = usePersistedAdminState('orders', INITIAL_ADMIN_ORDERS);
+  const [transactions] = useState(INITIAL_ADMIN_TRANSACTIONS);
+  const [payouts, setPayouts] = usePersistedAdminState('payouts', INITIAL_ADMIN_PAYOUTS);
+  const [refunds, setRefunds] = usePersistedAdminState('refunds', INITIAL_ADMIN_REFUNDS);
   const [banners, setBanners] = usePersistedAdminState('banners', INITIAL_ADMIN_BANNERS);
   const [offers, setOffers] = usePersistedAdminState('offers', INITIAL_ADMIN_OFFERS);
   const [coupons, setCoupons] = usePersistedAdminState('coupons', INITIAL_ADMIN_COUPONS);
   const [operators, setOperators] = usePersistedAdminState('operators', INITIAL_RECHARGE_OPERATORS);
-  const [rechargeTxs] = useState<typeof INITIAL_ADMIN_RECHARGE_TX>([]);
-  const [notificationLogs, setNotificationLogs] = usePersistedAdminState<typeof INITIAL_NOTIFICATION_LOGS>('notificationLogs', []);
-  const [tickets, setTickets] = usePersistedAdminState<typeof INITIAL_SUPPORT_TICKETS>('tickets', []);
+  const [rechargeTxs] = useState(INITIAL_ADMIN_RECHARGE_TX);
+  const [notificationLogs, setNotificationLogs] = usePersistedAdminState('notificationLogs', INITIAL_NOTIFICATION_LOGS);
+  const [tickets, setTickets] = usePersistedAdminState('tickets', INITIAL_SUPPORT_TICKETS);
   const [cmsPages, setCmsPages] = usePersistedAdminState('cmsPages', INITIAL_CMS_PAGES);
   const [roles, setRoles] = usePersistedAdminState('roles', INITIAL_ADMIN_ROLES);
   const [settings, setSettings] = usePersistedAdminState<AdminSettings>('settings', {
