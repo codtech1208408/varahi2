@@ -1033,15 +1033,6 @@ export const AuthPage: React.FC = () => {
             </button>
           </div>
 
-          <button
-            type="submit"
-            className="w-full bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] hover:from-[#4C1D95] hover:to-[#6D28D9] text-white font-bold text-sm py-3.5 rounded-full shadow-lg transition-all"
-          >
-            {partnerMode === 'register'
-              ? `Register & Continue to ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'} Onboarding`
-              : `Login as ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'}`}
-          </button>
-
           <div className="text-right">
             <button
               type="button"
@@ -1056,6 +1047,15 @@ export const AuthPage: React.FC = () => {
               Forgot Password?
             </button>
           </div>
+
+          <button
+            type="submit"
+            className="w-full bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] hover:from-[#4C1D95] hover:to-[#6D28D9] text-white font-bold text-sm py-3.5 rounded-full shadow-lg transition-all"
+          >
+            {partnerMode === 'register'
+              ? `Register & Continue to ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'} Onboarding`
+              : `Login as ${partnerRole === 'vendor' ? 'Vendor' : 'Rider'}`}
+          </button>
         </form>
 
         <div className="w-full relative flex items-center py-1">

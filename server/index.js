@@ -310,12 +310,15 @@ app.post('/api/v1/auth/register', async (req, res) => {
 
     const status = role === 'customer' ? 'Active' : 'Pending';
     const existing = await pool.query('SELECT id FROM auth_accounts WHERE email = $1 AND role = $2', [email, role]);
-    if (existing.rows.length > 0) {
+    if (existing.rows.length > 0 && role === 'customer') {
       return res.status(409).json({ ok: false, error: 'Account already registered. Please login.' });
     }
 
     const result = await pool.query(
-      'INSERT INTO auth_accounts (email, role, name, password_hash, status) VALUES ($1, $2, $3, $4, $5) RETURNING id, email, role, name, status',
+      `INSERT INTO auth_accounts (email, role, name, password_hash, status)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (email, role) DO UPDATE SET name = EXCLUDED.name, password_hash = EXCLUDED.password_hash
+       RETURNING id, email, role, name, status`,
       [email, role, name || email.split('@')[0], hashPassword(password), status]
     );
     res.json({ ok: true, user: result.rows[0] });
