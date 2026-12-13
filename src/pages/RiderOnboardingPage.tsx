@@ -165,7 +165,7 @@ export const RiderOnboardingPage: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!form.acceptedTerms) {
       showToast('Please accept Rider Partner Terms & Conditions', 'error');
       return;

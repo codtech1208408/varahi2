@@ -268,11 +268,23 @@ export const AdminPartnersPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">Vendors &amp; Rider Management</h1>
-        <p className="text-sm text-slate-500">
-          Onboard and approve vendors &amp; delivery riders, review KYC documents, and monitor earnings
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900">Vendors &amp; Rider Management</h1>
+          <p className="text-sm text-slate-500">
+            Onboard and approve vendors &amp; delivery riders, review KYC documents, and monitor earnings
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            window.dispatchEvent(new Event('focus'));
+            notify('Synced latest applications from database');
+          }}
+          className="bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-bold px-4 py-2 rounded-xl border border-brand-200"
+        >
+          Refresh Applications
+        </button>
       </div>
 
       {catRequests.filter((r) => r.status === 'Pending').length > 0 && (

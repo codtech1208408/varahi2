@@ -202,7 +202,7 @@ export const VendorOnboardingPage: React.FC = () => {
     );
   };
 
-  const handleSubmitApplication = () => {
+  const handleSubmitApplication = async () => {
     const selectedCats = form.category ? form.category.split(',').map((s) => s.trim()).filter(Boolean) : [];
     if (selectedCats.length === 0) {
       showToast('Please select at least 1 business category/service', 'error');
