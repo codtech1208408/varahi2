@@ -86,6 +86,18 @@ export const PartnerVendorPage: React.FC = () => {
     specs: [{ key: '', value: '' }] as { key: string; value: string }[],
   });
 
+  const [allAdminCategories, setAllAdminCategories] = useState<{ slug: string; name: string }[]>([
+    { slug: 'grocery', name: 'Grocery' },
+    { slug: 'electronics', name: 'Electronics' },
+    { slug: 'fashion', name: 'Fashion' },
+    { slug: 'home-living', name: 'Home & Living' },
+    { slug: 'automobiles', name: 'Automobiles' },
+    { slug: 'food', name: 'Food & Restaurants' },
+    { slug: 'beauty', name: 'Beauty' },
+  ]);
+  const [approvedExtraCats, setApprovedExtraCats] = useState<string[]>([]);
+  const [selectedReqCats, setSelectedReqCats] = useState<string[]>([]);
+
   const vendorAllowedCategories = (() => {
     try {
       const raw = localStorage.getItem('varahi_vendor_onboarding');
@@ -93,9 +105,10 @@ export const PartnerVendorPage: React.FC = () => {
       const list = parsed?.category
         ? String(parsed.category).split(',').map((s: string) => s.trim()).filter(Boolean)
         : [];
-      return list.length > 0 ? list : ['groceries', 'electronics', 'fashion', 'home-living', 'food', 'beauty'];
+      const base = list.length > 0 ? list : ['grocery', 'electronics', 'fashion', 'home-living', 'food', 'beauty'];
+      return Array.from(new Set([...base, ...approvedExtraCats]));
     } catch {
-      return ['groceries', 'electronics', 'fashion', 'home-living', 'food', 'beauty'];
+      return Array.from(new Set(['grocery', 'electronics', 'fashion', 'home-living', 'food', 'beauty', ...approvedExtraCats]));
     }
   })();
 
@@ -105,6 +118,22 @@ export const PartnerVendorPage: React.FC = () => {
       .then((res) => {
         if (res?.ok && Array.isArray(res.value) && res.value.length > 0) {
           setVendorProducts(res.value);
+        }
+      })
+      .catch(() => {});
+    fetch('/api/v1/store/varahi_admin_categories')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value) && res.value.length > 0) {
+          setAllAdminCategories(res.value);
+        }
+      })
+      .catch(() => {});
+    fetch('/api/v1/store/varahi_vendor_approved_categories')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value)) {
+          setApprovedExtraCats(res.value);
         }
       })
       .catch(() => {});
@@ -957,6 +986,76 @@ export const PartnerVendorPage: React.FC = () => {
                     <p className="text-emerald-700 font-semibold mt-0.5">Verified</p>
                   </div>
                 </div>
+              </div>
+
+              <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-3">
+                <h3 className="text-base font-extrabold text-slate-900">Request Additional Categories</h3>
+                <p className="text-xs text-slate-500">
+                  Select new categories created by Admin to add to your store. Once Admin approves, they will appear in your Add Product dropdown.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {allAdminCategories.map((c) => {
+                    const already = vendorAllowedCategories.some((x) => x.toLowerCase() === c.slug.toLowerCase() || x.toLowerCase() === c.name.toLowerCase());
+                    const selected = selectedReqCats.includes(c.slug);
+                    return (
+                      <button
+                        key={c.slug}
+                        type="button"
+                        disabled={already}
+                        onClick={() =>
+                          setSelectedReqCats((prev) =>
+                            selected ? prev.filter((x) => x !== c.slug) : [...prev, c.slug]
+                          )
+                        }
+                        className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
+                          already
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 cursor-default'
+                            : selected
+                            ? 'bg-brand-700 text-white border-brand-700'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400'
+                        }`}
+                      >
+                        {already ? `✓ ${c.name} (Active)` : selected ? `✓ ${c.name}` : `+ ${c.name}`}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (selectedReqCats.length === 0) {
+                      showToast('Select at least 1 new category to request', 'error');
+                      return;
+                    }
+                    try {
+                      const existingRes = await fetch('/api/v1/store/varahi_category_requests').then((r) => r.json());
+                      const existing = Array.isArray(existingRes?.value) ? existingRes.value : [];
+                      const next = [
+                        {
+                          id: `CREQ-${Date.now()}`,
+                          vendorId: activeVendor.id,
+                          vendorName: activeVendor.businessName,
+                          categories: selectedReqCats,
+                          status: 'Pending',
+                          requestedAt: new Date().toLocaleString('en-IN'),
+                        },
+                        ...existing,
+                      ];
+                      await fetch('/api/v1/store/varahi_category_requests', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ value: next }),
+                      });
+                      setSelectedReqCats([]);
+                      showToast('Category request sent to Admin for approval!', 'success');
+                    } catch {
+                      showToast('Failed to send category request', 'error');
+                    }
+                  }}
+                  className="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-5 py-2.5 rounded-xl"
+                >
+                  Request Admin Approval
+                </button>
               </div>
               <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card flex flex-wrap items-center justify-between gap-3">
                 <div>

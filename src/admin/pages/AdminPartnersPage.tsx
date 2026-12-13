@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Eye, Edit3, Check, X, Ban, CheckCircle2, FileText } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { AdminVendor, AdminRider } from '../types';
@@ -21,6 +21,20 @@ export const AdminPartnersPage: React.FC = () => {
   const [viewingVendor, setViewingVendor] = useState<AdminVendor | null>(null);
   const [editingVendor, setEditingVendor] = useState<AdminVendor | null>(null);
   const [viewingRider, setViewingRider] = useState<AdminRider | null>(null);
+  const [catRequests, setCatRequests] = useState<
+    { id: string; vendorId: string; vendorName: string; categories: string[]; status: string; requestedAt: string }[]
+  >([]);
+
+  useEffect(() => {
+    fetch('/api/v1/store/varahi_category_requests')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value)) {
+          setCatRequests(res.value);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const pendingVendors = vendors.filter((v) => v.approvalStatus === 'Pending');
   const approvedVendors = vendors.filter((v) => v.approvalStatus !== 'Pending');
@@ -260,6 +274,79 @@ export const AdminPartnersPage: React.FC = () => {
           Onboard and approve vendors &amp; delivery riders, review KYC documents, and monitor earnings
         </p>
       </div>
+
+      {catRequests.filter((r) => r.status === 'Pending').length > 0 && (
+        <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-3">
+          <h2 className="text-sm font-extrabold text-amber-900">
+            Vendor Category Expansion Requests ({catRequests.filter((r) => r.status === 'Pending').length})
+          </h2>
+          <div className="space-y-2">
+            {catRequests
+              .filter((r) => r.status === 'Pending')
+              .map((req) => (
+                <div
+                  key={req.id}
+                  className="bg-white rounded-xl border border-amber-100 p-3 flex flex-wrap items-center justify-between gap-3"
+                >
+                  <div>
+                    <p className="text-sm font-bold text-slate-900">
+                      {req.vendorName} <span className="text-xs text-slate-500">({req.vendorId})</span>
+                    </p>
+                    <p className="text-xs text-slate-600">
+                      Requested Categories: <strong className="text-brand-700">{req.categories.join(', ')}</strong>
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const updated = catRequests.map((x) =>
+                          x.id === req.id ? { ...x, status: 'Approved' } : x
+                        );
+                        setCatRequests(updated);
+                        await fetch('/api/v1/store/varahi_category_requests', {
+                          method: 'PUT',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ value: updated }),
+                        });
+                        const curRes = await fetch('/api/v1/store/varahi_vendor_approved_categories').then((r) => r.json());
+                        const cur = Array.isArray(curRes?.value) ? curRes.value : [];
+                        const merged = Array.from(new Set([...cur, ...req.categories]));
+                        await fetch('/api/v1/store/varahi_vendor_approved_categories', {
+                          method: 'PUT',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ value: merged }),
+                        });
+                        notify(`Approved categories (${req.categories.join(', ')}) for ${req.vendorName}`);
+                      }}
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const updated = catRequests.map((x) =>
+                          x.id === req.id ? { ...x, status: 'Rejected' } : x
+                        );
+                        setCatRequests(updated);
+                        await fetch('/api/v1/store/varahi_category_requests', {
+                          method: 'PUT',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ value: updated }),
+                        });
+                        notify(`Rejected category request for ${req.vendorName}`);
+                      }}
+                      className="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-3 py-1.5 rounded-lg"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              ))}
+          </div>
+        </div>
+      )}
 
       <SubTabBar
         activeTab={tab}
