@@ -259,11 +259,6 @@ export const VendorOnboardingPage: React.FC = () => {
       const filtered = Array.isArray(existing)
         ? existing.filter((v: { id: string }) => v.id !== vendorId)
         : [];
-      try {
-        localStorage.setItem('varahi_admin_vendors', JSON.stringify([newVendorRecord, ...filtered]));
-      } catch {
-        // ignore localStorage quota errors
-      }
       const appRes = await fetch('/api/v1/onboarding/vendor', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
