@@ -664,6 +664,8 @@ export const PartnerVendorPage: React.FC = () => {
                               ? {
                                   ...x,
                                   name: prodForm.name,
+                                  vendorName: activeVendor.businessName,
+                                  vendorId: activeVendor.id,
                                   category: (prodForm.category || x.category).toLowerCase().replace('groceries', 'grocery') as typeof x.category,
                                   price: prodForm.price,
                                   originalPrice: Math.max(prodForm.originalPrice || x.originalPrice, prodForm.price),
@@ -682,6 +684,8 @@ export const PartnerVendorPage: React.FC = () => {
                             ...base,
                             id: `vnd-prod-${Date.now()}`,
                             name: prodForm.name,
+                            vendorName: activeVendor.businessName,
+                            vendorId: activeVendor.id,
                             category: (prodForm.category || 'grocery').toLowerCase().replace('groceries', 'grocery') as typeof base.category,
                             price: prodForm.price,
                             originalPrice: Math.max(prodForm.originalPrice || prodForm.price, prodForm.price),
