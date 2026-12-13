@@ -1022,7 +1022,9 @@ export const PartnerVendorPage: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-600">
                   <div><strong>Store Name:</strong> {activeVendor.businessName}</div>
                   <div><strong>Vendor ID:</strong> {activeVendor.id}</div>
-                  {dbVendor?.fullName && <div><strong>Owner Name:</strong> {dbVendor.fullName}</div>}
+                  { (dbVendor?.fullName || (activeVendor as { ownerName?: string }).ownerName) && (
+                    <div><strong>Owner Name:</strong> {dbVendor?.fullName || (activeVendor as { ownerName?: string }).ownerName}</div>
+                  )}
                   {dbVendor?.email && <div><strong>Email:</strong> {dbVendor.email}</div>}
                   {dbVendor?.mobile && <div><strong>Mobile:</strong> {dbVendor.mobile}</div>}
                   {dbVendor?.yearsExperience && <div><strong>Experience:</strong> {dbVendor.yearsExperience} yrs</div>}

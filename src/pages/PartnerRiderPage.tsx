@@ -56,14 +56,27 @@ export const PartnerRiderPage: React.FC = () => {
               shift: match.payload.shift,
               upiOrBank: match.payload.upiOrBank,
             });
-          } else if (localStorage.getItem('varahi_partner_name')) {
-            setDbRider({
-              id: 'RID-LIVE',
-              name: localStorage.getItem('varahi_partner_name') || 'Delivery Rider',
-              location: 'India',
-            });
+            return;
           }
         }
+        try {
+          const raw = localStorage.getItem('varahi_rider_onboarding');
+          if (raw) {
+            const p = JSON.parse(raw);
+            setDbRider({
+              id: p.id || 'RID-LIVE',
+              name: p.fullName || p.name || localStorage.getItem('varahi_partner_name') || 'Delivery Rider',
+              location: p.city || 'India',
+              photo: p.profilePhoto,
+              email: p.email,
+              mobile: p.mobile || p.phone,
+              vehicleType: p.vehicleType,
+              vehicleNumber: p.vehicleNumber,
+              shift: p.shift,
+              upiOrBank: p.upiOrBank,
+            });
+          }
+        } catch {}
       })
       .catch(() => {});
   }, []);
