@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Routes, Route, useLocation } from 'react-router-dom';
 import { StoreProvider } from './context/StoreContext';
 import { Layout } from './components/layout/Layout';
 import { SplashScreen } from './components/common/SplashScreen';
@@ -77,7 +77,7 @@ export function App() {
             <Route path="/contact" element={<InfoPage pageType="contact" />} />
             <Route path="/support" element={<InfoPage pageType="support" />} />
             <Route path="/policy/:type" element={<InfoPage pageType="policy" />} />
-            <Route path="/partner" element={<PartnerPortalPage />} />
+            <Route path="/partner" element={<Navigate to="/auth?view=partner&role=vendor" replace />} />
             <Route path="/partner/vendor" element={<PartnerVendorPage />} />
             <Route path="/partner/vendor/onboarding" element={<VendorOnboardingPage />} />
             <Route path="/partner/rider" element={<PartnerRiderPage />} />
