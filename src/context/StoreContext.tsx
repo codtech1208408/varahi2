@@ -373,6 +373,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         paymentStatus: paymentMethod === 'COD' ? 'Pending on Delivery' : 'Paid',
         address,
         currentStageIndex: 1,
+        pickupOtp: String(Math.floor(1000 + Math.random() * 9000)),
+        deliveryOtp: String(Math.floor(1000 + Math.random() * 9000)),
+        vendorStatus: 'Placed',
         estimatedDelivery: cart.some((i) => i.itemType === 'food')
           ? 'Arriving in 25–30 mins'
           : 'Arriving Tomorrow by 2 PM',

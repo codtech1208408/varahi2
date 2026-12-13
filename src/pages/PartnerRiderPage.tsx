@@ -20,6 +20,18 @@ export const PartnerRiderPage: React.FC = () => {
   const { showToast } = useStore();
   const navigate = useNavigate();
   const [online, setOnline] = useState(true);
+  const [liveOrders, setLiveOrders] = useState<
+    Array<{
+      id: string;
+      total: number;
+      vendorStatus?: string;
+      pickupOtp?: string;
+      deliveryOtp?: string;
+      address?: { fullName?: string; line1?: string; city?: string };
+      items?: Array<{ vendorName?: string; name?: string }>;
+    }>
+  >([]);
+  const [otpInputMap, setOtpInputMap] = useState<Record<string, string>>({});
   const [dbRider, setDbRider] = useState<{
     id: string;
     name: string;
@@ -79,6 +91,19 @@ export const PartnerRiderPage: React.FC = () => {
         } catch {}
       })
       .catch(() => {});
+    const syncOrders = () => {
+      fetch('/api/v1/store/varahi_orders')
+        .then((r) => r.json())
+        .then((res) => {
+          if (res?.ok && Array.isArray(res.value)) {
+            setLiveOrders(res.value);
+          }
+        })
+        .catch(() => {});
+    };
+    syncOrders();
+    window.addEventListener('focus', syncOrders);
+    return () => window.removeEventListener('focus', syncOrders);
   }, []);
   const [countdown, setCountdown] = useState(57);
   const [requestState, setRequestState] = useState<'pending' | 'accepted' | 'rejected'>('pending');
@@ -303,6 +328,119 @@ export const PartnerRiderPage: React.FC = () => {
                     <p className="text-[10.5px] sm:text-xs text-slate-500 font-medium">Incentives</p>
                   </div>
                 </div>
+
+                {online &&
+                  liveOrders
+                    .filter((o) =>
+                      ['Out for Delivery', 'Rider Assigned', 'Picked Up'].includes(o.vendorStatus || '')
+                    )
+                    .map((ord) => {
+                      const vStatus = ord.vendorStatus || 'Out for Delivery';
+                      const storeName = ord.items?.[0]?.vendorName || 'VARAHI Store';
+                      const otpVal = otpInputMap[ord.id] || '';
+                      const updateOrderStatus = async (nextStatus: string) => {
+                        const updated = liveOrders.map((o) =>
+                          o.id === ord.id ? { ...o, vendorStatus: nextStatus } : o
+                        );
+                        setLiveOrders(updated);
+                        await fetch('/api/v1/store/varahi_orders', {
+                          method: 'PUT',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ value: updated }),
+                        }).catch(() => {});
+                      };
+
+                      return (
+                        <div
+                          key={ord.id}
+                          className="bg-white rounded-3xl border-2 border-brand-200 p-5 shadow-card space-y-3"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
+                              Live Order #{ord.id} • {vStatus}
+                            </span>
+                            <span className="text-sm font-extrabold text-brand-700">
+                              ₹{ord.total.toLocaleString('en-IN')}
+                            </span>
+                          </div>
+                          <div className="text-xs text-slate-600 space-y-1">
+                            <p><strong>Pickup:</strong> {storeName}</p>
+                            <p><strong>Drop:</strong> {ord.address?.fullName || 'Customer'} ({ord.address?.city || ''})</p>
+                          </div>
+
+                          {vStatus === 'Out for Delivery' && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await updateOrderStatus('Rider Assigned');
+                                showToast(`Accepted Order #${ord.id}! Head to ${storeName} for pickup.`, 'success');
+                              }}
+                              className="w-full bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold py-2.5 rounded-xl"
+                            >
+                              Accept Delivery Request
+                            </button>
+                          )}
+
+                          {vStatus === 'Rider Assigned' && (
+                            <div className="flex items-center gap-2">
+                              <input
+                                maxLength={4}
+                                placeholder="Enter 4-digit Store Pickup OTP"
+                                value={otpVal}
+                                onChange={(e) =>
+                                  setOtpInputMap((prev) => ({ ...prev, [ord.id]: e.target.value.replace(/\D/g, '') }))
+                                }
+                                className="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs"
+                              />
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  if (ord.pickupOtp && otpVal !== ord.pickupOtp) {
+                                    showToast('Invalid Store Pickup OTP', 'error');
+                                    return;
+                                  }
+                                  setOtpInputMap((prev) => ({ ...prev, [ord.id]: '' }));
+                                  await updateOrderStatus('Picked Up');
+                                  showToast('Pickup verified! Ride started to customer.', 'success');
+                                }}
+                                className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl"
+                              >
+                                Verify Pickup &amp; Start Ride
+                              </button>
+                            </div>
+                          )}
+
+                          {vStatus === 'Picked Up' && (
+                            <div className="flex items-center gap-2">
+                              <input
+                                maxLength={4}
+                                placeholder="Enter 4-digit Customer Delivery OTP"
+                                value={otpVal}
+                                onChange={(e) =>
+                                  setOtpInputMap((prev) => ({ ...prev, [ord.id]: e.target.value.replace(/\D/g, '') }))
+                                }
+                                className="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs"
+                              />
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  if (ord.deliveryOtp && otpVal !== ord.deliveryOtp) {
+                                    showToast('Invalid Customer Delivery OTP', 'error');
+                                    return;
+                                  }
+                                  setOtpInputMap((prev) => ({ ...prev, [ord.id]: '' }));
+                                  await updateOrderStatus('Delivered');
+                                  showToast(`Order #${ord.id} Delivered!`, 'success');
+                                }}
+                                className="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-4 py-2 rounded-xl"
+                              >
+                                Verify &amp; Complete Ride
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
 
                 {/* New Delivery Request Card */}
                 <div className="bg-white rounded-3xl border border-brand-100 p-4 sm:p-6 shadow-card space-y-4">

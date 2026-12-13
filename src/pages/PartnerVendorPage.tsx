@@ -961,26 +961,88 @@ export const PartnerVendorPage: React.FC = () => {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {orders.map((ord) => (
-                    <div
-                      key={ord.id}
-                      className="flex flex-wrap items-center justify-between gap-3 border border-slate-100 rounded-2xl p-4"
-                    >
-                      <div>
-                        <p className="text-sm font-extrabold text-slate-900">Order #{ord.id}</p>
-                        <p className="text-xs text-slate-500">
-                          Customer: {user?.name || ord.address?.fullName || 'Customer'} • {ord.address?.city || ''} • ₹{ord.total.toLocaleString('en-IN')} ({ord.paymentMethod})
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => showToast(`Order #${ord.id} accepted!`, 'success')}
-                        className="bg-brand-700 text-white text-xs font-bold px-4 py-2 rounded-xl"
+                  {orders.map((ord) => {
+                    const extOrd = ord as typeof ord & {
+                      vendorStatus?: string;
+                      pickupOtp?: string;
+                      deliveryOtp?: string;
+                    };
+                    const vStatus = extOrd.vendorStatus || 'Placed';
+                    const isFood = ord.items?.some((i) => i.itemType === 'food');
+                    const nextStatus =
+                      vStatus === 'Placed'
+                        ? 'Confirmed'
+                        : vStatus === 'Confirmed'
+                        ? isFood
+                          ? 'Preparing'
+                          : 'Out for Delivery'
+                        : vStatus === 'Preparing'
+                        ? 'Out for Delivery'
+                        : null;
+                    const nextLabel =
+                      nextStatus === 'Confirmed'
+                        ? 'Confirm Order'
+                        : nextStatus === 'Preparing'
+                        ? 'Mark Preparing'
+                        : nextStatus === 'Out for Delivery'
+                        ? 'Out for Delivery (Alert Riders)'
+                        : vStatus;
+
+                    const handleAdvanceStatus = async () => {
+                      if (!nextStatus) return;
+                      const updated = ordersSource.map((o) =>
+                        o.id === ord.id ? { ...o, vendorStatus: nextStatus } : o
+                      );
+                      setDbOrders(updated);
+                      await fetch('/api/v1/store/varahi_orders', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ value: updated }),
+                      }).catch(() => {});
+                      showToast(
+                        nextStatus === 'Out for Delivery'
+                          ? `Order #${ord.id} is Out for Delivery — nearest riders alerted!`
+                          : `Order #${ord.id} marked as ${nextStatus}`,
+                        'success'
+                      );
+                    };
+
+                    return (
+                      <div
+                        key={ord.id}
+                        className="flex flex-wrap items-center justify-between gap-3 border border-slate-100 rounded-2xl p-4"
                       >
-                        Accept Order
-                      </button>
-                    </div>
-                  ))}
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-extrabold text-slate-900">Order #{ord.id}</p>
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700">
+                              {vStatus}
+                            </span>
+                            {extOrd.pickupOtp && (
+                              <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                                Pickup OTP: {extOrd.pickupOtp}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-500">
+                            Customer: {user?.name || ord.address?.fullName || 'Customer'} • {ord.address?.city || ''} • ₹{ord.total.toLocaleString('en-IN')} ({ord.paymentMethod})
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={!nextStatus}
+                          onClick={handleAdvanceStatus}
+                          className={`text-xs font-bold px-4 py-2 rounded-xl ${
+                            nextStatus
+                              ? 'bg-brand-700 hover:bg-brand-800 text-white'
+                              : 'bg-emerald-50 text-emerald-700 cursor-default'
+                          }`}
+                        >
+                          {nextLabel}
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
               <div className="space-y-3">

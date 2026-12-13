@@ -186,6 +186,9 @@ export interface Order {
   paymentStatus: 'Paid' | 'Pending on Delivery';
   address: Address;
   currentStageIndex: number;
+  pickupOtp?: string;
+  deliveryOtp?: string;
+  vendorStatus?: string;
   estimatedDelivery: string;
   rider: OrderRider;
 }
