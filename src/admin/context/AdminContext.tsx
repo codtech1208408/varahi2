@@ -250,7 +250,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const syncApplications = () => {
       fetch('/api/v1/onboarding/applications')
       .then((res) => (res.ok ? res.json() : []))
-      .then((rows: Array<{ id: string; role: string; status: string; payload: Record<string, unknown> }>) => {
+      .then((data: { applications?: Array<{ id: string; role: string; status: string; payload: Record<string, unknown> }> } | Array<{ id: string; role: string; status: string; payload: Record<string, unknown> }>) => {
+        const rows = Array.isArray(data) ? data : (data?.applications || []);
         if (!Array.isArray(rows) || rows.length === 0) return;
         const dbVendors = rows
           .filter((r) => r.role === 'vendor')
