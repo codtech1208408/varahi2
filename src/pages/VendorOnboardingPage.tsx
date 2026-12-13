@@ -286,7 +286,20 @@ export const VendorOnboardingPage: React.FC = () => {
     showToast('Application submitted for Admin approval!', 'success');
   };
 
-  const liveCategories = (() => {
+  const [dbCategories, setDbCategories] = useState<{ slug: string; name: string; subcategories: string[] }[] | null>(null);
+
+  useEffect(() => {
+    fetch('/api/v1/store/varahi_admin_categories')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value) && res.value.length > 0) {
+          setDbCategories(res.value);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const liveCategories = dbCategories || (() => {
     try {
       const raw = localStorage.getItem('varahi_admin_categories');
       if (raw) {
