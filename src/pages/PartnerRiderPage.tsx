@@ -46,11 +46,11 @@ export const PartnerRiderPage: React.FC = () => {
           if (match?.payload) {
             setDbRider({
               id: match.id,
-              name: match.payload.fullName || localStorage.getItem('varahi_partner_name') || 'Delivery Rider',
-              location: [match.payload.city, match.payload.state].filter(Boolean).join(', ') || 'India',
+              name: match.payload.name || match.payload.fullName || localStorage.getItem('varahi_partner_name') || 'Delivery Rider',
+              location: [match.payload.city, match.payload.state].filter(Boolean).join(', ') || match.payload.city || 'India',
               photo: match.payload.profilePhoto,
               email: match.payload.email,
-              mobile: match.payload.mobile,
+              mobile: match.payload.phone || match.payload.mobile,
               vehicleType: match.payload.vehicleType,
               vehicleNumber: match.payload.vehicleNumber,
               shift: match.payload.shift,
