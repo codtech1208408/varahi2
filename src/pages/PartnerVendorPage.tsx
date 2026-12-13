@@ -81,6 +81,7 @@ export const PartnerVendorPage: React.FC = () => {
           return {
             id: parsed.id || 'VND10234',
             businessName: parsed.businessName as string,
+            ownerName: (parsed.fullName || parsed.ownerName || '') as string,
             category: (parsed.category as string) || 'Electronics',
             location: parsed.city ? `${parsed.address ? parsed.address + ', ' : ''}${parsed.city}, ${parsed.state || ''}` : 'MG Road, Thrissur, Kerala',
           };
