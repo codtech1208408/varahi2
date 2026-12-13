@@ -1143,7 +1143,7 @@ export const PartnerVendorPage: React.FC = () => {
                   <div><strong>Vendor ID:</strong> {activeVendor.id}</div>
                   <div>
                     <strong>Owner Name:</strong>{' '}
-                    {dbVendor?.fullName || (activeVendor as { ownerName?: string }).ownerName || localStorage.getItem('varahi_partner_name') || '—'}
+                    {dbVendor?.fullName || (activeVendor as { ownerName?: string }).ownerName || '—'}
                   </div>
                   {dbVendor?.email && <div><strong>Email:</strong> {dbVendor.email}</div>}
                   {dbVendor?.mobile && <div><strong>Mobile:</strong> {dbVendor.mobile}</div>}
