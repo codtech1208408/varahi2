@@ -165,6 +165,23 @@ app.patch('/api/v1/onboarding/:id/status', async (req, res) => {
   }
 });
 
+app.delete('/api/v1/onboarding/:id', async (req, res) => {
+  const { id } = req.params;
+  try {
+    const row = await pool.query("SELECT payload->>'email' AS email, role FROM partner_applications WHERE id = $1", [id]);
+    await pool.query('DELETE FROM partner_applications WHERE id = $1', [id]);
+    if (row.rows.length > 0 && row.rows[0].email) {
+      await pool.query('DELETE FROM auth_accounts WHERE email = $1 AND role = $2', [
+        row.rows[0].email.trim().toLowerCase(),
+        row.rows[0].role,
+      ]);
+    }
+    res.json({ ok: true, id });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 // Admin Forgot / Reset Password via SMTP (Nodemailer)
 const adminResetOtps = new Map();
 

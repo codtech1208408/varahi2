@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Eye, Edit3, Check, X, Ban, CheckCircle2, FileText } from 'lucide-react';
+import { Eye, Edit3, Check, X, Ban, CheckCircle2, FileText, Trash2 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { AdminVendor, AdminRider } from '../types';
 import { DataTable, StatusBadge, SubTabBar, ModalDialog, ColumnDef } from '../components/AdminUI';
@@ -159,6 +159,26 @@ export const AdminPartnersPage: React.FC = () => {
           </button>
           <button
             type="button"
+            title="Delete Vendor"
+            onClick={() => {
+              askConfirm({
+                title: 'Delete Vendor?',
+                message: `Permanently delete ${v.businessName} (${v.id}) from database?`,
+                tone: 'danger',
+                confirmLabel: 'Delete',
+                onConfirm: () => {
+                  setVendors((prev) => prev.filter((x) => x.id !== v.id));
+                  fetch(`/api/v1/onboarding/${v.id}`, { method: 'DELETE' }).catch(() => {});
+                  notify(`${v.businessName} deleted`);
+                },
+              });
+            }}
+            className="p-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
             onClick={() => setEditingVendor({ ...v })}
             className="p-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200"
             title="Edit vendor"
@@ -249,6 +269,26 @@ export const AdminPartnersPage: React.FC = () => {
             title="View rider profile"
           >
             <Eye className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            title="Delete Rider"
+            onClick={() => {
+              askConfirm({
+                title: 'Delete Rider?',
+                message: `Permanently delete ${r.name} (${r.id}) from database?`,
+                tone: 'danger',
+                confirmLabel: 'Delete',
+                onConfirm: () => {
+                  setRiders((prev) => prev.filter((x) => x.id !== r.id));
+                  fetch(`/api/v1/onboarding/${r.id}`, { method: 'DELETE' }).catch(() => {});
+                  notify(`${r.name} deleted`);
+                },
+              });
+            }}
+            className="p-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100"
+          >
+            <Trash2 className="w-4 h-4" />
           </button>
           <button
             type="button"
