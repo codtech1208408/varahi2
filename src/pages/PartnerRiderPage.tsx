@@ -20,7 +20,18 @@ export const PartnerRiderPage: React.FC = () => {
   const { showToast } = useStore();
   const navigate = useNavigate();
   const [online, setOnline] = useState(true);
-  const [dbRider, setDbRider] = useState<{ id: string; name: string; location: string; photo?: string } | null>(null);
+  const [dbRider, setDbRider] = useState<{
+    id: string;
+    name: string;
+    location: string;
+    photo?: string;
+    email?: string;
+    mobile?: string;
+    vehicleType?: string;
+    vehicleNumber?: string;
+    shift?: string;
+    upiOrBank?: string;
+  } | null>(null);
 
   React.useEffect(() => {
     fetch('/api/v1/onboarding/applications')
@@ -38,6 +49,12 @@ export const PartnerRiderPage: React.FC = () => {
               name: match.payload.fullName || localStorage.getItem('varahi_partner_name') || 'Delivery Rider',
               location: [match.payload.city, match.payload.state].filter(Boolean).join(', ') || 'India',
               photo: match.payload.profilePhoto,
+              email: match.payload.email,
+              mobile: match.payload.mobile,
+              vehicleType: match.payload.vehicleType,
+              vehicleNumber: match.payload.vehicleNumber,
+              shift: match.payload.shift,
+              upiOrBank: match.payload.upiOrBank,
             });
           } else if (localStorage.getItem('varahi_partner_name')) {
             setDbRider({
@@ -498,6 +515,17 @@ export const PartnerRiderPage: React.FC = () => {
                 <p className="text-sm text-slate-600">
                   <strong>Rider ID:</strong> {dbRider?.id || 'RID10456'} (Verified) • <strong>Name:</strong> {dbRider?.name || 'Rider'} • <strong>Location:</strong> {dbRider?.location || 'Thrissur, Kerala'}
                 </p>
+                {(dbRider?.email || dbRider?.mobile || dbRider?.vehicleType || dbRider?.shift) && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-600 pt-1">
+                    {dbRider?.email && <div><strong>Email:</strong> {dbRider.email}</div>}
+                    {dbRider?.mobile && <div><strong>Mobile:</strong> {dbRider.mobile}</div>}
+                    {dbRider?.vehicleType && (
+                      <div><strong>Vehicle:</strong> {dbRider.vehicleType} {dbRider.vehicleNumber ? `(${dbRider.vehicleNumber})` : ''}</div>
+                    )}
+                    {dbRider?.shift && <div><strong>Shift:</strong> {dbRider.shift}</div>}
+                    {dbRider?.upiOrBank && <div className="sm:col-span-2"><strong>Payout (UPI / Bank):</strong> {dbRider.upiOrBank}</div>}
+                  </div>
+                )}
                 <p className="text-sm text-slate-600">
                   <strong>Zone:</strong> Thrissur Central, Kerala
                 </p>

@@ -1053,7 +1053,9 @@ export const PartnerVendorPage: React.FC = () => {
                 <div className="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
                     <p className="font-bold text-slate-800">GST Certificate</p>
-                    <p className="text-emerald-700 font-semibold mt-0.5">Verified • 32AABCV1234F1Z5</p>
+                    <p className="text-emerald-700 font-semibold mt-0.5">
+                      {dbVendor?.gst ? `Verified • ${dbVendor.gst}` : 'Verified'}
+                    </p>
                   </div>
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
                     <p className="font-bold text-slate-800">Trade / FSSAI Licence</p>
