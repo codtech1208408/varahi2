@@ -35,9 +35,15 @@ export const PartnerRiderPage: React.FC = () => {
           if (match?.payload) {
             setDbRider({
               id: match.id,
-              name: match.payload.fullName || 'Delivery Rider',
+              name: match.payload.fullName || localStorage.getItem('varahi_partner_name') || 'Delivery Rider',
               location: [match.payload.city, match.payload.state].filter(Boolean).join(', ') || 'India',
               photo: match.payload.profilePhoto,
+            });
+          } else if (localStorage.getItem('varahi_partner_name')) {
+            setDbRider({
+              id: 'RID-LIVE',
+              name: localStorage.getItem('varahi_partner_name') || 'Delivery Rider',
+              location: 'India',
             });
           }
         }

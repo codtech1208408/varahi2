@@ -157,10 +157,17 @@ export const PartnerVendorPage: React.FC = () => {
           if (match?.payload) {
             setDbVendor({
               id: match.id,
-              businessName: match.payload.businessName || match.payload.fullName || 'Vendor Store',
+              businessName: match.payload.businessName || match.payload.fullName || localStorage.getItem('varahi_partner_name') || 'Vendor Store',
               category: match.payload.category || 'Grocery',
               location: [match.payload.city, match.payload.state].filter(Boolean).join(', ') || 'India',
               logo: match.payload.businessLogo || match.payload.profilePhoto,
+            });
+          } else if (localStorage.getItem('varahi_partner_name')) {
+            setDbVendor({
+              id: 'VND-LIVE',
+              businessName: localStorage.getItem('varahi_partner_name') || 'Vendor Store',
+              category: 'Grocery',
+              location: 'India',
             });
           }
         }
