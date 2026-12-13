@@ -145,7 +145,7 @@ function usePersistedAdminState<T>(key: string, initialValue: T) {
 
 export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [customers, setCustomers] = usePersistedAdminState('customers', INITIAL_ADMIN_CUSTOMERS);
-  const [vendors, setVendors] = usePersistedAdminState('vendors', INITIAL_ADMIN_VENDORS);
+  const [vendors, setVendors] = useState<AdminVendor[]>([]);
   const safeVendors = vendors.map((v) => ({
     ...v,
     approvalStatus: v.approvalStatus || ((v.status as string) === 'Pending' ? 'Pending' : 'Approved'),
@@ -157,7 +157,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     commissionRate: v.commissionRate ?? 10,
     netEarnings: v.netEarnings ?? 0,
   }));
-  const [riders, setRiders] = usePersistedAdminState('riders', INITIAL_ADMIN_RIDERS);
+  const [riders, setRiders] = useState<AdminRider[]>([]);
   const safeRiders = riders.map((r) => ({
     ...r,
     city: r.city || (r as unknown as { zone?: string }).zone || 'Thrissur',
