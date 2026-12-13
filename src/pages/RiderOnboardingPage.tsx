@@ -216,11 +216,15 @@ export const RiderOnboardingPage: React.FC = () => {
         ? existing.filter((r: { id: string }) => r.id !== riderId)
         : [];
       localStorage.setItem('varahi_admin_riders', JSON.stringify([newRiderRecord, ...filtered]));
-      fetch('/api/v1/onboarding/rider', {
+      const appRes = await fetch('/api/v1/onboarding/rider', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newRiderRecord),
-      }).catch(() => {});
+      });
+      if (!appRes.ok) {
+        showToast('Failed to submit rider application to server', 'error');
+        return;
+      }
     } catch {
       // ignore
     }

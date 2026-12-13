@@ -260,11 +260,15 @@ export const VendorOnboardingPage: React.FC = () => {
         ? existing.filter((v: { id: string }) => v.id !== vendorId)
         : [];
       localStorage.setItem('varahi_admin_vendors', JSON.stringify([newVendorRecord, ...filtered]));
-      fetch('/api/v1/onboarding/vendor', {
+      const appRes = await fetch('/api/v1/onboarding/vendor', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newVendorRecord),
-      }).catch(() => {});
+      });
+      if (!appRes.ok) {
+        showToast('Failed to submit vendor application to server', 'error');
+        return;
+      }
     } catch {
       // ignore
     }
