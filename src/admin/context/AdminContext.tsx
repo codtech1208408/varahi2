@@ -247,7 +247,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Sync cross-device Vendor & Rider onboarding applications from PostgreSQL
   useEffect(() => {
-    fetch('/api/v1/onboarding/applications')
+    const syncApplications = () => {
+      fetch('/api/v1/onboarding/applications')
       .then((res) => (res.ok ? res.json() : []))
       .then((rows: Array<{ id: string; role: string; status: string; payload: Record<string, unknown> }>) => {
         if (!Array.isArray(rows) || rows.length === 0) return;
@@ -275,6 +276,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
       })
       .catch(() => {});
+    };
+    syncApplications();
+    window.addEventListener('focus', syncApplications);
+    return () => window.removeEventListener('focus', syncApplications);
   }, [setVendors, setRiders]);
 
   return (
