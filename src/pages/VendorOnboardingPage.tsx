@@ -397,14 +397,93 @@ export const VendorOnboardingPage: React.FC = () => {
                 onChange={(e) => updateForm({ fullName: e.target.value })}
                 className="border border-slate-200 rounded-xl px-4 py-2.5"
               />
-              <input
-                type="email"
-                placeholder="Email Address"
-                value={form.email}
-                onChange={(e) => updateForm({ email: e.target.value })}
-                className="border border-slate-200 rounded-xl px-4 py-2.5"
-              />
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="email"
+                  placeholder="Email Address"
+                  value={form.email}
+                  onChange={(e) => updateForm({ email: e.target.value })}
+                  className="flex-1 min-w-[180px] border border-slate-200 rounded-xl px-4 py-2.5"
+                />
+                {!form.otpVerified ? (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!form.email.trim() || !form.email.includes('@')) {
+                        showToast('Please enter a valid email address first', 'error');
+                        return;
+                      }
+                      try {
+                        const res = await fetch('/api/v1/auth/forgot-password', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ email: form.email.trim(), role: 'vendor' }),
+                        });
+                        const data = await res.json();
+                        if (!res.ok) {
+                          showToast(data?.message || 'Failed to send OTP', 'error');
+                          return;
+                        }
+                        setOtpSent(true);
+                        showToast(`OTP sent to ${form.email.trim()}`, 'info');
+                      } catch {
+                        showToast('Network error sending OTP', 'error');
+                      }
+                    }}
+                    className="bg-brand-50 text-brand-800 font-bold text-xs px-4 py-2.5 rounded-xl shrink-0"
+                  >
+                    {otpSent ? 'Resend OTP' : 'Send OTP'}
+                  </button>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl shrink-0">
+                    <CheckCircle2 className="w-4 h-4" /> Verified
+                  </span>
+                )}
+              </div>
             </div>
+
+            {!form.otpVerified && otpSent && (
+              <div className="flex items-center gap-2 text-sm">
+                <input
+                  placeholder="Enter Email OTP"
+                  value={otpInput}
+                  onChange={(e) => setOtpInput(e.target.value)}
+                  className="w-44 border border-slate-200 rounded-xl px-3 py-2 text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!otpInput.trim()) {
+                      showToast('Please enter the OTP sent to your email', 'error');
+                      return;
+                    }
+                    try {
+                      const res = await fetch('/api/v1/auth/verify-otp', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          email: form.email.trim(),
+                          role: 'vendor',
+                          otp: otpInput.trim(),
+                        }),
+                      });
+                      const data = await res.json();
+                      if (!res.ok) {
+                        showToast(data?.error || 'Invalid or expired OTP', 'error');
+                        return;
+                      }
+                      updateForm({ otpVerified: true });
+                      showToast('Email OTP verified!', 'success');
+                    } catch {
+                      showToast('Network error verifying OTP', 'error');
+                    }
+                  }}
+                  className="bg-emerald-600 text-white font-bold text-xs px-3 py-2 rounded-xl"
+                >
+                  Verify
+                </button>
+              </div>
+            )}
 
             <div className="relative text-sm">
               <input
