@@ -45,6 +45,16 @@ export const PartnerVendorPage: React.FC = () => {
     category: string;
     location: string;
     logo?: string;
+    fullName?: string;
+    email?: string;
+    mobile?: string;
+    address?: string;
+    pincode?: string;
+    yearsExperience?: string;
+    description?: string;
+    gst?: string;
+    pan?: string;
+    aadhaar?: string;
   } | null>(null);
 
   const activeVendor = dbVendor || (() => {
@@ -161,6 +171,16 @@ export const PartnerVendorPage: React.FC = () => {
               category: match.payload.category || 'Grocery',
               location: [match.payload.city, match.payload.state].filter(Boolean).join(', ') || 'India',
               logo: match.payload.businessLogo || match.payload.profilePhoto,
+              fullName: match.payload.fullName,
+              email: match.payload.email,
+              mobile: match.payload.mobile,
+              address: match.payload.address,
+              pincode: match.payload.pincode,
+              yearsExperience: match.payload.yearsExperience,
+              description: match.payload.description,
+              gst: match.payload.gst,
+              pan: match.payload.pan,
+              aadhaar: match.payload.aadhaar,
             });
           } else if (localStorage.getItem('varahi_partner_name')) {
             setDbVendor({
@@ -999,15 +1019,37 @@ export const PartnerVendorPage: React.FC = () => {
                     Admin Approved
                   </span>
                 </div>
-                <p className="text-sm text-slate-600">
-                  <strong>Store Name:</strong> {activeVendor.businessName} (Verified Partner)
-                </p>
-                <p className="text-sm text-slate-600">
-                  <strong>Vendor ID:</strong> {activeVendor.id} • <strong>Category:</strong> <span className="capitalize">{activeVendor.category}</span>
-                </p>
-                <p className="text-sm text-slate-600">
-                  <strong>Location:</strong> {activeVendor.location}
-                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-600">
+                  <div><strong>Store Name:</strong> {activeVendor.businessName}</div>
+                  <div><strong>Vendor ID:</strong> {activeVendor.id}</div>
+                  {dbVendor?.fullName && <div><strong>Owner Name:</strong> {dbVendor.fullName}</div>}
+                  {dbVendor?.email && <div><strong>Email:</strong> {dbVendor.email}</div>}
+                  {dbVendor?.mobile && <div><strong>Mobile:</strong> {dbVendor.mobile}</div>}
+                  {dbVendor?.yearsExperience && <div><strong>Experience:</strong> {dbVendor.yearsExperience} yrs</div>}
+                  <div className="sm:col-span-2">
+                    <strong>Location:</strong> {dbVendor?.address ? `${dbVendor.address}, ` : ''}{activeVendor.location}{dbVendor?.pincode ? ` - ${dbVendor.pincode}` : ''}
+                  </div>
+                  {dbVendor?.description && (
+                    <div className="sm:col-span-2"><strong>About Store:</strong> {dbVendor.description}</div>
+                  )}
+                </div>
+                <div className="pt-2 border-t border-slate-100">
+                  <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Approved Categories</p>
+                  <div className="flex flex-wrap gap-2">
+                    {String(activeVendor.category || '')
+                      .split(',')
+                      .map((c) => c.trim())
+                      .filter(Boolean)
+                      .map((cat) => (
+                        <span
+                          key={cat}
+                          className="px-3 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-800 border border-brand-200 capitalize"
+                        >
+                          {cat.replace(/-/g, ' ')}
+                        </span>
+                      ))}
+                  </div>
+                </div>
                 <div className="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
                     <p className="font-bold text-slate-800">GST Certificate</p>
