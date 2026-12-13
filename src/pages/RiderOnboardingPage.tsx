@@ -588,7 +588,8 @@ export const RiderOnboardingPage: React.FC = () => {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-4 rounded-2xl">
               <p><strong>Rider Name:</strong> {form.fullName || '—'}</p>
-              <p><strong>Mobile:</strong> {form.mobile || '—'} {form.otpVerified ? '(OTP Verified)' : ''}</p>
+              <p><strong>Mobile:</strong> {form.mobile || '—'}</p>
+              <p><strong>Email:</strong> {form.email || '—'} {form.otpVerified ? '(OTP Verified)' : ''}</p>
               <p><strong>Zone:</strong> {form.city}</p>
               <p><strong>Vehicle:</strong> {form.vehicleType} ({form.vehicleNumber || '—'})</p>
               <p><strong>Shift:</strong> {form.shiftType}</p>

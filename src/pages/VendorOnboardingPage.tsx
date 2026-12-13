@@ -714,7 +714,8 @@ export const VendorOnboardingPage: React.FC = () => {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-4 rounded-2xl">
               <p><strong>Owner:</strong> {form.fullName || '—'}</p>
-              <p><strong>Mobile:</strong> {form.mobile || '—'} {form.otpVerified ? '(OTP Verified)' : ''}</p>
+              <p><strong>Mobile:</strong> {form.mobile || '—'}</p>
+              <p><strong>Email:</strong> {form.email || '—'} {form.otpVerified ? '(OTP Verified)' : ''}</p>
               <p><strong>Business:</strong> {form.businessName || '—'}</p>
               <p><strong>Category:</strong> {form.category} ({form.subcategory})</p>
               <p><strong>Location:</strong> {form.city}, {form.state} - {form.pincode}</p>
