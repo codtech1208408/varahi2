@@ -715,6 +715,11 @@ export const PartnerVendorPage: React.FC = () => {
                                   stock: prodForm.stock,
                                   images: [img],
                                   variants: undefined,
+                                  specs: Object.fromEntries(
+                                    prodForm.specs
+                                      .filter((s) => s.key.trim())
+                                      .map((s) => [s.key.trim(), s.value.trim()])
+                                  ),
                                 }
                               : x
                           )
@@ -735,6 +740,11 @@ export const PartnerVendorPage: React.FC = () => {
                             stock: prodForm.stock,
                             images: [img],
                             variants: undefined,
+                            specs: Object.fromEntries(
+                              prodForm.specs
+                                .filter((s) => s.key.trim())
+                                .map((s) => [s.key.trim(), s.value.trim()])
+                            ),
                           },
                           ...vendorProducts,
                         ]);
@@ -1209,7 +1219,10 @@ export const PartnerVendorPage: React.FC = () => {
                   originalPrice: v.originalPrice,
                   stock: v.stock,
                 })),
-                specs: [{ key: '', value: '' }],
+                specs:
+                  p.specs && Object.keys(p.specs).length > 0
+                    ? Object.entries(p.specs).map(([key, value]) => ({ key, value: String(value) }))
+                    : [{ key: '', value: '' }],
               });
               setProdModalOpen(true);
             }}
