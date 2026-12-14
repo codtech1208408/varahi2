@@ -661,14 +661,49 @@ export const PartnerRiderPage: React.FC = () => {
           )}
 
           {activeTab === 'wallet' && (
-            <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4 max-w-2xl">
-              <h2 className="text-lg font-extrabold text-slate-900">Rider Earnings &amp; Payouts</h2>
-              <p className="text-3xl font-extrabold text-brand-800 tabular-nums">
-                ₹{earnings.toLocaleString('en-IN')}
-              </p>
-              <p className="text-xs text-slate-500">
-                Completed {deliveries} deliveries today • Instant UPI payout available
-              </p>
+            <div className="space-y-4 max-w-2xl">
+              <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-2">
+                <h2 className="text-lg font-extrabold text-slate-900">Rider Earnings &amp; Payouts</h2>
+                <p className="text-3xl font-extrabold text-brand-800 tabular-nums">
+                  ₹{earnings.toLocaleString('en-IN')}
+                </p>
+                <p className="text-xs text-slate-500">
+                  Completed {deliveries} deliveries today • Instant UPI payout available
+                </p>
+              </div>
+
+              <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-3">
+                <h3 className="text-sm font-extrabold text-slate-900">Payment History</h3>
+                <div className="divide-y divide-slate-100 text-xs">
+                  {[
+                    { id: 'PAY-9042', title: 'UPI Instant Payout', date: 'Today, 06:15 PM', amount: '-₹850', status: 'Paid', type: 'debit' },
+                    { id: 'DEL-4824', title: 'Delivery #VH48240 Earning', date: 'Today, 04:40 PM', amount: '+₹55', status: 'Credited', type: 'credit' },
+                    { id: 'DEL-4821', title: 'Delivery #VH48212 Earning', date: 'Today, 02:10 PM', amount: '+₹70', status: 'Credited', type: 'credit' },
+                    { id: 'PAY-8910', title: 'Weekly Bank Settlement', date: 'Yesterday, 09:00 AM', amount: '-₹2,400', status: 'Paid', type: 'debit' },
+                  ].map((tx) => (
+                    <div key={tx.id} className="py-3 flex items-center justify-between gap-3">
+                      <div>
+                        <p className="font-bold text-slate-900">{tx.title}</p>
+                        <p className="text-[11px] text-slate-500">
+                          {tx.id} • {tx.date}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p
+                          className={`font-extrabold ${
+                            tx.type === 'credit' ? 'text-emerald-700' : 'text-slate-900'
+                          }`}
+                        >
+                          {tx.amount}
+                        </p>
+                        <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
+                          {tx.status}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
 
