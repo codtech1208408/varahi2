@@ -12,10 +12,17 @@ import {
   History,
   User,
   Award,
+  ClipboardList,
+  Store,
+  Truck,
+  Package,
+  FileText,
+  HelpCircle,
 } from 'lucide-react';
 import { VarahiLogo } from '../components/common/VarahiLogo';
 import { useStore } from '../context/StoreContext';
 import { MapboxMap } from '../components/MapboxMap';
+import { RiderExtraModules } from './rider/RiderModules';
 
 export const PartnerRiderPage: React.FC = () => {
   const { showToast } = useStore();
@@ -108,7 +115,18 @@ export const PartnerRiderPage: React.FC = () => {
   }, []);
   const [countdown, setCountdown] = useState(57);
   const [requestState, setRequestState] = useState<'pending' | 'accepted' | 'rejected'>('pending');
-  const [activeTab, setActiveTab] = useState<'home' | 'wallet' | 'history' | 'profile'>('home');
+  const [activeTab, setActiveTab] = useState<
+    | 'home'
+    | 'orders'
+    | 'pickup'
+    | 'delivery'
+    | 'status'
+    | 'wallet'
+    | 'reports'
+    | 'notifications'
+    | 'support'
+    | 'profile'
+  >('home');
   const [earnings, setEarnings] = useState(1280);
   const [deliveries, setDeliveries] = useState(8);
 
@@ -121,9 +139,15 @@ export const PartnerRiderPage: React.FC = () => {
   }, [requestState, online]);
 
   const navItems: { id: typeof activeTab; label: string; icon: React.ElementType }[] = [
-    { id: 'home', label: 'Deliveries', icon: Home },
-    { id: 'wallet', label: 'Earnings & Wallet', icon: Wallet },
-    { id: 'history', label: 'Trip History', icon: History },
+    { id: 'home', label: 'Dashboard', icon: Home },
+    { id: 'orders', label: 'Order Management', icon: ClipboardList },
+    { id: 'pickup', label: 'Multi-Vendor Pickup', icon: Store },
+    { id: 'delivery', label: 'Delivery Management', icon: Truck },
+    { id: 'status', label: 'Order Status', icon: Package },
+    { id: 'wallet', label: 'Wallet & Earnings', icon: Wallet },
+    { id: 'reports', label: 'History & Reports', icon: FileText },
+    { id: 'notifications', label: 'Notifications', icon: Bell },
+    { id: 'support', label: 'Help & Support', icon: HelpCircle },
     { id: 'profile', label: 'Rider Profile', icon: User },
   ];
 
@@ -613,7 +637,7 @@ export const PartnerRiderPage: React.FC = () => {
                   </h2>
                   <button
                     type="button"
-                    onClick={() => setActiveTab('history')}
+                    onClick={() => setActiveTab('reports')}
                     className="text-xs font-bold text-brand-700"
                   >
                     View All &gt;
@@ -659,6 +683,25 @@ export const PartnerRiderPage: React.FC = () => {
               </div>
             </div>
           )}
+
+          <RiderExtraModules
+            section={activeTab}
+            orders={liveOrders}
+            showToast={showToast}
+            riderProfile={{ name: 'Varahi Rider', city: 'Hyderabad', vehicleType: 'Bike' }}
+            onUpdateOrderStatus={async (orderId, status) => {
+              const updated = liveOrders.map((o) =>
+                o.id === orderId ? { ...o, vendorStatus: status } : o
+              );
+              setLiveOrders(updated);
+              await fetch('/api/v1/store/varahi_orders', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ value: updated }),
+              }).catch(() => {});
+              showToast(`Order #${orderId} updated to ${status}`, 'success');
+            }}
+          />
 
           {activeTab === 'wallet' && (
             <div className="space-y-4 max-w-2xl">
@@ -707,7 +750,7 @@ export const PartnerRiderPage: React.FC = () => {
             </div>
           )}
 
-          {activeTab === 'history' && (
+          {activeTab === 'reports' && (
             <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-3 max-w-3xl">
               <h2 className="text-lg font-extrabold text-slate-900">Completed Trip History</h2>
               {[
@@ -795,7 +838,7 @@ export const PartnerRiderPage: React.FC = () => {
                   ? 'Home'
                   : tab.id === 'wallet'
                   ? 'Wallet'
-                  : tab.id === 'history'
+                  : tab.id === 'reports'
                   ? 'History'
                   : 'Profile'}
               </span>
