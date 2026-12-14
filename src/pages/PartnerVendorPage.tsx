@@ -959,9 +959,26 @@ export const PartnerVendorPage: React.FC = () => {
                           if (!file) return;
                           const reader = new FileReader();
                           reader.onload = () => {
-                            if (typeof reader.result === 'string') {
-                              setProdForm((prev) => ({ ...prev, image: reader.result as string }));
-                            }
+                            if (typeof reader.result !== 'string') return;
+                            const imgEl = new Image();
+                            imgEl.onload = () => {
+                              const maxW = 600;
+                              const scale = Math.min(1, maxW / imgEl.width);
+                              const canvas = document.createElement('canvas');
+                              canvas.width = Math.round(imgEl.width * scale);
+                              canvas.height = Math.round(imgEl.height * scale);
+                              const ctx = canvas.getContext('2d');
+                              if (ctx) {
+                                ctx.drawImage(imgEl, 0, 0, canvas.width, canvas.height);
+                                setProdForm((prev) => ({
+                                  ...prev,
+                                  image: canvas.toDataURL('image/jpeg', 0.72),
+                                }));
+                              } else {
+                                setProdForm((prev) => ({ ...prev, image: reader.result as string }));
+                              }
+                            };
+                            imgEl.src = reader.result;
                           };
                           reader.readAsDataURL(file);
                         }}
