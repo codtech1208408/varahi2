@@ -257,7 +257,6 @@ export const PartnerVendorPage: React.FC = () => {
     { id: 'products', label: 'Catalog Management', icon: Box },
     { id: 'orders', label: 'Orders & Bookings', icon: ClipboardList, badge: orders.length > 0 ? String(orders.length) : undefined },
     { id: 'inventory', label: 'Inventory', icon: Package },
-    { id: 'delivery', label: 'Delivery', icon: TrendingUp },
     { id: 'finance', label: 'Finance & Wallet', icon: Wallet },
     { id: 'customers', label: 'Customers & Reviews', icon: User },
     { id: 'marketing', label: 'Marketing & Offers', icon: Tag },
