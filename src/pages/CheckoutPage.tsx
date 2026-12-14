@@ -111,12 +111,45 @@ export const CheckoutPage: React.FC = () => {
       showToast('Insufficient VARAHI Wallet balance. Please choose UPI or Card.', 'error');
       return;
     }
-    setIsSubmitting(true);
-    setTimeout(() => {
-      const order = placeOrder({ address: selectedAddress, paymentMethod });
-      setIsSubmitting(false);
-      navigate(`/order-success/${order.id}`);
-    }, 650);
+    const finalizeOrder = () => {
+      setIsSubmitting(true);
+      setTimeout(() => {
+        const order = placeOrder({ address: selectedAddress, paymentMethod });
+        setIsSubmitting(false);
+        navigate(`/order-success/${order.id}`);
+      }, 450);
+    };
+
+    const rzpKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
+    const isOnlineGateway = paymentMethod !== 'COD' && paymentMethod !== 'Wallet';
+    const RzpCtor = (window as unknown as { Razorpay?: new (opts: Record<string, unknown>) => { open: () => void } }).Razorpay;
+
+    if (isOnlineGateway && rzpKey && RzpCtor) {
+      const rzp = new RzpCtor({
+        key: rzpKey,
+        amount: Math.round(cartTotal * 100),
+        currency: 'INR',
+        name: 'VAARAHI',
+        description: `Order Payment (${paymentMethod})`,
+        prefill: {
+          name: selectedAddress.fullName || '',
+          contact: selectedAddress.phone || '',
+        },
+        theme: { color: '#6D28D9' },
+        handler: () => {
+          finalizeOrder();
+        },
+        modal: {
+          ondismiss: () => {
+            showToast('Payment cancelled', 'info');
+          },
+        },
+      });
+      rzp.open();
+      return;
+    }
+
+    finalizeOrder();
   };
 
   return (
