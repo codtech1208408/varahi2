@@ -45,7 +45,7 @@ export const CategoryListingPage: React.FC = () => {
       })
       .catch(() => {});
   }, []);
-  const [maxPrice, setMaxPrice] = useState<number>(80000);
+  const [maxPrice, setMaxPrice] = useState<number>(1000000);
   const [minRating, setMinRating] = useState<number>(0);
   const [sortBy, setSortBy] = useState<'relevance' | 'price-asc' | 'price-desc' | 'rating'>('relevance');
   const [vegOnly, setVegOnly] = useState(false);
@@ -54,7 +54,7 @@ export const CategoryListingPage: React.FC = () => {
   useEffect(() => {
     setQuery('');
     setSelectedSub('All');
-    setMaxPrice(isFood ? 1000 : 80000);
+    setMaxPrice(isFood ? 1000 : 1000000);
     setMinRating(0);
     setSortBy('relevance');
     setVegOnly(false);
@@ -126,7 +126,7 @@ export const CategoryListingPage: React.FC = () => {
   const resetFilters = () => {
     setQuery('');
     setSelectedSub('All');
-    setMaxPrice(isFood ? 1000 : 80000);
+    setMaxPrice(isFood ? 1000 : 1000000);
     setMinRating(0);
     setSortBy('relevance');
     setVegOnly(false);
@@ -221,7 +221,7 @@ export const CategoryListingPage: React.FC = () => {
         <input
           type="range"
           min={isFood ? 100 : 200}
-          max={isFood ? 1000 : 80000}
+          max={isFood ? 1000 : 1000000}
           step={isFood ? 50 : 500}
           value={maxPrice}
           onChange={(e) => setMaxPrice(Number(e.target.value))}
