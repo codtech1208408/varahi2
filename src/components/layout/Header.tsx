@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { VarahiLogo } from '../common/VarahiLogo';
 import { useStore } from '../../context/StoreContext';
+import { MAPBOX_TOKEN } from '../MapboxMap';
 import { DELIVERY_LOCATIONS, VENDORS } from '../../data/vendors';
 import { PRODUCTS } from '../../data/products';
 import { RESTAURANTS } from '../../data/restaurants';
@@ -574,7 +575,7 @@ export const Header: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleCustomPincode} className="flex gap-2 mb-5">
+            <form onSubmit={handleCustomPincode} className="flex gap-2 mb-3">
               <input
                 type="text"
                 maxLength={6}
@@ -590,6 +591,58 @@ export const Header: React.FC = () => {
                 Apply
               </button>
             </form>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (!navigator.geolocation) {
+                  showToast('Geolocation is not supported by your browser', 'error');
+                  return;
+                }
+                showToast('Detecting your current location...', 'info');
+                navigator.geolocation.getCurrentPosition(
+                  async (pos) => {
+                    const { latitude, longitude } = pos.coords;
+                    const mapLink = `https://www.google.com/maps?q=${latitude},${longitude}`;
+                    try {
+                      const res = await fetch(
+                        `https://api.mapbox.com/geocoding/v5/mapbox.places/${longitude},${latitude}.json?access_token=${MAPBOX_TOKEN}`
+                      );
+                      const data = await res.json();
+                      const feat = data?.features?.[0];
+                      const fullAddress = feat?.place_name || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+                      const ctx: { id: string; text: string }[] = feat?.context || [];
+                      const pincode = ctx.find((c) => c.id.startsWith('postcode'))?.text || customPincode || '500001';
+                      const city = ctx.find((c) => c.id.startsWith('place'))?.text || 'Hyderabad';
+                      const area =
+                        ctx.find((c) => c.id.startsWith('locality') || c.id.startsWith('neighborhood'))?.text ||
+                        fullAddress.split(',')[0] ||
+                        city;
+
+                      setCustomPincode(pincode);
+                      setSelectedLocation({
+                        city,
+                        area: `${area} • ${pincode}`,
+                        eta: '15–25 mins',
+                      });
+                      localStorage.setItem('varahi_detected_address', fullAddress);
+                      localStorage.setItem('varahi_detected_map_link', mapLink);
+                      showToast(`Location set: ${fullAddress}`, 'success');
+                      setLocationModalOpen(false);
+                    } catch {
+                      showToast('Could not fetch address from Mapbox', 'error');
+                    }
+                  },
+                  () => {
+                    showToast('Location permission denied. Please allow GPS access.', 'error');
+                  },
+                  { enableHighAccuracy: true, timeout: 10000 }
+                );
+              }}
+              className="w-full mb-4 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-brand-700 text-sm font-bold transition-colors"
+            >
+              <MapPin className="w-4 h-4" /> Locate Me (Use Current GPS Location)
+            </button>
 
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
               Serviceable Cities
