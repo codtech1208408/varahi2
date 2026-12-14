@@ -116,7 +116,7 @@ export const PartnerVendorPage: React.FC = () => {
     price: 999,
     originalPrice: 1299,
     stock: 20,
-    image: '',
+    deliveryFee: 0, image: '',
     variants: [] as { label: string; price: number; originalPrice: number; stock: number }[],
     specs: [{ key: '', value: '' }] as { key: string; value: string }[],
   });
@@ -645,7 +645,7 @@ export const PartnerVendorPage: React.FC = () => {
                       price: 999,
                       originalPrice: 1299,
                       stock: 20,
-                      image: '',
+                      deliveryFee: 0, image: '',
                       variants: [],
                       specs: [{ key: '', value: '' }],
                     });
@@ -686,7 +686,7 @@ export const PartnerVendorPage: React.FC = () => {
                               price: p.price,
                               originalPrice: p.originalPrice || p.price,
                               stock: p.stock,
-                              image: p.images[0] || '',
+                              deliveryFee: p.deliveryFee || 0, image: p.images[0] || '',
                               variants: (p.variants || []).map((v) => ({
                                 label: v.label,
                                 price: v.price,
@@ -745,6 +745,7 @@ export const PartnerVendorPage: React.FC = () => {
                                   price: prodForm.price,
                                   originalPrice: Math.max(prodForm.originalPrice || x.originalPrice, prodForm.price),
                                   stock: prodForm.stock,
+                                  deliveryFee: prodForm.deliveryFee || 0,
                                   images: [img],
                                   variants: undefined,
                                   specs: Object.fromEntries(
@@ -770,6 +771,7 @@ export const PartnerVendorPage: React.FC = () => {
                             price: prodForm.price,
                             originalPrice: Math.max(prodForm.originalPrice || prodForm.price, prodForm.price),
                             stock: prodForm.stock,
+                            deliveryFee: prodForm.deliveryFee || 0,
                             images: [img],
                             variants: undefined,
                             specs: Object.fromEntries(
@@ -856,6 +858,17 @@ export const PartnerVendorPage: React.FC = () => {
                           className="w-full border border-slate-200 rounded-xl px-3 py-2"
                         />
                       </div>
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-bold text-slate-500 block mb-1">Delivery Fee (₹, optional)</label>
+                      <input
+                        type="number"
+                        min={0}
+                        placeholder="0 (Free if empty)"
+                        value={prodForm.deliveryFee || ''}
+                        onChange={(e) => setProdForm({ ...prodForm, deliveryFee: Number(e.target.value) || 0 })}
+                        className="w-full border border-slate-200 rounded-xl px-3 py-2"
+                      />
                     </div>
 
                     {/* Quantity / Weight / Volume Variants */}
@@ -1244,7 +1257,7 @@ export const PartnerVendorPage: React.FC = () => {
                 price: p.price,
                 originalPrice: p.originalPrice,
                 stock: p.stock,
-                image: p.images[0] || '',
+                deliveryFee: p.deliveryFee || 0, image: p.images[0] || '',
                 variants: (p.variants || []).map((v) => ({
                   label: v.label,
                   price: v.price,
@@ -1270,7 +1283,7 @@ export const PartnerVendorPage: React.FC = () => {
                 price: 999,
                 originalPrice: 1299,
                 stock: 20,
-                image: '',
+                deliveryFee: 0, image: '',
                 variants: [],
                 specs: [{ key: '', value: '' }],
               });

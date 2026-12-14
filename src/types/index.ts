@@ -72,6 +72,7 @@ export interface Product {
   stock: number;
   variants?: ProductVariant[];
   specs?: Record<string, string>;
+  deliveryFee?: number;
   isTrending?: boolean;
   isPopular?: boolean;
   deliveryEta: string;

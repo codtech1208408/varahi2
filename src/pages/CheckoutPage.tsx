@@ -393,12 +393,14 @@ export const CheckoutPage: React.FC = () => {
                 ₹{cartSubtotal.toLocaleString('en-IN')}
               </span>
             </div>
-            <div className="flex justify-between text-slate-600">
-              <span>Delivery Fee</span>
-              <span className="font-bold tabular-nums">
-                {deliveryCharge === 0 ? <span className="text-emerald-600">FREE</span> : `₹${deliveryCharge}`}
-              </span>
-            </div>
+            {cart.reduce((sum, item) => sum + ((item as { deliveryFee?: number }).deliveryFee || 0), 0) > 0 && (
+              <div className="flex justify-between text-slate-600">
+                <span>Delivery Fee</span>
+                <span className="font-bold tabular-nums">
+                  ₹{cart.reduce((sum, item) => sum + ((item as { deliveryFee?: number }).deliveryFee || 0), 0).toLocaleString('en-IN')}
+                </span>
+              </div>
+            )}
             <div className="flex justify-between text-slate-600">
               <span>Platform Fee</span>
               <span className="font-bold text-slate-900 tabular-nums">₹{platformFee}</span>
