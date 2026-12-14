@@ -87,7 +87,14 @@ export const CategoryListingPage: React.FC = () => {
       );
     }
     if (selectedSub !== 'All') {
-      list = list.filter((p) => p.subcategory === selectedSub);
+      const subLower = selectedSub.toLowerCase().trim();
+      const subStem = subLower.replace(/ies$/, 'y').replace(/s$/, '');
+      list = list.filter(
+        (p) =>
+          (p.subcategory || '').toLowerCase().trim() === subLower ||
+          p.name.toLowerCase().includes(subLower) ||
+          (subStem.length >= 3 && p.name.toLowerCase().includes(subStem))
+      );
     }
     list = list.filter((p) => p.price <= maxPrice && p.rating >= minRating);
 
