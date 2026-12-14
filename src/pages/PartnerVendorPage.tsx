@@ -1076,8 +1076,18 @@ export const PartnerVendorPage: React.FC = () => {
                               Customer: {user?.name || ord.address?.fullName || 'Customer'} • {ord.address?.city || ''} • ₹{ord.total.toLocaleString('en-IN')} ({ord.paymentMethod})
                             </p>
                           </div>
-                          <select
-                            value={vStatus}
+                          <div className="flex flex-wrap items-center gap-2">
+                            {vStatus === 'Packed / Ready' && (
+                              <button
+                                type="button"
+                                onClick={handleAdvanceStatus}
+                                className="bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-sm transition-colors"
+                              >
+                                Send Order to Rider
+                              </button>
+                            )}
+                            <select
+                              value={vStatus}
                             onChange={async (e) => {
                               const chosen = e.target.value;
                               const updated = ordersSource.map((o) =>
@@ -1104,6 +1114,7 @@ export const PartnerVendorPage: React.FC = () => {
                               </option>
                             ))}
                           </select>
+                          </div>
                         </div>
                       </div>
                     );
