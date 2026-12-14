@@ -605,16 +605,50 @@ export const Header: React.FC = () => {
                     const { latitude, longitude } = pos.coords;
                     const mapLink = `https://www.google.com/maps?q=${latitude},${longitude}`;
                     try {
-                      const res = await fetch(
-                        `https://api.mapbox.com/geocoding/v5/mapbox.places/${longitude},${latitude}.json?access_token=${MAPBOX_TOKEN}`
-                      );
-                      const data = await res.json();
-                      const feat = data?.features?.[0];
-                      const fullAddress = feat?.place_name || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+                      const [nomRes, mbRes] = await Promise.allSettled([
+                        fetch(
+                          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&addressdetails=1`
+                        ).then((r) => r.json()),
+                        fetch(
+                          `https://api.mapbox.com/geocoding/v5/mapbox.places/${longitude},${latitude}.json?access_token=${MAPBOX_TOKEN}`
+                        ).then((r) => r.json()),
+                      ]);
+                      const nomData = nomRes.status === 'fulfilled' ? nomRes.value : null;
+                      const mbData = mbRes.status === 'fulfilled' ? mbRes.value : null;
+                      const feat = mbData?.features?.[0];
                       const ctx: { id: string; text: string }[] = feat?.context || [];
-                      const pincode = ctx.find((c) => c.id.startsWith('postcode'))?.text || customPincode || '500001';
-                      const city = ctx.find((c) => c.id.startsWith('place'))?.text || 'Hyderabad';
+
+                      const addrObj = nomData?.address || {};
+                      const detailedParts = [
+                        addrObj.house_number,
+                        addrObj.road,
+                        addrObj.neighbourhood || addrObj.residential,
+                        addrObj.suburb || addrObj.city_district,
+                        addrObj.city || addrObj.town || addrObj.village,
+                        addrObj.state,
+                        addrObj.postcode,
+                      ].filter(Boolean);
+
+                      const fullAddress =
+                        detailedParts.length >= 3
+                          ? detailedParts.join(', ')
+                          : nomData?.display_name ||
+                            feat?.place_name ||
+                            `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+
+                      const pincode =
+                        addrObj.postcode ||
+                        ctx.find((c) => c.id.startsWith('postcode'))?.text ||
+                        customPincode ||
+                        '500001';
+                      const city =
+                        addrObj.city ||
+                        addrObj.town ||
+                        ctx.find((c) => c.id.startsWith('place'))?.text ||
+                        'Hyderabad';
                       const area =
+                        addrObj.suburb ||
+                        addrObj.neighbourhood ||
                         ctx.find((c) => c.id.startsWith('locality') || c.id.startsWith('neighborhood'))?.text ||
                         fullAddress.split(',')[0] ||
                         city;
@@ -635,7 +669,7 @@ export const Header: React.FC = () => {
                   () => {
                     showToast('Location permission denied. Please allow GPS access.', 'error');
                   },
-                  { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+                  { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
                 );
               }}
               className="w-full mb-4 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-brand-700 text-sm font-bold transition-colors"
