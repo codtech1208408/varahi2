@@ -198,6 +198,23 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     appliedCoupon,
   ]);
 
+  useEffect(() => {
+    fetch('/api/v1/store/varahi_admin_products')
+      .then((r) => r.json())
+      .then((res) => {
+        const serverProds = res?.ok && Array.isArray(res.value) ? res.value : [];
+        const validIds = new Set([
+          ...PRODUCTS.map((p) => p.id),
+          ...serverProds.map((p: { id: string }) => p.id),
+        ]);
+        setCart((prev) => {
+          const filtered = prev.filter((item) => validIds.has(item.productId));
+          return filtered.length === prev.length ? prev : filtered;
+        });
+      })
+      .catch(() => {});
+  }, []);
+
   const showToast = useCallback((title: string, type: ToastMessage['type'] = 'success') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     setToasts((prev) => [...prev.slice(-3), { id, title, type }]);
