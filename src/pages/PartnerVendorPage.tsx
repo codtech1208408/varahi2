@@ -995,24 +995,45 @@ export const PartnerVendorPage: React.FC = () => {
                       deliveryOtp?: string;
                     };
                     const vStatus = extOrd.vendorStatus || 'Placed';
-                    const isFood = ord.items?.some((i) => i.itemType === 'food');
+                    const workflowSteps = [
+                      { key: 'Placed', label: 'New Order Received' },
+                      { key: 'Accepted', label: 'Vendor Accepts Order' },
+                      { key: 'Processing', label: 'Processing' },
+                      { key: 'Packed / Ready', label: 'Packed / Ready' },
+                      { key: 'Out for Delivery', label: 'Dispatched' },
+                      { key: 'Delivered', label: 'Delivered / Completed' },
+                    ];
+                    const currentIdx = Math.max(
+                      0,
+                      workflowSteps.findIndex((s) =>
+                        s.key === vStatus ||
+                        (vStatus === 'Confirmed' && s.key === 'Accepted') ||
+                        (vStatus === 'Preparing' && s.key === 'Processing') ||
+                        (vStatus === 'Rider Assigned' && s.key === 'Out for Delivery') ||
+                        (vStatus === 'Picked Up' && s.key === 'Out for Delivery')
+                      )
+                    );
                     const nextStatus =
                       vStatus === 'Placed'
-                        ? 'Confirmed'
-                        : vStatus === 'Confirmed'
-                        ? isFood
-                          ? 'Preparing'
-                          : 'Out for Delivery'
-                        : vStatus === 'Preparing'
+                        ? 'Accepted'
+                        : vStatus === 'Accepted' || vStatus === 'Confirmed'
+                        ? 'Processing'
+                        : vStatus === 'Processing' || vStatus === 'Preparing'
+                        ? 'Packed / Ready'
+                        : vStatus === 'Packed / Ready'
                         ? 'Out for Delivery'
                         : null;
                     const nextLabel =
-                      nextStatus === 'Confirmed'
-                        ? 'Confirm Order'
-                        : nextStatus === 'Preparing'
-                        ? 'Mark Preparing'
+                      nextStatus === 'Accepted'
+                        ? 'Accept Order'
+                        : nextStatus === 'Processing'
+                        ? 'Start Processing'
+                        : nextStatus === 'Packed / Ready'
+                        ? 'Mark Packed / Ready'
                         : nextStatus === 'Out for Delivery'
-                        ? 'Out for Delivery (Alert Riders)'
+                        ? 'Dispatch (Alert Riders)'
+                        : vStatus === 'Delivered'
+                        ? 'Delivered / Completed'
                         : vStatus;
 
                     const handleAdvanceStatus = async () => {
@@ -1028,7 +1049,7 @@ export const PartnerVendorPage: React.FC = () => {
                       }).catch(() => {});
                       showToast(
                         nextStatus === 'Out for Delivery'
-                          ? `Order #${ord.id} is Out for Delivery — nearest riders alerted!`
+                          ? `Order #${ord.id} Dispatched — nearest riders alerted!`
                           : `Order #${ord.id} marked as ${nextStatus}`,
                         'success'
                       );
@@ -1037,36 +1058,59 @@ export const PartnerVendorPage: React.FC = () => {
                     return (
                       <div
                         key={ord.id}
-                        className="flex flex-wrap items-center justify-between gap-3 border border-slate-100 rounded-2xl p-4"
+                        className="border border-slate-100 rounded-2xl p-4 space-y-3"
                       >
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <p className="text-sm font-extrabold text-slate-900">Order #{ord.id}</p>
-                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700">
-                              {vStatus}
-                            </span>
-                            {extOrd.pickupOtp && (
-                              <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                                Pickup OTP: {extOrd.pickupOtp}
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              <p className="text-sm font-extrabold text-slate-900">Order #{ord.id}</p>
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700">
+                                {vStatus}
                               </span>
-                            )}
+                              {extOrd.pickupOtp && (
+                                <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                                  Pickup OTP: {extOrd.pickupOtp}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-slate-500">
+                              Customer: {user?.name || ord.address?.fullName || 'Customer'} • {ord.address?.city || ''} • ₹{ord.total.toLocaleString('en-IN')} ({ord.paymentMethod})
+                            </p>
                           </div>
-                          <p className="text-xs text-slate-500">
-                            Customer: {user?.name || ord.address?.fullName || 'Customer'} • {ord.address?.city || ''} • ₹{ord.total.toLocaleString('en-IN')} ({ord.paymentMethod})
-                          </p>
+                          <button
+                            type="button"
+                            disabled={!nextStatus}
+                            onClick={handleAdvanceStatus}
+                            className={`text-xs font-bold px-4 py-2 rounded-xl ${
+                              nextStatus
+                                ? 'bg-brand-700 hover:bg-brand-800 text-white'
+                                : 'bg-emerald-50 text-emerald-700 cursor-default'
+                            }`}
+                          >
+                            {nextLabel}
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          disabled={!nextStatus}
-                          onClick={handleAdvanceStatus}
-                          className={`text-xs font-bold px-4 py-2 rounded-xl ${
-                            nextStatus
-                              ? 'bg-brand-700 hover:bg-brand-800 text-white'
-                              : 'bg-emerald-50 text-emerald-700 cursor-default'
-                          }`}
-                        >
-                          {nextLabel}
-                        </button>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-6 gap-1.5 pt-2 border-t border-slate-100">
+                          {workflowSteps.map((st, idx) => {
+                            const done = idx <= currentIdx;
+                            const isFinal = st.key === 'Delivered' && done;
+                            return (
+                              <div
+                                key={st.key}
+                                className={`text-center px-2 py-1.5 rounded-lg text-[10px] font-bold border ${
+                                  isFinal
+                                    ? 'bg-emerald-600 text-white border-emerald-600'
+                                    : done
+                                    ? 'bg-brand-50 text-brand-800 border-brand-200'
+                                    : 'bg-slate-50 text-slate-400 border-slate-100'
+                                }`}
+                              >
+                                {st.label}
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
                     );
                   })}
