@@ -52,7 +52,7 @@ export const CheckoutPage: React.FC = () => {
 
   const [couponCode, setCouponCode] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<Order['paymentMethod'] | ''>('');
-  const [upiId, setUpiId] = useState('arjun.menon@okicici');
+
   const [cardNumber, setCardNumber] = useState('4532 •••• •••• 8910');
   const [selectedBank, setSelectedBank] = useState('HDFC Bank');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -455,19 +455,6 @@ export const CheckoutPage: React.FC = () => {
                 );
               })}
             </div>
-
-            {/* Dynamic Payment Sub-Form */}
-            {paymentMethod === 'UPI' && (
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                <label className="text-xs font-bold text-slate-700 block">Enter UPI ID / VPA</label>
-                <input
-                  type="text"
-                  value={upiId}
-                  onChange={(e) => setUpiId(e.target.value)}
-                  className="w-full sm:w-80 border border-slate-200 rounded-xl px-3.5 py-2 text-sm bg-white outline-none focus:border-brand-600"
-                />
-              </div>
-            )}
 
             {paymentMethod === 'Card' && (
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
