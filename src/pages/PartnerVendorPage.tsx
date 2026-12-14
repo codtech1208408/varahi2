@@ -1099,9 +1099,9 @@ export const PartnerVendorPage: React.FC = () => {
                             }}
                             className="border border-brand-200 bg-brand-50 text-brand-900 text-xs font-bold px-3.5 py-2 rounded-xl outline-none"
                           >
-                            {workflowSteps.map((st) => (
-                              <option key={st.key} value={st.key}>
-                                {st.label}
+                            {workflowSteps.map((st, idx) => (
+                              <option key={st.key} value={st.key} disabled={idx <= currentIdx}>
+                                {idx <= currentIdx ? `✓ ${st.label}` : st.label}
                               </option>
                             ))}
                           </select>
