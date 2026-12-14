@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { VarahiLogo } from '../components/common/VarahiLogo';
 import { useStore } from '../context/StoreContext';
+import { MapboxMap } from '../components/MapboxMap';
 
 export const PartnerRiderPage: React.FC = () => {
   const { showToast } = useStore();
@@ -346,6 +347,20 @@ export const PartnerRiderPage: React.FC = () => {
                       </div>
                     </div>
                   )}
+
+                {online && (
+                  <div className="bg-white rounded-3xl border border-slate-100 p-4 shadow-card space-y-2">
+                    <p className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+                      <MapPin className="w-4 h-4 text-brand-700" /> Live Delivery Zone Map
+                    </p>
+                    <MapboxMap
+                      center={[78.4867, 17.385]}
+                      zoom={12}
+                      markers={[{ lng: 78.4867, lat: 17.385, label: 'Your Current Location' }]}
+                      className="w-full h-56 rounded-2xl overflow-hidden border border-slate-200"
+                    />
+                  </div>
+                )}
 
                 {online &&
                   liveOrders
