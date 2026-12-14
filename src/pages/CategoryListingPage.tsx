@@ -71,10 +71,11 @@ export const CategoryListingPage: React.FC = () => {
 
   const categoryProducts = useMemo(() => {
     let list = dbProducts.filter((p) => {
-      const pCat = (p.category || '').toLowerCase().replace('groceries', 'grocery').trim();
-      const targetSlug = (category.slug || '').toLowerCase().trim();
-      const targetName = (category.name || '').toLowerCase().trim();
-      const rawSlug = decodeURIComponent(slug || '').toLowerCase().trim();
+      const norm = (s: string) => s.toLowerCase().replace('groceries', 'grocery').replace(/[\s-]+/g, '-').trim();
+      const pCat = norm(p.category || '');
+      const targetSlug = norm(category.slug || '');
+      const targetName = norm(category.name || '');
+      const rawSlug = norm(decodeURIComponent(slug || ''));
       return pCat === targetSlug || pCat === targetName || pCat === rawSlug;
     });
     if (query.trim()) {
