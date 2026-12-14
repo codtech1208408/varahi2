@@ -175,11 +175,12 @@ export const PartnerVendorPage: React.FC = () => {
     fetch('/api/v1/onboarding/applications')
       .then((r) => r.json())
       .then((res) => {
-        if (res?.ok && Array.isArray(res.applications)) {
+        const apps = Array.isArray(res) ? res : Array.isArray(res?.applications) ? res.applications : [];
+        if (apps.length > 0) {
           const email = (user?.email || localStorage.getItem('varahi_partner_email') || '').toLowerCase();
           const pName = (localStorage.getItem('varahi_partner_name') || user?.name || '').toLowerCase();
           const match =
-            res.applications.find(
+            apps.find(
               (a: { role: string; payload?: { email?: string; businessName?: string; ownerName?: string; fullName?: string } }) =>
                 a.role === 'vendor' &&
                 ((email && (a.payload?.email || '').toLowerCase() === email) ||
@@ -188,7 +189,7 @@ export const PartnerVendorPage: React.FC = () => {
                       (a.payload?.ownerName || '').toLowerCase() === pName ||
                       (a.payload?.fullName || '').toLowerCase() === pName)))
             ) ||
-            res.applications.find((a: { role: string }) => a.role === 'vendor');
+            apps.find((a: { role: string }) => a.role === 'vendor');
           if (match?.payload) {
             setDbVendor({
               id: match.id,
