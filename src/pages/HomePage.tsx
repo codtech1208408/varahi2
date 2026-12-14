@@ -86,6 +86,7 @@ export const HomePage: React.FC = () => {
       label: 'Electronics',
       to: '/category/electronics',
       icon: Headphones,
+      image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=200&q=80',
       iconColor: 'text-indigo-700',
       iconBg: 'bg-indigo-50',
     },
@@ -93,6 +94,7 @@ export const HomePage: React.FC = () => {
       label: 'Grocery',
       to: '/category/grocery',
       icon: ShoppingBasket,
+      image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=200&q=80',
       iconColor: 'text-emerald-600',
       iconBg: 'bg-emerald-50',
     },
@@ -100,6 +102,7 @@ export const HomePage: React.FC = () => {
       label: 'Fashion',
       to: '/category/fashion',
       icon: Shirt,
+      image: 'https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=200&q=80',
       iconColor: 'text-pink-600',
       iconBg: 'bg-pink-50',
     },
@@ -107,6 +110,7 @@ export const HomePage: React.FC = () => {
       label: 'Automobiles',
       to: '/category/automobiles',
       icon: Car,
+      image: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=200&q=80',
       iconColor: 'text-sky-600',
       iconBg: 'bg-sky-50',
     },
@@ -114,6 +118,7 @@ export const HomePage: React.FC = () => {
       label: 'Food & Restaurants',
       to: '/category/food',
       icon: Utensils,
+      image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=200&q=80',
       iconColor: 'text-amber-600',
       iconBg: 'bg-amber-50',
     },
@@ -121,6 +126,7 @@ export const HomePage: React.FC = () => {
       label: 'Recharge',
       to: '/recharge-bills',
       icon: Smartphone,
+      image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=200&q=80',
       iconColor: 'text-rose-600',
       iconBg: 'bg-rose-50',
     },
@@ -128,6 +134,7 @@ export const HomePage: React.FC = () => {
       label: 'Bill Payments',
       to: '/recharge-bills',
       icon: ReceiptIndianRupee,
+      image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=200&q=80',
       iconColor: 'text-brand-700',
       iconBg: 'bg-brand-50',
     },
@@ -135,6 +142,7 @@ export const HomePage: React.FC = () => {
       label: 'All Categories',
       to: '/categories',
       icon: LayoutGrid,
+      image: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=200&q=80',
       iconColor: 'text-brand-700',
       iconBg: 'bg-purple-100',
     },
@@ -295,9 +303,14 @@ export const HomePage: React.FC = () => {
                 className="bg-white rounded-2xl border border-slate-100 shadow-card py-2.5 px-1.5 flex flex-col items-center text-center active:scale-95 transition-transform"
               >
                 <div
-                  className={`w-11 h-11 rounded-xl ${cat.iconBg} ${cat.iconColor} flex items-center justify-center mb-1.5`}
+                  className={`w-11 h-11 rounded-xl ${cat.iconBg} overflow-hidden flex items-center justify-center mb-1.5`}
                 >
-                  <Icon className="w-6 h-6" />
+                  <img
+                    src={cat.image}
+                    alt={cat.label}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
                 </div>
                 <span className="text-[10.5px] font-bold text-slate-800 leading-tight line-clamp-2">
                   {cat.label}
