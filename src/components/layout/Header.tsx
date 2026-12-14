@@ -35,7 +35,6 @@ const NAV_LINKS = [
   { label: 'Automobiles', to: '/category/automobiles' },
   { label: 'Food & Restaurants', to: '/category/food' },
   { label: 'Recharge & Bills', to: '/recharge-bills' },
-  { label: 'Offers', to: '/offers' },
 ];
 
 export const Header: React.FC = () => {
