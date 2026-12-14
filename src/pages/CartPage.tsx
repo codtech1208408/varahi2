@@ -273,20 +273,20 @@ export const CartPage: React.FC = () => {
                   ₹{cartSubtotal.toLocaleString('en-IN')}
                 </span>
               </div>
-              <div className="flex justify-between text-slate-600">
-                <span>Delivery Charges</span>
-                <span className="font-bold tabular-nums">
-                  {deliveryCharge === 0 ? (
-                    <span className="text-emerald-600">FREE</span>
-                  ) : (
-                    `₹${deliveryCharge}`
-                  )}
-                </span>
-              </div>
-              <div className="flex justify-between text-slate-600">
-                <span>Platform &amp; Packaging Fee</span>
-                <span className="font-bold text-slate-900 tabular-nums">₹{platformFee}</span>
-              </div>
+              {deliveryCharge > 0 && (
+                <div className="flex justify-between text-slate-600">
+                  <span>Delivery Charges</span>
+                  <span className="font-bold tabular-nums">
+                    ₹{deliveryCharge.toLocaleString('en-IN')}
+                  </span>
+                </div>
+              )}
+              {platformFee > 0 && (
+                <div className="flex justify-between text-slate-600">
+                  <span>GST</span>
+                  <span className="font-bold text-slate-900 tabular-nums">₹{platformFee.toLocaleString('en-IN')}</span>
+                </div>
+              )}
               {couponDiscount > 0 && (
                 <div className="flex justify-between text-emerald-700 font-semibold">
                   <span>Coupon Discount ({appliedCoupon?.code})</span>

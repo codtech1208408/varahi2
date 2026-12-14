@@ -290,8 +290,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return appliedCoupon.maxDiscount ? Math.min(raw, appliedCoupon.maxDiscount) : raw;
   })();
 
-  const deliveryCharge = cartSubtotal === 0 || cartSubtotal >= 499 ? 0 : 39;
-  const platformFee = cart.length > 0 ? 10 : 0;
+  const deliveryCharge = cart.reduce((sum, item) => sum + ((item as { deliveryFee?: number }).deliveryFee || 0), 0);
+  const platformFee = cart.reduce((sum, item) => sum + ((item as { gstFee?: number }).gstFee || 0), 0);
   const cartTotal = Math.max(0, cartSubtotal - couponDiscount + deliveryCharge + platformFee);
 
   const applyCoupon = useCallback(
