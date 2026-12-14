@@ -401,10 +401,14 @@ export const CheckoutPage: React.FC = () => {
                 </span>
               </div>
             )}
-            <div className="flex justify-between text-slate-600">
-              <span>Platform Fee</span>
-              <span className="font-bold text-slate-900 tabular-nums">₹{platformFee}</span>
-            </div>
+            {cart.reduce((sum, item) => sum + ((item as { gstFee?: number }).gstFee || 0), 0) > 0 && (
+              <div className="flex justify-between text-slate-600">
+                <span>GST</span>
+                <span className="font-bold text-slate-900 tabular-nums">
+                  ₹{cart.reduce((sum, item) => sum + ((item as { gstFee?: number }).gstFee || 0), 0).toLocaleString('en-IN')}
+                </span>
+              </div>
+            )}
             {couponDiscount > 0 && (
               <div className="flex justify-between text-emerald-700 font-semibold">
                 <span>Discount ({appliedCoupon?.code})</span>
