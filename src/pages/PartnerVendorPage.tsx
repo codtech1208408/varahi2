@@ -689,8 +689,10 @@ export const PartnerVendorPage: React.FC = () => {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
 
-              {prodModalOpen && (
+          {prodModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
                   <form
                     onSubmit={(e) => {
@@ -974,8 +976,6 @@ export const PartnerVendorPage: React.FC = () => {
                     </button>
                   </form>
                 </div>
-              )}
-            </div>
           )}
 
           {activeTab === 'orders' && (
@@ -1183,7 +1183,6 @@ export const PartnerVendorPage: React.FC = () => {
                 })),
                 specs: [{ key: '', value: '' }],
               });
-              setActiveTab('products');
               setProdModalOpen(true);
             }}
             onDeleteProduct={(id) => {
