@@ -23,7 +23,8 @@ export const CategoryListingPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { cart, addToCart, updateCartQuantity } = useStore();
 
-  const category = CATEGORIES.find((c) => c.slug === (slug as CategorySlug)) || CATEGORIES[0];
+  const [categoriesList, setCategoriesList] = useState(CATEGORIES);
+  const category = categoriesList.find((c) => c.slug === (slug as CategorySlug)) || categoriesList[0];
   const isFood = category.slug === 'food';
 
   const [query, setQuery] = useState('');
@@ -31,6 +32,14 @@ export const CategoryListingPage: React.FC = () => {
   const [dbProducts, setDbProducts] = useState(() => getLiveProducts());
 
   useEffect(() => {
+    fetch('/api/v1/store/varahi_admin_categories')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value) && res.value.length > 0) {
+          setCategoriesList(res.value);
+        }
+      })
+      .catch(() => {});
     fetch('/api/v1/store/varahi_vendor_products')
       .then((r) => r.json())
       .then((res) => {

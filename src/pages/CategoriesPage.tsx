@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Store, Star, ShieldCheck } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
@@ -6,6 +6,21 @@ import { VENDORS } from '../data/vendors';
 import { SmartImage } from '../components/common/SmartImage';
 
 export const CategoriesPage: React.FC = () => {
+  const [categories, setCategories] = useState(CATEGORIES);
+
+  useEffect(() => {
+    fetch('/api/v1/store/varahi_admin_categories')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value) && res.value.length > 0) {
+          setCategories(
+            res.value.filter((c: { enabled?: boolean }) => c.enabled !== false)
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-12">
       {/* Header */}
@@ -22,7 +37,7 @@ export const CategoriesPage: React.FC = () => {
 
       {/* Category Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {CATEGORIES.map((cat) => {
+        {categories.map((cat) => {
           const to = cat.slug === 'recharge-bills' ? '/recharge-bills' : `/category/${cat.slug}`;
           return (
             <Link
