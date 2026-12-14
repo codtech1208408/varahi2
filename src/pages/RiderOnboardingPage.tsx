@@ -53,7 +53,7 @@ const INITIAL_RIDER_APP: RiderApplicationData = {
   mobile: '',
   otpVerified: false,
   email: '',
-  city: 'Thrissur Central, Kerala',
+  city: '',
   selfiePhoto: '',
   vehicleType: 'Electric Scooter',
   vehicleNumber: '',
@@ -430,16 +430,13 @@ export const RiderOnboardingPage: React.FC = () => {
               />
             </div>
 
-            <select
+            <input
+              required
+              placeholder="City / Delivery Zone (e.g. Hyderabad, Telangana) *"
               value={form.city}
               onChange={(e) => updateForm({ city: e.target.value })}
               className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-slate-50"
-            >
-              <option>Thrissur Central, Kerala</option>
-              <option>Kochi, Kerala</option>
-              <option>Bengaluru, Karnataka</option>
-              <option>Chennai, Tamil Nadu</option>
-            </select>
+            />
 
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-700 block">Rider Selfie Photo</label>
