@@ -176,8 +176,8 @@ export const PartnerVendorPage: React.FC = () => {
       .then((r) => r.json())
       .then((res) => {
         if (res?.ok && Array.isArray(res.applications)) {
-          const email = (localStorage.getItem('varahi_partner_email') || '').toLowerCase();
-          const pName = (localStorage.getItem('varahi_partner_name') || '').toLowerCase();
+          const email = (user?.email || localStorage.getItem('varahi_partner_email') || '').toLowerCase();
+          const pName = (localStorage.getItem('varahi_partner_name') || user?.name || '').toLowerCase();
           const match = res.applications.find(
             (a: { role: string; payload?: { email?: string; businessName?: string; ownerName?: string; fullName?: string } }) =>
               a.role === 'vendor' &&
@@ -205,13 +205,41 @@ export const PartnerVendorPage: React.FC = () => {
               pan: match.payload.pan,
               aadhaar: match.payload.aadhaar,
             });
-          } else if (localStorage.getItem('varahi_partner_name')) {
-            setDbVendor({
-              id: 'VND-LIVE',
-              businessName: localStorage.getItem('varahi_partner_name') || 'Vendor Store',
-              category: 'Grocery',
-              location: 'India',
-            });
+          } else {
+            fetch('/api/v1/store/varahi_admin_vendors')
+              .then((r) => r.json())
+              .then((vRes) => {
+                if (vRes?.ok && Array.isArray(vRes.value)) {
+                  const vMatch = vRes.value.find(
+                    (v: { email?: string; businessName?: string; ownerName?: string }) =>
+                      (email && (v.email || '').toLowerCase() === email) ||
+                      (pName &&
+                        ((v.businessName || '').toLowerCase() === pName ||
+                          (v.ownerName || '').toLowerCase() === pName))
+                  );
+                  if (vMatch) {
+                    setDbVendor({
+                      id: vMatch.id || 'VND-LIVE',
+                      businessName: vMatch.businessName || vMatch.ownerName || 'Vendor Store',
+                      fullName: vMatch.ownerName,
+                      category: vMatch.category || 'Grocery',
+                      location: vMatch.location || 'India',
+                      email: vMatch.email,
+                      mobile: vMatch.mobile,
+                    });
+                    return;
+                  }
+                }
+                if (localStorage.getItem('varahi_partner_name')) {
+                  setDbVendor({
+                    id: 'VND-LIVE',
+                    businessName: localStorage.getItem('varahi_partner_name') || 'Vendor Store',
+                    category: 'Grocery',
+                    location: 'India',
+                  });
+                }
+              })
+              .catch(() => {});
           }
         }
       })
