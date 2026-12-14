@@ -32,6 +32,7 @@ interface Props {
   onUpdateStock: (id: string, stock: number) => void;
   onEditProduct?: (product: Product) => void;
   onDeleteProduct?: (id: string) => void;
+  onAddProduct?: () => void;
 }
 
 const SubTabs: React.FC<{ tabs: string[]; active: string; onChange: (t: string) => void }> = ({
@@ -67,7 +68,10 @@ export const VendorExtraModules: React.FC<Props> = ({
   onUpdateStock,
   onEditProduct,
   onDeleteProduct,
+  onAddProduct,
 }) => {
+  const [invSearch, setInvSearch] = useState('');
+  const [invStockFilter, setInvStockFilter] = useState<'all' | 'in_stock' | 'low' | 'out'>('all');
   const [subTab, setSubTab] = useState('');
   const [offers, setOffers] = useState([
     { id: 'OFF-1', title: 'Festive 15% Off', type: 'Percentage', value: 15, minOrder: 499, active: true },
@@ -88,63 +92,191 @@ export const VendorExtraModules: React.FC<Props> = ({
     const tab = subTab && ['Stock Management', 'Stock Alerts', 'Stock History'].includes(subTab) ? subTab : 'Stock Management';
     const lowStock = products.filter((p) => p.stock > 0 && p.stock <= 10);
     const outStock = products.filter((p) => p.stock === 0);
+    const filteredProducts = products.filter((p) => {
+      const q = invSearch.trim().toLowerCase();
+      const matchesQ =
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        p.id.toLowerCase().includes(q) ||
+        (p.category || '').toLowerCase().includes(q);
+      const matchesStock =
+        invStockFilter === 'all'
+          ? true
+          : invStockFilter === 'in_stock'
+          ? p.stock > 0
+          : invStockFilter === 'low'
+          ? p.stock > 0 && p.stock <= 10
+          : p.stock === 0;
+      return matchesQ && matchesStock;
+    });
     return (
       <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-extrabold text-slate-900">Inventory Management</h2>
-          <button
-            type="button"
-            onClick={() => showToast('Inventory Excel report exported!', 'success')}
-            className="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-50 text-emerald-700 px-3 py-2 rounded-xl"
-          >
-            <FileSpreadsheet className="w-4 h-4" /> Export Excel
-          </button>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-extrabold text-slate-900">Inventory &amp; Products</h2>
+            <p className="text-xs text-slate-500">Manage inventory, variants, and pricing</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              value={invSearch}
+              onChange={(e) => setInvSearch(e.target.value)}
+              placeholder="Search SKUs or products..."
+              className="border border-slate-200 rounded-xl px-3 py-1.5 text-xs outline-none focus:border-brand-600"
+            />
+            <select
+              value={invStockFilter}
+              onChange={(e) => setInvStockFilter(e.target.value as 'all' | 'in_stock' | 'low' | 'out')}
+              className="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white outline-none"
+            >
+              <option value="all">Stock: Default</option>
+              <option value="in_stock">In Stock</option>
+              <option value="low">Low Stock</option>
+              <option value="out">Out of Stock</option>
+            </select>
+            {onAddProduct && (
+              <button
+                type="button"
+                onClick={onAddProduct}
+                className="inline-flex items-center gap-1 text-xs font-extrabold bg-brand-700 hover:bg-brand-800 text-white px-3.5 py-2 rounded-xl"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => showToast('Inventory Excel report exported!', 'success')}
+              className="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-50 text-emerald-700 px-3 py-2 rounded-xl"
+            >
+              <FileSpreadsheet className="w-4 h-4" /> Export Excel
+            </button>
+          </div>
         </div>
         <SubTabs tabs={['Stock Management', 'Stock Alerts', 'Stock History']} active={tab} onChange={setSubTab} />
         {tab === 'Stock Management' && (
-          <div className="space-y-2.5">
-            {products.map((p) => (
-              <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 border border-slate-100 rounded-2xl p-3.5">
-                <div>
-                  <p className="text-sm font-bold text-slate-900">{p.name}</p>
-                  <p className="text-xs text-slate-500">Available Stock: <strong>{p.stock} units</strong></p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onUpdateStock(p.id, Math.max(0, p.stock - 1))}
-                    className="px-2.5 py-1 rounded-lg bg-slate-100 font-bold text-xs"
-                  >
-                    -1
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onUpdateStock(p.id, p.stock + 5)}
-                    className="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 font-bold text-xs"
-                  >
-                    +5
-                  </button>
-                  {onEditProduct && (
-                    <button
-                      type="button"
-                      onClick={() => onEditProduct(p)}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs"
-                    >
-                      Edit
-                    </button>
-                  )}
-                  {onDeleteProduct && (
-                    <button
-                      type="button"
-                      onClick={() => onDeleteProduct(p.id)}
-                      className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs"
-                    >
-                      Delete
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
+          <div className="overflow-x-auto border border-slate-100 rounded-2xl">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                  <th className="py-3 px-3.5">Product (Variant/Size)</th>
+                  <th className="py-3 px-3">Code (SKU)</th>
+                  <th className="py-3 px-3">Category</th>
+                  <th className="py-3 px-3">Stock Availability</th>
+                  <th className="py-3 px-3">Price</th>
+                  <th className="py-3 px-3">Offer</th>
+                  <th className="py-3 px-3">Status</th>
+                  <th className="py-3 px-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-xs">
+                {filteredProducts.map((p) => {
+                  const discountPct =
+                    p.originalPrice > p.price
+                      ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100)
+                      : 0;
+                  return (
+                    <tr key={p.id} className="hover:bg-slate-50/60">
+                      <td className="py-3 px-3.5">
+                        <div className="flex items-center gap-2.5">
+                          <img
+                            src={p.images[0]}
+                            alt={p.name}
+                            className="w-9 h-9 rounded-lg object-cover border border-slate-200 shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <p className="font-bold text-slate-900 truncate max-w-[180px]">{p.name}</p>
+                            <p className="text-[11px] text-slate-500">
+                              {p.variants?.[0]?.label || 'Standard'}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-3 px-3 font-mono text-[11px] text-slate-600">
+                        {p.id.slice(-6).toUpperCase()}
+                      </td>
+                      <td className="py-3 px-3 uppercase text-[11px] font-semibold text-slate-600">
+                        {p.category}
+                      </td>
+                      <td className="py-3 px-3">
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                              p.stock === 0
+                                ? 'bg-rose-50 text-rose-700'
+                                : p.stock <= 10
+                                ? 'bg-amber-50 text-amber-700'
+                                : 'bg-emerald-50 text-emerald-700'
+                            }`}
+                          >
+                            {p.stock} in stock
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onUpdateStock(p.id, Math.max(0, p.stock - 1))}
+                            className="px-1.5 py-0.5 rounded bg-slate-100 font-bold text-[10px]"
+                          >
+                            -1
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onUpdateStock(p.id, p.stock + 5)}
+                            className="px-1.5 py-0.5 rounded bg-brand-50 text-brand-700 font-bold text-[10px]"
+                          >
+                            +5
+                          </button>
+                        </div>
+                      </td>
+                      <td className="py-3 px-3 font-extrabold text-slate-900">
+                        ₹{p.price.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-3 px-3 text-slate-600">
+                        {discountPct > 0 ? (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-bold text-[10px]">
+                            {discountPct}% OFF
+                          </span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td className="py-3 px-3">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                            p.stock > 0
+                              ? 'bg-emerald-50 text-emerald-700'
+                              : 'bg-rose-50 text-rose-700'
+                          }`}
+                        >
+                          {p.stock > 0 ? 'ACTIVE' : 'OUT OF STOCK'}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3.5 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          {onEditProduct && (
+                            <button
+                              type="button"
+                              onClick={() => onEditProduct(p)}
+                              className="px-2.5 py-1 rounded-lg bg-brand-700 hover:bg-brand-800 text-white font-bold text-[11px]"
+                            >
+                              Edit
+                            </button>
+                          )}
+                          {onDeleteProduct && (
+                            <button
+                              type="button"
+                              onClick={() => onDeleteProduct(p.id)}
+                              className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600"
+                              title="Delete"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
         {tab === 'Stock Alerts' && (

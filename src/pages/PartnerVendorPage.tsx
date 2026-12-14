@@ -1217,6 +1217,20 @@ export const PartnerVendorPage: React.FC = () => {
               saveVendorProducts(vendorProducts.filter((x) => x.id !== id));
               showToast('Product deleted', 'info');
             }}
+            onAddProduct={() => {
+              setEditingProdId(null);
+              setProdForm({
+                name: '',
+                category: vendorAllowedCategories[0] || 'grocery',
+                price: 999,
+                originalPrice: 1299,
+                stock: 20,
+                image: '',
+                variants: [],
+                specs: [{ key: '', value: '' }],
+              });
+              setProdModalOpen(true);
+            }}
           />
 
           {activeTab === 'profile' && (
