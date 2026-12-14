@@ -48,7 +48,6 @@ const MENU_ITEMS: { id: AccountTab; label: string; icon: React.ElementType }[] =
   { id: 'wallet', label: 'My Wallet', icon: Wallet },
   { id: 'recharges', label: 'Recharge History', icon: Smartphone },
   { id: 'bills', label: 'Bill Payment History', icon: ReceiptIndianRupee },
-  { id: 'coupons', label: 'Coupons & Offers', icon: Tag },
   { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'support', label: 'Help & Support', icon: HelpCircle },
 ];
