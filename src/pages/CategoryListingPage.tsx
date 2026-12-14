@@ -70,9 +70,13 @@ export const CategoryListingPage: React.FC = () => {
   }, [slug, isFood]);
 
   const categoryProducts = useMemo(() => {
-    let list = dbProducts.filter(
-      (p) => (p.category || '').toLowerCase().replace('groceries', 'grocery') === category.slug.toLowerCase()
-    );
+    let list = dbProducts.filter((p) => {
+      const pCat = (p.category || '').toLowerCase().replace('groceries', 'grocery').trim();
+      const targetSlug = (category.slug || '').toLowerCase().trim();
+      const targetName = (category.name || '').toLowerCase().trim();
+      const rawSlug = decodeURIComponent(slug || '').toLowerCase().trim();
+      return pCat === targetSlug || pCat === targetName || pCat === rawSlug;
+    });
     if (query.trim()) {
       const q = query.toLowerCase();
       list = list.filter(
@@ -276,7 +280,7 @@ export const CategoryListingPage: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-8">
       {/* Category Banner */}
       <div
-        className={`relative rounded-3xl overflow-hidden bg-gradient-to-r ${category.bannerGradient} text-white p-6 sm:p-10 shadow-lg`}
+        className={`relative rounded-3xl overflow-hidden bg-gradient-to-r ${category.bannerGradient || 'from-brand-900 via-brand-800 to-purple-700'} text-white p-6 sm:p-10 shadow-lg`}
       >
         <div className="relative z-10 max-w-2xl">
           <div className="flex items-center gap-2 text-xs font-bold text-white/80 mb-2">
