@@ -355,8 +355,8 @@ export const PartnerRiderPage: React.FC = () => {
                     </p>
                     <MapboxMap
                       center={[78.4867, 17.385]}
-                      zoom={12}
-                      markers={[{ lng: 78.4867, lat: 17.385, label: 'Your Current Location' }]}
+                      zoom={13}
+                      riderPosition={{ lat: 17.385, lng: 78.4867, heading: 0 }}
                       className="w-full h-56 rounded-2xl overflow-hidden border border-slate-200"
                     />
                   </div>
