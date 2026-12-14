@@ -1077,39 +1077,34 @@ export const PartnerVendorPage: React.FC = () => {
                               Customer: {user?.name || ord.address?.fullName || 'Customer'} • {ord.address?.city || ''} • ₹{ord.total.toLocaleString('en-IN')} ({ord.paymentMethod})
                             </p>
                           </div>
-                          <button
-                            type="button"
-                            disabled={!nextStatus}
-                            onClick={handleAdvanceStatus}
-                            className={`text-xs font-bold px-4 py-2 rounded-xl ${
-                              nextStatus
-                                ? 'bg-brand-700 hover:bg-brand-800 text-white'
-                                : 'bg-emerald-50 text-emerald-700 cursor-default'
-                            }`}
+                          <select
+                            value={vStatus}
+                            onChange={async (e) => {
+                              const chosen = e.target.value;
+                              const updated = ordersSource.map((o) =>
+                                o.id === ord.id ? { ...o, vendorStatus: chosen } : o
+                              );
+                              setDbOrders(updated);
+                              await fetch('/api/v1/store/varahi_orders', {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ value: updated }),
+                              }).catch(() => {});
+                              showToast(
+                                chosen === 'Out for Delivery'
+                                  ? `Order #${ord.id} Dispatched — nearest riders alerted!`
+                                  : `Order #${ord.id} updated to ${chosen}`,
+                                'success'
+                              );
+                            }}
+                            className="border border-brand-200 bg-brand-50 text-brand-900 text-xs font-bold px-3.5 py-2 rounded-xl outline-none"
                           >
-                            {nextLabel}
-                          </button>
-                        </div>
-
-                        <div className="grid grid-cols-2 sm:grid-cols-6 gap-1.5 pt-2 border-t border-slate-100">
-                          {workflowSteps.map((st, idx) => {
-                            const done = idx <= currentIdx;
-                            const isFinal = st.key === 'Delivered' && done;
-                            return (
-                              <div
-                                key={st.key}
-                                className={`text-center px-2 py-1.5 rounded-lg text-[10px] font-bold border ${
-                                  isFinal
-                                    ? 'bg-emerald-600 text-white border-emerald-600'
-                                    : done
-                                    ? 'bg-brand-50 text-brand-800 border-brand-200'
-                                    : 'bg-slate-50 text-slate-400 border-slate-100'
-                                }`}
-                              >
+                            {workflowSteps.map((st) => (
+                              <option key={st.key} value={st.key}>
                                 {st.label}
-                              </div>
-                            );
-                          })}
+                              </option>
+                            ))}
+                          </select>
                         </div>
                       </div>
                     );
