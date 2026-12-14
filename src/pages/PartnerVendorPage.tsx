@@ -178,15 +178,17 @@ export const PartnerVendorPage: React.FC = () => {
         if (res?.ok && Array.isArray(res.applications)) {
           const email = (user?.email || localStorage.getItem('varahi_partner_email') || '').toLowerCase();
           const pName = (localStorage.getItem('varahi_partner_name') || user?.name || '').toLowerCase();
-          const match = res.applications.find(
-            (a: { role: string; payload?: { email?: string; businessName?: string; ownerName?: string; fullName?: string } }) =>
-              a.role === 'vendor' &&
-              ((email && (a.payload?.email || '').toLowerCase() === email) ||
-                (pName &&
-                  ((a.payload?.businessName || '').toLowerCase() === pName ||
-                    (a.payload?.ownerName || '').toLowerCase() === pName ||
-                    (a.payload?.fullName || '').toLowerCase() === pName)))
-          );
+          const match =
+            res.applications.find(
+              (a: { role: string; payload?: { email?: string; businessName?: string; ownerName?: string; fullName?: string } }) =>
+                a.role === 'vendor' &&
+                ((email && (a.payload?.email || '').toLowerCase() === email) ||
+                  (pName &&
+                    ((a.payload?.businessName || '').toLowerCase() === pName ||
+                      (a.payload?.ownerName || '').toLowerCase() === pName ||
+                      (a.payload?.fullName || '').toLowerCase() === pName)))
+            ) ||
+            res.applications.find((a: { role: string }) => a.role === 'vendor');
           if (match?.payload) {
             setDbVendor({
               id: match.id,
