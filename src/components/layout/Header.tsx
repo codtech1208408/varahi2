@@ -628,7 +628,6 @@ export const Header: React.FC = () => {
                       localStorage.setItem('varahi_detected_address', fullAddress);
                       localStorage.setItem('varahi_detected_map_link', mapLink);
                       showToast(`Location set: ${fullAddress}`, 'success');
-                      setLocationModalOpen(false);
                     } catch {
                       showToast('Could not fetch address from Mapbox', 'error');
                     }
@@ -636,7 +635,7 @@ export const Header: React.FC = () => {
                   () => {
                     showToast('Location permission denied. Please allow GPS access.', 'error');
                   },
-                  { enableHighAccuracy: true, timeout: 10000 }
+                  { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
                 );
               }}
               className="w-full mb-4 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-brand-700 text-sm font-bold transition-colors"
@@ -644,41 +643,26 @@ export const Header: React.FC = () => {
               <MapPin className="w-4 h-4" /> Locate Me (Use Current GPS Location)
             </button>
 
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
-              Serviceable Cities
-            </p>
-            <div className="space-y-2 max-h-64 overflow-y-auto">
-              {DELIVERY_LOCATIONS.map((loc) => {
-                const active = selectedLocation.city === loc.city;
-                return (
-                  <button
-                    key={loc.city}
-                    type="button"
-                    onClick={() => {
-                      setSelectedLocation(loc);
-                      setLocationModalOpen(false);
-                      showToast(`Delivering to ${loc.city}`);
-                    }}
-                    className={`w-full flex items-center justify-between p-3 rounded-xl border text-left transition-all ${
-                      active
-                        ? 'border-brand-600 bg-brand-50/70'
-                        : 'border-slate-200 hover:border-brand-300'
-                    }`}
+            {localStorage.getItem('varahi_detected_address') && (
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
+                <div className="flex items-start gap-2">
+                  <MapPin className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                  <p className="text-slate-800 font-medium leading-relaxed">
+                    {localStorage.getItem('varahi_detected_address')}
+                  </p>
+                </div>
+                {localStorage.getItem('varahi_detected_map_link') && (
+                  <a
+                    href={localStorage.getItem('varahi_detected_map_link') || '#'}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-block text-brand-700 font-bold underline pl-6 break-all"
                   >
-                    <div>
-                      <p className="text-sm font-bold text-slate-900">{loc.city}</p>
-                      <p className="text-xs text-slate-500">{loc.area}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-                        {loc.eta}
-                      </span>
-                      {active && <Check className="w-4 h-4 text-brand-700" />}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+                    {localStorage.getItem('varahi_detected_map_link')}
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}
