@@ -76,11 +76,26 @@ export const CategoryListingPage: React.FC = () => {
   const categoryProducts = useMemo(() => {
     let list = dbProducts.filter((p) => {
       const norm = (s: string) => s.toLowerCase().replace('groceries', 'grocery').replace(/[\s-]+/g, '-').trim();
+      const stemKey = (s: string) =>
+        s
+          .toLowerCase()
+          .replace(/[\s-]+/g, ' ')
+          .split(' ')
+          .filter((w) => w && w !== 'and')
+          .map((w) => w.replace(/s$/, ''))
+          .join('-');
       const pCat = norm(p.category || '');
+      const pStem = stemKey(p.category || '');
       const targetSlug = norm(category.slug || '');
       const targetName = norm(category.name || '');
       const rawSlug = norm(decodeURIComponent(slug || ''));
-      return pCat === targetSlug || pCat === targetName || pCat === rawSlug;
+      const targetStem = stemKey(category.name || category.slug || '');
+      return (
+        pCat === targetSlug ||
+        pCat === targetName ||
+        pCat === rawSlug ||
+        (pStem.length > 0 && pStem === targetStem)
+      );
     });
     if (query.trim()) {
       const q = query.toLowerCase();
