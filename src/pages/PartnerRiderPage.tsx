@@ -57,12 +57,14 @@ export const PartnerRiderPage: React.FC = () => {
     fetch('/api/v1/onboarding/applications')
       .then((r) => r.json())
       .then((res) => {
-        if (res?.ok && Array.isArray(res.applications)) {
+        const apps = Array.isArray(res) ? res : Array.isArray(res?.applications) ? res.applications : [];
+        if (apps.length > 0) {
           const email = (localStorage.getItem('varahi_partner_email') || '').toLowerCase();
-          const match = res.applications.find(
-            (a: { role: string; payload?: { email?: string } }) =>
-              a.role === 'rider' && (!email || (a.payload?.email || '').toLowerCase() === email)
-          );
+          const match =
+            apps.find(
+              (a: { role: string; payload?: { email?: string } }) =>
+                a.role === 'rider' && email && (a.payload?.email || '').toLowerCase() === email
+            ) || apps.find((a: { role: string }) => a.role === 'rider');
           if (match?.payload) {
             setDbRider({
               id: match.id,
