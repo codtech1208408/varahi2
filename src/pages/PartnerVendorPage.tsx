@@ -91,10 +91,11 @@ export const PartnerVendorPage: React.FC = () => {
       // fallback
     }
     return {
-      id: 'VND10234',
-      businessName: 'Varahi Electronics',
-      category: 'Electronics',
-      location: 'MG Road, Thrissur, Kerala',
+      id: '',
+      businessName: user?.name || 'My Store',
+      ownerName: user?.name || '',
+      category: '',
+      location: '',
     };
   })();
 
