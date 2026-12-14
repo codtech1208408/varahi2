@@ -24,7 +24,11 @@ export const CategoryListingPage: React.FC = () => {
   const { cart, addToCart, updateCartQuantity } = useStore();
 
   const [categoriesList, setCategoriesList] = useState(CATEGORIES);
-  const category = categoriesList.find((c) => c.slug === (slug as CategorySlug)) || categoriesList[0];
+  const normSlug = (s: string) => decodeURIComponent(s || '').toLowerCase().replace(/[\s-]+/g, '-').trim();
+  const category =
+    categoriesList.find(
+      (c) => normSlug(c.slug) === normSlug(slug || '') || normSlug(c.name) === normSlug(slug || '')
+    ) || categoriesList[0];
   const isFood = category.slug === 'food';
 
   const [query, setQuery] = useState('');
