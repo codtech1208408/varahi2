@@ -72,16 +72,28 @@ export const RiderExtraModules: React.FC<Props> = ({
   const [proofName, setProofName] = useState('');
 
   if (section === 'orders') {
+    const readyOrders = orders.filter((ord) =>
+      [
+        'Packed / Ready',
+        'Out for Delivery',
+        'Order Assigned',
+        'Order Accepted',
+        'Reached Vendor',
+        'Products Picked Up',
+        'Rider Assigned',
+        'Picked Up',
+      ].includes(ord.vendorStatus || '')
+    );
     return (
       <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
         <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-          <ClipboardList className="w-5 h-5 text-brand-700" /> Order Management ({orders.length})
+          <ClipboardList className="w-5 h-5 text-brand-700" /> Order Management ({readyOrders.length})
         </h2>
-        {orders.length === 0 ? (
-          <p className="text-sm text-slate-500 py-6 text-center">No assigned orders right now.</p>
+        {readyOrders.length === 0 ? (
+          <p className="text-sm text-slate-500 py-6 text-center">No orders ready for pickup right now.</p>
         ) : (
           <div className="space-y-3">
-            {orders.map((ord) => (
+            {readyOrders.map((ord) => (
               <div key={ord.id} className="border border-slate-100 rounded-2xl p-4 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
