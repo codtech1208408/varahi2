@@ -30,6 +30,8 @@ interface Props {
   onWithdraw: () => void;
   showToast: (msg: string, type?: 'success' | 'error' | 'info') => void;
   onUpdateStock: (id: string, stock: number) => void;
+  onEditProduct?: (product: Product) => void;
+  onDeleteProduct?: (id: string) => void;
 }
 
 const SubTabs: React.FC<{ tabs: string[]; active: string; onChange: (t: string) => void }> = ({
@@ -63,6 +65,8 @@ export const VendorExtraModules: React.FC<Props> = ({
   onWithdraw,
   showToast,
   onUpdateStock,
+  onEditProduct,
+  onDeleteProduct,
 }) => {
   const [subTab, setSubTab] = useState('');
   const [offers, setOffers] = useState([
@@ -120,6 +124,24 @@ export const VendorExtraModules: React.FC<Props> = ({
                   >
                     +5
                   </button>
+                  {onEditProduct && (
+                    <button
+                      type="button"
+                      onClick={() => onEditProduct(p)}
+                      className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs"
+                    >
+                      Edit
+                    </button>
+                  )}
+                  {onDeleteProduct && (
+                    <button
+                      type="button"
+                      onClick={() => onDeleteProduct(p.id)}
+                      className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs"
+                    >
+                      Delete
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

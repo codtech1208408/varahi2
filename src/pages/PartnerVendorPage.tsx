@@ -1167,6 +1167,30 @@ export const PartnerVendorPage: React.FC = () => {
             onUpdateStock={(id, stock) =>
               saveVendorProducts(vendorProducts.map((p) => (p.id === id ? { ...p, stock } : p)))
             }
+            onEditProduct={(p) => {
+              setEditingProdId(p.id);
+              setProdForm({
+                name: p.name,
+                category: p.category,
+                price: p.price,
+                originalPrice: p.originalPrice,
+                stock: p.stock,
+                image: p.images[0] || '',
+                variants: (p.variants || []).map((v) => ({
+                  label: v.label,
+                  price: v.price,
+                  originalPrice: v.originalPrice,
+                  stock: v.stock,
+                })),
+                specs: [{ key: '', value: '' }],
+              });
+              setActiveTab('products');
+              setProdModalOpen(true);
+            }}
+            onDeleteProduct={(id) => {
+              saveVendorProducts(vendorProducts.filter((x) => x.id !== id));
+              showToast('Product deleted', 'info');
+            }}
           />
 
           {activeTab === 'profile' && (
