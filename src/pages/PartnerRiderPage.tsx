@@ -115,21 +115,39 @@ export const PartnerRiderPage: React.FC = () => {
     window.addEventListener('focus', syncOrders);
     return () => window.removeEventListener('focus', syncOrders);
   }, []);
+  const readyCount = liveOrders.filter((o) =>
+    ['Packed / Ready', 'Out for Delivery'].includes(o.vendorStatus || '')
+  ).length;
+
   useEffect(() => {
-    const readyCount = liveOrders.filter((o) =>
-      ['Packed / Ready', 'Out for Delivery'].includes(o.vendorStatus || '')
-    ).length;
+    const unlock = () => {
+      try {
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          if (ctx.state === 'suspended') ctx.resume();
+        }
+      } catch {
+        // ignore
+      }
+    };
+    window.addEventListener('pointerdown', unlock, { once: true });
+    return () => window.removeEventListener('pointerdown', unlock);
+  }, []);
+
+  useEffect(() => {
     if (!online || readyCount === 0) return;
     try {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return;
       const ctx = new AudioCtx();
+      if (ctx.state === 'suspended') ctx.resume();
       [0, 0.22, 0.44].forEach((delay) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
         osc.frequency.value = 880;
-        gain.gain.setValueAtTime(0.18, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.22, ctx.currentTime + delay);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.16);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -139,7 +157,7 @@ export const PartnerRiderPage: React.FC = () => {
     } catch {
       // ignore autoplay restrictions
     }
-  }, [liveOrders.length, online]);
+  }, [readyCount, online]);
 
   const [countdown, setCountdown] = useState(57);
   const [requestState, setRequestState] = useState<'pending' | 'accepted' | 'rejected'>('pending');
