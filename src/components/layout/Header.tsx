@@ -575,23 +575,6 @@ export const Header: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleCustomPincode} className="flex gap-2 mb-3">
-              <input
-                type="text"
-                maxLength={6}
-                value={customPincode}
-                onChange={(e) => setCustomPincode(e.target.value.replace(/\D/g, ''))}
-                placeholder="Enter 6-digit pincode (e.g. 680020)"
-                className="flex-1 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:border-brand-600 outline-none"
-              />
-              <button
-                type="submit"
-                className="bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold px-4 rounded-xl"
-              >
-                Apply
-              </button>
-            </form>
-
             <button
               type="button"
               onClick={() => {
