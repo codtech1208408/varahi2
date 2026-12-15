@@ -29,25 +29,48 @@ export const CheckoutPage: React.FC = () => {
     applyCoupon,
     addresses,
     addAddress,
+    selectedLocation,
+    user,
     walletBalance,
     placeOrder,
     showToast,
   } = useStore();
 
+  const detectedAddress =
+    typeof window !== 'undefined' ? localStorage.getItem('varahi_detected_address') || '' : '';
+
+  const headerAddress =
+    detectedAddress || selectedLocation?.city
+      ? {
+          id: 'header-location',
+          label: 'Home' as const,
+          fullName: user?.name || 'Customer',
+          phone: user?.phone || '',
+          line1: detectedAddress || selectedLocation.area,
+          line2: '',
+          city: selectedLocation.city,
+          state: '',
+          pincode: (selectedLocation?.area?.match(/\b\d{6}\b/) || [''])[0],
+          isDefault: true,
+        }
+      : null;
+
+  const displayAddresses = addresses.length > 0 ? addresses : headerAddress ? [headerAddress] : [];
+
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedAddressId, setSelectedAddressId] = useState(
-    addresses.find((a) => a.isDefault)?.id || addresses[0]?.id || ''
+    displayAddresses.find((a) => a.isDefault)?.id || displayAddresses[0]?.id || ''
   );
   const [showNewAddress, setShowNewAddress] = useState(false);
   const [newAddr, setNewAddr] = useState({
     label: 'Home' as 'Home' | 'Work' | 'Other',
-    fullName: '',
-    phone: '',
-    line1: '',
+    fullName: user?.name || '',
+    phone: user?.phone || '',
+    line1: detectedAddress || selectedLocation?.area || '',
     line2: '',
-    city: 'Thrissur',
-    state: 'Kerala',
-    pincode: '',
+    city: selectedLocation?.city || 'Hyderabad',
+    state: '',
+    pincode: (selectedLocation?.area?.match(/\b\d{6}\b/) || [''])[0],
   });
 
   const [couponCode, setCouponCode] = useState('');
@@ -74,7 +97,7 @@ export const CheckoutPage: React.FC = () => {
     );
   }
 
-  const selectedAddress = addresses.find((a) => a.id === selectedAddressId) || addresses[0];
+  const selectedAddress = displayAddresses.find((a) => a.id === selectedAddressId) || displayAddresses[0];
 
   const handleSaveNewAddress = (e: React.FormEvent) => {
     e.preventDefault();
@@ -206,7 +229,7 @@ export const CheckoutPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {addresses.map((addr) => {
+              {displayAddresses.map((addr) => {
                 const selected = addr.id === selectedAddressId;
                 return (
                   <button
