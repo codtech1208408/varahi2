@@ -440,13 +440,25 @@ export const HomePage: React.FC = () => {
               </h1>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
-                <Link
-                  to={slide?.ctaPrimary?.to || '/categories'}
-                  className="inline-flex items-center gap-2 bg-gold-400 hover:bg-gold-300 text-slate-950 font-extrabold text-sm px-6 py-3 rounded-xl shadow-lg transition-all"
-                >
-                  {slide.ctaPrimary.label}
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+                {slide?.ctaPrimary?.to?.startsWith('http') ? (
+                  <a
+                    href={slide.ctaPrimary.to}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 bg-gold-400 hover:bg-gold-300 text-slate-950 font-extrabold text-sm px-6 py-3 rounded-xl shadow-lg transition-all"
+                  >
+                    {slide.ctaPrimary.label}
+                    <ArrowRight className="w-4 h-4" />
+                  </a>
+                ) : (
+                  <Link
+                    to={slide?.ctaPrimary?.to || '/categories'}
+                    className="inline-flex items-center gap-2 bg-gold-400 hover:bg-gold-300 text-slate-950 font-extrabold text-sm px-6 py-3 rounded-xl shadow-lg transition-all"
+                  >
+                    {slide.ctaPrimary.label}
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                )}
               </div>
             </div>
 
