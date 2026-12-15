@@ -707,7 +707,7 @@ export const Header: React.FC = () => {
                   () => {
                     showToast('Location permission denied. Please allow GPS access.', 'error');
                   },
-                  { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+                  { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
                 );
               }}
               className="w-full mb-4 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-brand-700 text-sm font-bold transition-colors"
