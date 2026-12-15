@@ -435,23 +435,9 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="relative z-10 p-6 sm:p-10 max-w-xl space-y-4">
-              <span className="inline-flex items-center gap-1.5 bg-gold-400 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full tracking-wide">
-                <Sparkles className="w-3.5 h-3.5" />
-                {slide.badge}
-              </span>
-
-              <h1 className="text-2xl sm:text-4xl font-extrabold leading-[1.15] tracking-tight">
+              <h1 className="text-2xl sm:text-4xl font-extrabold leading-[1.15] tracking-tight drop-shadow">
                 {slide.title}
               </h1>
-
-              <p className="text-sm sm:text-base text-brand-100 leading-relaxed">
-                {slide.subtitle}
-              </p>
-
-              <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-gold-300">
-                <Tag className="w-3.5 h-3.5" />
-                {slide.highlight}
-              </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
@@ -460,12 +446,6 @@ export const HomePage: React.FC = () => {
                 >
                   {slide.ctaPrimary.label}
                   <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  to={slide.ctaSecondary.to}
-                  className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white font-bold text-sm px-5 py-3 rounded-xl transition-all"
-                >
-                  {slide.ctaSecondary.label}
                 </Link>
               </div>
             </div>
