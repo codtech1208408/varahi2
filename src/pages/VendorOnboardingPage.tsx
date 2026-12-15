@@ -557,7 +557,7 @@ export const VendorOnboardingPage: React.FC = () => {
               <div className="sm:col-span-2">
                 <div className="flex items-center justify-between mb-2.5">
                   <p className="text-xs font-bold text-slate-700">
-                    Select Your Business Types & Offered Services * (Select Multiple, Min 1)
+                    Select Your Business Types & Offered Services *
                   </p>
                   <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
                     {(form.category ? form.category.split(',').map((s) => s.trim()).filter(Boolean) : []).length} Selected
