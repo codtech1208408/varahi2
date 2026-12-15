@@ -267,7 +267,7 @@ export const HomePage: React.FC = () => {
       <div className="sm:hidden px-4 pt-3 space-y-5">
         {/* Compact Mega Shopping Sale Banner */}
         <Link
-          to={slide.ctaPrimary.to}
+          to={slide?.ctaPrimary?.to || '/categories'}
           className="block relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#4C1D95] via-[#6D28D9] to-[#7C3AED] text-white p-4 shadow-lg"
         >
           <div className="relative z-10 flex items-center justify-between gap-3">
@@ -430,7 +430,7 @@ export const HomePage: React.FC = () => {
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
-                  to={slide.ctaPrimary.to}
+                  to={slide?.ctaPrimary?.to || '/categories'}
                   className="inline-flex items-center gap-2 bg-gold-400 hover:bg-gold-300 text-slate-950 font-extrabold text-sm px-6 py-3 rounded-xl shadow-lg transition-all"
                 >
                   {slide.ctaPrimary.label}
