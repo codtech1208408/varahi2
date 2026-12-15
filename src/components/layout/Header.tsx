@@ -196,7 +196,7 @@ export const Header: React.FC = () => {
                     Deliver to
                   </div>
                   <div className="text-xs font-bold text-slate-900 truncate mt-0.5 max-w-[180px]">
-                    {detectedAddress || selectedLocation.city}
+                    {detectedAddress || 'Not pinned yet'}
                   </div>
                 </div>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-500 shrink-0" />
@@ -471,7 +471,7 @@ export const Header: React.FC = () => {
               <MapPin className="w-3.5 h-3.5 text-brand-700 shrink-0" />
               <span>Deliver to</span>
               <strong className="text-slate-900 font-bold truncate max-w-[220px]">
-                {localStorage.getItem('varahi_detected_address') || selectedLocation.city}
+                {detectedAddress || 'Not pinned yet'}
               </strong>
               <ChevronDown className="w-3.5 h-3.5 text-slate-500 shrink-0" />
             </button>
