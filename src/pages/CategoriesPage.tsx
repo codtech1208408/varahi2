@@ -6,13 +6,13 @@ import { VENDORS } from '../data/vendors';
 import { SmartImage } from '../components/common/SmartImage';
 
 export const CategoriesPage: React.FC = () => {
-  const [categories, setCategories] = useState(CATEGORIES);
+  const [categories, setCategories] = useState<typeof CATEGORIES>([]);
 
   useEffect(() => {
     fetch('/api/v1/store/varahi_admin_categories')
       .then((r) => r.json())
       .then((res) => {
-        if (res?.ok && Array.isArray(res.value) && res.value.length > 0) {
+        if (res?.ok && Array.isArray(res.value)) {
           setCategories(
             res.value.filter((c: { enabled?: boolean }) => c.enabled !== false)
           );

@@ -25,7 +25,7 @@ export function getLiveProducts(): Product[] {
       if (Array.isArray(adminList)) {
         const baseMap = new Map(PRODUCTS.map((p) => [p.id, p]));
         baseList = adminList
-          .filter((ap) => !ap.id.startsWith('prd-') && ap.available !== false && ap.approvalStatus !== 'Rejected')
+          .filter((ap) => !ap.id.startsWith('prod-') && !ap.id.startsWith('prd-') && ap.available !== false && ap.approvalStatus !== 'Rejected')
           .map((ap) => {
             const existing = baseMap.get(ap.id);
             if (existing) {

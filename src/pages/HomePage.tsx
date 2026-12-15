@@ -181,6 +181,20 @@ export const HomePage: React.FC = () => {
     },
   ];
 
+  const [adminCategories, setAdminCategories] = useState<typeof CATEGORIES>([]);
+  useEffect(() => {
+    fetch('/api/v1/store/varahi_admin_categories')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value)) {
+          setAdminCategories(
+            res.value.filter((c: { enabled?: boolean }) => c.enabled !== false)
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const liveSlides = (() => {
     try {
       const raw = localStorage.getItem('varahi_admin_banners');
@@ -531,7 +545,7 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3.5">
-          {CATEGORIES.map((cat) => {
+          {adminCategories.map((cat) => {
             const target =
               cat.slug === 'recharge-bills' ? '/recharge-bills' : `/category/${cat.slug}`;
             return (
