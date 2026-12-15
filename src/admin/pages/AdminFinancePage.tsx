@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, X } from 'lucide-react';
+import { Check, Trash2, X } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { AdminTransaction, AdminPayout, AdminRefund } from '../types';
 import { DataTable, StatusBadge, SubTabBar, ColumnDef } from '../components/AdminUI';
@@ -73,6 +73,7 @@ export const AdminFinancePage: React.FC = () => {
           <div className="flex gap-1.5">
             <button type="button" onClick={() => updatePayoutStatus(p, 'Completed')} className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700" title="Approve & Pay"><Check className="w-4 h-4" /></button>
             <button type="button" onClick={() => updatePayoutStatus(p, 'Rejected')} className="p-1.5 rounded-lg bg-rose-50 text-rose-600" title="Reject"><X className="w-4 h-4" /></button>
+          <button type="button" onClick={() => setPayouts((prev) => prev.filter((x) => x.id !== p.id))} className="p-1.5 rounded-lg bg-rose-50 text-rose-600" title="Delete"><Trash2 className="w-4 h-4" /></button>
           </div>
         ) : (
           <span className="text-xs text-slate-400">Settled</span>
