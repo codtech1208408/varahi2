@@ -19,6 +19,20 @@ export const SearchResultsPage: React.FC = () => {
   const [minRating, setMinRating] = useState<number>(0);
   const [sortBy, setSortBy] = useState<'relevance' | 'popularity' | 'price-asc' | 'price-desc'>('relevance');
   const [isLoading, setIsLoading] = useState(false);
+  const [adminCategories, setAdminCategories] = useState<typeof CATEGORIES>([]);
+
+  useEffect(() => {
+    fetch('/api/v1/store/varahi_admin_categories')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value)) {
+          setAdminCategories(
+            res.value.filter((c: { enabled?: boolean }) => c.enabled !== false)
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     setQuery(searchParams.get('q') || '');
@@ -127,9 +141,9 @@ export const SearchResultsPage: React.FC = () => {
               className="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-slate-50 outline-none"
             >
               <option value="all">All Categories</option>
-              {CATEGORIES.filter((c) => c.slug !== 'recharge-bills').map((c) => (
+              {adminCategories.filter((c) => c.slug !== 'recharge-bills').map((c) => (
                 <option key={c.slug} value={c.slug}>
-                  {c.shortName}
+                  {c.shortName || c.name}
                 </option>
               ))}
             </select>
