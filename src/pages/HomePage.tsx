@@ -400,6 +400,7 @@ export const HomePage: React.FC = () => {
       <section className="hidden sm:block max-w-7xl mx-auto px-4 sm:px-6 pt-5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Main Banner Slider */}
+          {slide && (
           <div
             className={`lg:col-span-8 relative rounded-3xl overflow-hidden bg-gradient-to-br ${slide.gradient} text-white shadow-xl min-h-[360px] sm:min-h-[410px] flex items-center`}
           >
@@ -481,6 +482,8 @@ export const HomePage: React.FC = () => {
               ))}
             </div>
           </div>
+
+          )}
 
           {/* Right Quick Promo Cards */}
           <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-5">
