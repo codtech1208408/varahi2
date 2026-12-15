@@ -157,7 +157,7 @@ export const AdminDashboardPage: React.FC = () => {
         />
         <StatCard
           title="Total Customers"
-          value={customers.length + 14814}
+          value={customers.length}
           subtitle={`${customers.filter((c) => c.status === 'Active').length} active profiles shown`}
           trend="+6.1%"
           icon={Users}
