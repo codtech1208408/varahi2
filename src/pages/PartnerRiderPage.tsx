@@ -112,8 +112,12 @@ export const PartnerRiderPage: React.FC = () => {
         .catch(() => {});
     };
     syncOrders();
+    const poll = setInterval(syncOrders, 5000);
     window.addEventListener('focus', syncOrders);
-    return () => window.removeEventListener('focus', syncOrders);
+    return () => {
+      clearInterval(poll);
+      window.removeEventListener('focus', syncOrders);
+    };
   }, []);
   const readyCount = liveOrders.filter((o) =>
     ['Packed / Ready', 'Out for Delivery'].includes(o.vendorStatus || '')
@@ -147,13 +151,21 @@ export const PartnerRiderPage: React.FC = () => {
         const gain = ctx.createGain();
         osc.type = 'sine';
         osc.frequency.value = 880;
-        gain.gain.setValueAtTime(0.22, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime + delay);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.16);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(ctx.currentTime + delay);
         osc.stop(ctx.currentTime + delay + 0.16);
       });
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance('Dear rider, you received an order');
+        utter.rate = 1;
+        utter.pitch = 1;
+        utter.volume = 1;
+        window.speechSynthesis.speak(utter);
+      }
     } catch {
       // ignore autoplay restrictions
     }
