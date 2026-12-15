@@ -253,157 +253,11 @@ export const INITIAL_ADMIN_PRODUCTS: AdminProduct[] = PRODUCTS.map((p, idx) => (
 
 export const INITIAL_ADMIN_ORDERS: AdminOrder[] = [];
 
-export const INITIAL_ADMIN_TRANSACTIONS: AdminTransaction[] = [
-  {
-    id: 'PAY-99401',
-    orderId: 'VH48299',
-    customerName: 'Sneha Krishnan',
-    method: 'Card',
-    amount: 18999,
-    date: '03 Dec 2026, 05:10 PM',
-    status: 'Success',
-  },
-  {
-    id: 'PAY-99398',
-    orderId: 'VH48291',
-    customerName: 'Arjun Menon',
-    method: 'UPI',
-    amount: 338,
-    date: '03 Dec 2026, 04:55 PM',
-    status: 'Success',
-  },
-  {
-    id: 'PAY-99395',
-    orderId: 'VH48304',
-    customerName: 'Lakshmi Menon',
-    method: 'COD',
-    amount: 797,
-    date: '03 Dec 2026, 05:22 PM',
-    status: 'Pending',
-  },
-  {
-    id: 'PAY-99380',
-    orderId: 'VH48270',
-    customerName: 'Karthik Nair',
-    method: 'NetBanking',
-    amount: 3299,
-    date: '02 Dec 2026, 02:15 PM',
-    status: 'Success',
-  },
-  {
-    id: 'PAY-99361',
-    orderId: 'VH48251',
-    customerName: 'Rohan Varma',
-    method: 'UPI',
-    amount: 3499,
-    date: '30 Nov 2026, 11:05 AM',
-    status: 'Failed',
-  },
-];
+export const INITIAL_ADMIN_TRANSACTIONS: AdminTransaction[] = [];
 
-export const INITIAL_ADMIN_PAYOUTS: AdminPayout[] = [
-  {
-    id: 'PO-V801',
-    partnerType: 'Vendor',
-    partnerId: 'VND10234',
-    partnerName: 'Varahi Electronics Hub',
-    grossAmount: 61337,
-    commissionDeducted: 4907,
-    netPayable: 56430,
-    requestDate: '03 Dec 2026',
-    reference: 'NEFT-HDFC-44102',
-    status: 'Pending',
-  },
-  {
-    id: 'PO-V802',
-    partnerType: 'Vendor',
-    partnerId: 'VND20188',
-    partnerName: 'GreenBasket Fresh Mart',
-    grossAmount: 42000,
-    commissionDeducted: 2100,
-    netPayable: 39900,
-    requestDate: '01 Dec 2026',
-    reference: 'IMPS-9910283',
-    status: 'Completed',
-  },
-  {
-    id: 'PO-R301',
-    partnerType: 'Rider',
-    partnerId: 'RID10456',
-    partnerName: 'Rahul Krishnan',
-    grossAmount: 4800,
-    commissionDeducted: 0,
-    netPayable: 4800,
-    requestDate: '03 Dec 2026',
-    reference: 'UPI-RDR-8821',
-    status: 'Pending',
-  },
-  {
-    id: 'PO-R302',
-    partnerType: 'Rider',
-    partnerId: 'RID10219',
-    partnerName: 'Vivek Das',
-    grossAmount: 3650,
-    commissionDeducted: 0,
-    netPayable: 3650,
-    requestDate: '30 Nov 2026',
-    reference: 'UPI-RDR-7720',
-    status: 'Completed',
-  },
-];
+export const INITIAL_ADMIN_PAYOUTS: AdminPayout[] = [];
 
-export const INITIAL_ADMIN_REFUNDS: AdminRefund[] = [
-  {
-    id: 'REF-401',
-    orderId: 'VH48251',
-    customerName: 'Rohan Varma',
-    amount: 3499,
-    reason: 'Order cancelled before dispatch',
-    requestDate: '01 Dec 2026',
-    status: 'Pending',
-  },
-  {
-    id: 'REF-398',
-    orderId: 'VH48190',
-    customerName: 'Sneha Krishnan',
-    amount: 420,
-    reason: 'Damaged packaging on delivery',
-    requestDate: '28 Nov 2026',
-    status: 'Processed',
-  },
-];
-
-export const INITIAL_ADMIN_BANNERS: AdminBanner[] = [];
-
-export const INITIAL_ADMIN_OFFERS: AdminOffer[] = [
-  {
-    id: 'OFR-1',
-    title: 'Super Tech Weekend',
-    discountLabel: 'Up to 60% OFF',
-    targetType: 'Category',
-    targetName: 'Electronics',
-    validity: 'Till 31 Dec 2026',
-    active: true,
-  },
-  {
-    id: 'OFR-2',
-    title: 'Fresh Harvest Bonus',
-    discountLabel: 'Flat ₹100 OFF',
-    targetType: 'Category',
-    targetName: 'Grocery',
-    validity: 'Weekends Only',
-    active: true,
-  },
-  {
-    id: 'OFR-3',
-    title: 'Biryani & Pizza Feast',
-    discountLabel: '25% OFF',
-    targetType: 'Category',
-    targetName: 'Food & Restaurants',
-    validity: 'Till 31 Dec 2026',
-    active: true,
-  },
-];
+export const INITIAL_ADMIN_REFUNDS: AdminRefund[] = [];
 
 export const INITIAL_ADMIN_COUPONS: AdminCoupon[] = [
   {
@@ -593,3 +447,6 @@ export const INITIAL_ADMIN_ROLES: AdminRole[] = [
     permissions: ['Dashboard', 'Finance', 'Reports', 'Recharge'],
   },
 ];
+
+export const INITIAL_ADMIN_BANNERS: AdminBanner[] = [];
+export const INITIAL_ADMIN_OFFERS: AdminOffer[] = [];
