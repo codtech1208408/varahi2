@@ -99,6 +99,67 @@ export const CheckoutPage: React.FC = () => {
 
   const selectedAddress = displayAddresses.find((a) => a.id === selectedAddressId) || displayAddresses[0];
 
+  const [isLocating, setIsLocating] = useState(false);
+
+  const handleLocateMe = () => {
+    if (!navigator.geolocation) {
+      showToast('Geolocation is not supported by your browser', 'error');
+      return;
+    }
+    setIsLocating(true);
+    showToast('Detecting your current location...', 'info');
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&addressdetails=1`
+          );
+          const nomData = await res.json();
+          const addrObj = nomData?.address || {};
+          const detailedParts = [
+            addrObj.house_number,
+            addrObj.road,
+            addrObj.neighbourhood || addrObj.residential,
+            addrObj.suburb || addrObj.city_district,
+            addrObj.city || addrObj.town || addrObj.village,
+            addrObj.state,
+            addrObj.postcode,
+          ].filter(Boolean);
+
+          const fullAddress =
+            detailedParts.length >= 3
+              ? detailedParts.join(', ')
+              : nomData?.display_name || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+
+          const city = addrObj.city || addrObj.town || addrObj.village || newAddr.city;
+          const state = addrObj.state || newAddr.state;
+          const pincode = addrObj.postcode || newAddr.pincode;
+
+          localStorage.setItem('varahi_detected_address', fullAddress);
+          setNewAddr((prev) => ({
+            ...prev,
+            line1: fullAddress,
+            city,
+            state,
+            pincode,
+          }));
+          setShowNewAddress(true);
+          showToast(`Location detected: ${fullAddress}`, 'success');
+        } catch {
+          showToast('Could not fetch address for your location', 'error');
+        } finally {
+          setIsLocating(false);
+        }
+      },
+      () => {
+        setIsLocating(false);
+        showToast('Location permission denied. Please allow GPS access.', 'error');
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  };
+
   const handleSaveNewAddress = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newAddr.fullName || !newAddr.phone || !newAddr.line1 || !newAddr.pincode) {
@@ -215,17 +276,34 @@ export const CheckoutPage: React.FC = () => {
         <div className="lg:col-span-8 space-y-5">
           {/* STEP 1: ADDRESS */}
           <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
                 <MapPin className="w-5 h-5 text-brand-700" /> 1. Select Delivery Address
               </h2>
-              <button
-                type="button"
-                onClick={() => setShowNewAddress((v) => !v)}
-                className="inline-flex items-center gap-1 text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 px-3 py-1.5 rounded-xl"
-              >
-                <Plus className="w-3.5 h-3.5" /> Add New Address
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleLocateMe}
+                  disabled={isLocating}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-xl disabled:opacity-60"
+                >
+                  <MapPin className="w-3.5 h-3.5" /> {isLocating ? 'Locating...' : 'Locate Me'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowNewAddress(true)}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl"
+                >
+                  Change Address
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowNewAddress((v) => !v)}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 px-3 py-1.5 rounded-xl"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add New Address
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
