@@ -70,14 +70,11 @@ export const Footer: React.FC = () => {
           </p>
           <div className="flex items-center gap-2.5 pt-1">
             {[
-              { icon: Facebook, label: 'Facebook', href: '' },
               {
                 icon: Instagram,
                 label: 'Instagram',
                 href: 'https://www.instagram.com/vaarahiprivatelimitedofficial?bqrl=YWd2amJsYXpnZnN0',
               },
-              { icon: Twitter, label: 'Twitter', href: '' },
-              { icon: Youtube, label: 'YouTube', href: '' },
             ].map((social) => (
               <a
                 key={social.label}
