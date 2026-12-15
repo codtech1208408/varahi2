@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { VarahiLogo } from '../components/common/VarahiLogo';
 import { useStore } from '../context/StoreContext';
+import { requestRiderFcmToken } from '../lib/firebase';
 import { MapboxMap } from '../components/MapboxMap';
 import { RiderExtraModules } from './rider/RiderModules';
 
@@ -138,6 +139,26 @@ export const PartnerRiderPage: React.FC = () => {
     window.addEventListener('pointerdown', unlock, { once: true });
     return () => window.removeEventListener('pointerdown', unlock);
   }, []);
+
+  useEffect(() => {
+    if (!online) return;
+    requestRiderFcmToken().then(async (token) => {
+      if (!token) return;
+      try {
+        const res = await fetch('/api/v1/store/varahi_rider_fcm_tokens').then((r) => r.json());
+        const existing: string[] = Array.isArray(res?.value) ? res.value : [];
+        if (!existing.includes(token)) {
+          await fetch('/api/v1/store/varahi_rider_fcm_tokens', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ value: [...existing, token] }),
+          });
+        }
+      } catch {
+        // ignore
+      }
+    });
+  }, [online]);
 
   useEffect(() => {
     if (!online || readyCount === 0) return;
