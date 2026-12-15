@@ -195,11 +195,37 @@ export const HomePage: React.FC = () => {
       .catch(() => {});
   }, []);
 
+  const [adminBannersState, setAdminBannersState] = useState<Array<{
+    id: string;
+    title: string;
+    image: string;
+    redirectLink: string;
+    displayOrder: number;
+    enabled: boolean;
+  }> | null>(null);
+
+  useEffect(() => {
+    fetch('/api/v1/store/varahi_admin_banners')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value)) {
+          setAdminBannersState(res.value);
+          try {
+            localStorage.setItem('varahi_admin_banners', JSON.stringify(res.value));
+          } catch {
+            // ignore quota errors
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const liveSlides = (() => {
     try {
       const raw = localStorage.getItem('varahi_admin_banners');
-      if (!raw) return [];
-      const adminBanners = JSON.parse(raw) as Array<{
+      const parsed = adminBannersState ?? (raw ? JSON.parse(raw) : null);
+      if (!parsed) return [];
+      const adminBanners = parsed as Array<{
         id: string;
         title: string;
         image: string;
