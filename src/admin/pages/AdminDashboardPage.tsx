@@ -33,42 +33,44 @@ export const AdminDashboardPage: React.FC = () => {
   const [customEnd, setCustomEnd] = useState('2026-12-03');
   const [chartPeriod, setChartPeriod] = useState<'Weekly' | 'Monthly'>('Monthly');
 
-  const mult = RANGE_MULTIPLIER[dateRange];
-  const baseSales = 158400;
-  const totalSales = Math.round(baseSales * mult);
+  const totalSales = orders.reduce(
+    (sum, o) => sum + (Number((o as { total?: number; totalAmount?: number }).total ?? (o as { totalAmount?: number }).totalAmount) || 0),
+    0
+  );
   const totalRevenue = Math.round(totalSales * 0.11);
-  const totalOrdersCount = Math.round(orders.length * 24 * (mult / 24 + 0.15)) + orders.length;
+  const totalOrdersCount = orders.length;
   const pendingOrders = orders.filter((o) =>
     ['New', 'Pending', 'Accepted', 'Processing', 'Ready for Pickup', 'Assigned', 'Picked Up', 'On the Way'].includes(o.status)
   ).length;
-  const completedOrders = orders.filter((o) => o.status === 'Delivered').length + Math.round(112 * (mult / 24));
-  const cancelledOrders = orders.filter((o) => o.status === 'Cancelled').length + Math.round(8 * (mult / 24));
+  const completedOrders = orders.filter((o) => o.status === 'Delivered').length;
+  const cancelledOrders = orders.filter((o) => o.status === 'Cancelled').length;
 
+  const formatShort = (v: number) => (v >= 100000 ? `₹${(v / 100000).toFixed(1)}L` : `₹${v.toLocaleString('en-IN')}`);
   const salesSeries =
     chartPeriod === 'Monthly'
       ? [
-          { label: 'Jul', value: 2450000, display: '₹24.5L' },
-          { label: 'Aug', value: 2790000, display: '₹27.9L' },
-          { label: 'Sep', value: 3120000, display: '₹31.2L' },
-          { label: 'Oct', value: 3580000, display: '₹35.8L' },
-          { label: 'Nov', value: 3420000, display: '₹34.2L' },
-          { label: 'Dec', value: 3801600, display: '₹38.0L' },
+          { label: 'Jul', value: 0, display: '₹0' },
+          { label: 'Aug', value: 0, display: '₹0' },
+          { label: 'Sep', value: 0, display: '₹0' },
+          { label: 'Oct', value: 0, display: '₹0' },
+          { label: 'Nov', value: 0, display: '₹0' },
+          { label: 'Dec', value: totalSales, display: formatShort(totalSales) },
         ]
       : [
-          { label: 'Mon', value: 142000, display: '₹1.4L' },
-          { label: 'Tue', value: 168000, display: '₹1.7L' },
-          { label: 'Wed', value: 155000, display: '₹1.6L' },
-          { label: 'Thu', value: 194000, display: '₹1.9L' },
-          { label: 'Fri', value: 226000, display: '₹2.3L' },
-          { label: 'Sat', value: 278000, display: '₹2.8L' },
-          { label: 'Sun', value: 261000, display: '₹2.6L' },
+          { label: 'Mon', value: 0, display: '₹0' },
+          { label: 'Tue', value: 0, display: '₹0' },
+          { label: 'Wed', value: 0, display: '₹0' },
+          { label: 'Thu', value: 0, display: '₹0' },
+          { label: 'Fri', value: 0, display: '₹0' },
+          { label: 'Sat', value: 0, display: '₹0' },
+          { label: 'Sun', value: totalSales, display: formatShort(totalSales) },
         ];
 
   const categorySales = [
-    { name: 'Electronics', pct: 42, amount: '₹14.8L', color: 'bg-brand-700' },
-    { name: 'Grocery', pct: 26, amount: '₹8.9L', color: 'bg-emerald-600' },
-    { name: 'Food & Restaurants', pct: 19, amount: '₹7.4L', color: 'bg-gold-500' },
-    { name: 'Automobiles', pct: 13, amount: '₹6.8L', color: 'bg-sky-600' },
+    { name: 'Electronics', pct: totalSales > 0 ? 100 : 0, amount: formatShort(totalSales), color: 'bg-brand-700' },
+    { name: 'Grocery', pct: 0, amount: '₹0', color: 'bg-emerald-600' },
+    { name: 'Food & Restaurants', pct: 0, amount: '₹0', color: 'bg-gold-500' },
+    { name: 'Automobiles', pct: 0, amount: '₹0', color: 'bg-sky-600' },
   ];
 
   const pendingApprovals = [
