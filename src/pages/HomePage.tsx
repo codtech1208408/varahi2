@@ -198,7 +198,7 @@ export const HomePage: React.FC = () => {
   const liveSlides = (() => {
     try {
       const raw = localStorage.getItem('varahi_admin_banners');
-      if (!raw) return HERO_SLIDES;
+      if (!raw) return [];
       const adminBanners = JSON.parse(raw) as Array<{
         id: string;
         title: string;
@@ -207,11 +207,11 @@ export const HomePage: React.FC = () => {
         displayOrder: number;
         enabled: boolean;
       }>;
-      if (!Array.isArray(adminBanners)) return HERO_SLIDES;
+      if (!Array.isArray(adminBanners)) return [];
       const enabled = adminBanners
         .filter((b) => b.enabled !== false)
         .sort((a, b) => (a.displayOrder || 1) - (b.displayOrder || 1));
-      if (enabled.length === 0) return HERO_SLIDES;
+      if (enabled.length === 0) return [];
       const baseMap = new Map(HERO_SLIDES.map((s, idx) => [`BNR-${idx + 1}`, s]));
       return enabled.map((b) => {
         const matched = baseMap.get(b.id);
