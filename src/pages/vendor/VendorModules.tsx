@@ -73,38 +73,46 @@ export const VendorExtraModules: React.FC<Props> = ({
   const [invSearch, setInvSearch] = useState('');
   const [invStockFilter, setInvStockFilter] = useState<'all' | 'in_stock' | 'low' | 'out'>('all');
   const [subTab, setSubTab] = useState('');
-  const [offers, setOffers] = useState<Array<{ id: string; title: string; type: string; value: number; minOrder: number; active: boolean }>>(() => {
-    try {
-      const raw = localStorage.getItem('varahi_vendor_offers');
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [coupons, setCoupons] = useState<Array<{ id: string; code: string; type: string; value: number; minOrder: number; active: boolean }>>(() => {
-    try {
-      const raw = localStorage.getItem('varahi_vendor_coupons');
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [offers, setOffers] = useState<Array<{ id: string; title: string; type: string; value: number; minOrder: number; active: boolean }>>([]);
+  const [coupons, setCoupons] = useState<Array<{ id: string; code: string; type: string; value: number; minOrder: number; active: boolean }>>([]);
+  const [offersLoaded, setOffersLoaded] = useState(false);
+  const [couponsLoaded, setCouponsLoaded] = useState(false);
 
   React.useEffect(() => {
-    try {
-      localStorage.setItem('varahi_vendor_offers', JSON.stringify(offers));
-    } catch {
-      // ignore
-    }
-  }, [offers]);
+    fetch('/api/v1/store/varahi_vendor_offers')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value)) setOffers(res.value);
+      })
+      .catch(() => {})
+      .finally(() => setOffersLoaded(true));
+
+    fetch('/api/v1/store/varahi_vendor_coupons')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value)) setCoupons(res.value);
+      })
+      .catch(() => {})
+      .finally(() => setCouponsLoaded(true));
+  }, []);
 
   React.useEffect(() => {
-    try {
-      localStorage.setItem('varahi_vendor_coupons', JSON.stringify(coupons));
-    } catch {
-      // ignore
-    }
-  }, [coupons]);
+    if (!offersLoaded) return;
+    fetch('/api/v1/store/varahi_vendor_offers', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ value: offers }),
+    }).catch(() => {});
+  }, [offers, offersLoaded]);
+
+  React.useEffect(() => {
+    if (!couponsLoaded) return;
+    fetch('/api/v1/store/varahi_vendor_coupons', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ value: coupons }),
+    }).catch(() => {});
+  }, [coupons, couponsLoaded]);
   const [newOfferTitle, setNewOfferTitle] = useState('');
   const [newCouponCode, setNewCouponCode] = useState('');
   const [ticketText, setTicketText] = useState('');
