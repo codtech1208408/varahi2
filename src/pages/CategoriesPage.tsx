@@ -21,24 +21,40 @@ export const CategoriesPage: React.FC = () => {
       })
       .catch(() => {});
 
+    const mapVendors = (list: Array<{ id: string; storeName?: string; name?: string; category?: string; city?: string; location?: string; logo?: string; rating?: number; deliveryTime?: string; status?: string; approvalStatus?: string }>) =>
+      list
+        .filter((v) => v.status !== 'Suspended' && v.approvalStatus !== 'Rejected')
+        .map((v) => ({
+          id: v.id,
+          name: v.storeName || v.name || 'Vendor',
+          category: (v.category || 'electronics').toLowerCase() as (typeof VENDORS)[number]['category'],
+          location: v.city || v.location || 'India',
+          logo: v.logo || 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=400&q=80',
+          rating: v.rating || 4.8,
+          reviewCount: 0,
+          verified: true,
+          deliveryTime: v.deliveryTime || 'Same-day dispatch',
+          joinedYear: 2025,
+          responseTime: '< 1 hour',
+        }));
+
+    try {
+      const localRaw = localStorage.getItem('varahi_admin_vendors');
+      if (localRaw) {
+        const localList = JSON.parse(localRaw);
+        if (Array.isArray(localList) && localList.length > 0) {
+          setVendors(mapVendors(localList));
+        }
+      }
+    } catch {
+      // ignore
+    }
+
     fetch('/api/v1/store/varahi_admin_vendors')
       .then((r) => r.json())
       .then((res) => {
-        if (res?.ok && Array.isArray(res.value)) {
-          const mapped = res.value
-            .filter((v: { status?: string; approvalStatus?: string }) => v.status !== 'Suspended' && v.approvalStatus !== 'Rejected')
-            .map((v: { id: string; storeName?: string; name?: string; category?: string; city?: string; location?: string; logo?: string; rating?: number; deliveryTime?: string }) => ({
-              id: v.id,
-              name: v.storeName || v.name || 'Vendor',
-              category: (v.category || 'electronics').toLowerCase(),
-              location: v.city || v.location || 'India',
-              logo: v.logo || 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=400&q=80',
-              rating: v.rating || 4.8,
-              reviewCount: 0,
-              verified: true,
-              deliveryTime: v.deliveryTime || 'Same-day dispatch',
-            }));
-          setVendors(mapped);
+        if (res?.ok && Array.isArray(res.value) && res.value.length > 0) {
+          setVendors(mapVendors(res.value));
         }
       })
       .catch(() => {});
