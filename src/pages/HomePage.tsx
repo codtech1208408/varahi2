@@ -428,12 +428,11 @@ export const HomePage: React.FC = () => {
           {/* Main Banner Slider */}
           {slide && (
           <div
-            className={`lg:col-span-8 relative rounded-3xl overflow-hidden bg-gradient-to-br ${slide.gradient} text-white shadow-xl min-h-[360px] sm:min-h-[410px] flex items-center`}
+            className="lg:col-span-8 relative rounded-3xl overflow-hidden bg-slate-900 text-white shadow-xl min-h-[360px] sm:min-h-[410px] flex items-center"
           >
-            <div className="absolute inset-0 opacity-20">
+            <div className="absolute inset-0">
               <SmartImage src={slide.image} alt={slide.title} className="w-full h-full object-cover" />
             </div>
-            <div className="absolute inset-0 bg-gradient-to-r from-brand-950/90 via-brand-900/75 to-transparent" />
 
             <div className="relative z-10 p-6 sm:p-10 max-w-xl space-y-4">
               <span className="inline-flex items-center gap-1.5 bg-gold-400 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full tracking-wide">
