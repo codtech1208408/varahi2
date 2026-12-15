@@ -196,7 +196,7 @@ export const Header: React.FC = () => {
                     Deliver to
                   </div>
                   <div className="text-xs font-bold text-slate-900 truncate mt-0.5 max-w-[180px]">
-                    {localStorage.getItem('varahi_detected_address') || selectedLocation.city}
+                    {detectedAddress || selectedLocation.city}
                   </div>
                 </div>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-500 shrink-0" />
@@ -711,27 +711,14 @@ export const Header: React.FC = () => {
                       showToast('Could not fetch address from Mapbox', 'error');
                     }
                   },
-                  async () => {
-                    try {
-                      const ipRes = await fetch('https://ipwho.is/').then((r) => r.json());
-                      if (ipRes?.success) {
-                        const fullAddress = [ipRes.city, ipRes.region, ipRes.postal].filter(Boolean).join(', ');
-                        setSelectedLocation({
-                          city: ipRes.city || 'Hyderabad',
-                          area: `${ipRes.region || ''} • ${ipRes.postal || '500001'}`,
-                          eta: '15–25 mins',
-                        });
-                        localStorage.setItem('varahi_detected_address', fullAddress);
-                        setDetectedAddress(fullAddress);
-                        showToast(`Location set: ${fullAddress}`, 'success');
-                        return;
-                      }
-                    } catch {
-                      // ignore
+                  (err) => {
+                    if (err?.code === 1) {
+                      showToast('Location permission is blocked. Click the lock/tune icon in your browser address bar and set Location to Allow.', 'error');
+                    } else {
+                      showToast('Could not get exact GPS location. Please try again.', 'error');
                     }
-                    showToast('Location permission denied. Please allow GPS access.', 'error');
                   },
-                  { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+                  { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
                 );
               }}
               className="w-full mb-4 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-brand-700 text-sm font-bold transition-colors"
