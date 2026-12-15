@@ -160,7 +160,7 @@ export const PartnerRiderPage: React.FC = () => {
       });
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance('Dear rider, you received an order');
+        const utter = new SpeechSynthesisUtterance('Dear Rider, you have received an order');
         utter.rate = 1;
         utter.pitch = 1;
         utter.volume = 1;
