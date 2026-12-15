@@ -254,7 +254,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
         return [...prev, { ...item, id, quantity: qty }];
       });
-      showToast(`Added "${item.name}" to cart`);
     },
     [showToast]
   );
