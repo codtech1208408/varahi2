@@ -612,40 +612,6 @@ export const Header: React.FC = () => {
                 showToast('Detecting your current location...', 'info');
                 navigator.geolocation.getCurrentPosition(
                   async (pos) => {
-                    const [detectedAddress, setDetectedAddress] = useState(
-    () => (typeof window !== 'undefined' ? localStorage.getItem('varahi_detected_address') || '' : '')
-  );
-  const [navLinks, setNavLinks] = useState(BASE_NAV_LINKS);
-  const [topBannerText, setTopBannerText] = useState(
-    'Mega Shopping Sale: Up to 70% OFF + Free Delivery on orders above ₹499 • Use code VARAHI50'
-  );
-
-  useEffect(() => {
-    fetch('/api/v1/store/varahi_top_banner')
-      .then((r) => r.json())
-      .then((res) => {
-        if (res?.ok && typeof res.value === 'string' && res.value.trim()) {
-          setTopBannerText(res.value);
-        }
-      })
-      .catch(() => {});
-    fetch('/api/v1/store/varahi_admin_categories')
-      .then((r) => r.json())
-      .then((res) => {
-        if (res?.ok && Array.isArray(res.value)) {
-          const catLinks = res.value
-            .filter((c: { enabled?: boolean }) => c.enabled !== false)
-            .map((c: { shortName?: string; name?: string; slug?: string }) => ({
-              label: c.shortName || c.name || '',
-              to: c.slug === 'recharge-bills' ? '/recharge-bills' : `/category/${c.slug}`,
-            }))
-            .filter((c: { label: string }) => c.label);
-          setNavLinks([...BASE_NAV_LINKS, ...catLinks]);
-        }
-      })
-      .catch(() => {});
-  }, []);
-
   const { latitude, longitude } = pos.coords;
                     const mapLink = `https://www.google.com/maps?q=${latitude},${longitude}`;
                     try {
