@@ -316,7 +316,7 @@ export const PartnerVendorPage: React.FC = () => {
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div className="flex items-center gap-2">
-              <VarahiLogo size="md" />
+              <VarahiLogo size="sm" />
               <span className="text-xs sm:text-sm font-bold text-slate-500">Partner</span>
             </div>
           </div>
