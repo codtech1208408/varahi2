@@ -291,17 +291,10 @@ export const CheckoutPage: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setShowNewAddress(true)}
+                  onClick={() => setShowNewAddress((v) => !v)}
                   className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl"
                 >
                   Change Address
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowNewAddress((v) => !v)}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 px-3 py-1.5 rounded-xl"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Add New Address
                 </button>
               </div>
             </div>
