@@ -712,11 +712,30 @@ export const Header: React.FC = () => {
                       showToast('Could not fetch address from Mapbox', 'error');
                     }
                   },
-                  (err) => {
+                  async (err) => {
+                    try {
+                      const ipRes = await fetch('https://ipwho.is/').then((r) => r.json());
+                      if (ipRes?.success) {
+                        const fullAddress = [ipRes.city, ipRes.region, ipRes.postal].filter(Boolean).join(', ');
+                        setSelectedLocation({
+                          city: ipRes.city || 'Hyderabad',
+                          area: `${ipRes.region || ''} • ${ipRes.postal || '500001'}`,
+                          eta: '15–25 mins',
+                        });
+                        localStorage.setItem('varahi_detected_address', fullAddress);
+                        setDetectedAddress(fullAddress);
+                        setLocationModalOpen(false);
+                        showToast(`Location set: ${fullAddress}`, 'success');
+                        return;
+                      }
+                    } catch {
+                      // ignore
+                    }
+                    setLocationModalOpen(false);
                     if (err?.code === 1) {
-                      showToast('Location permission is blocked. Click the lock/tune icon in your browser address bar and set Location to Allow.', 'error');
+                      showToast('Location permission is blocked. Click the location icon in your browser address bar and set Location to Allow.', 'error');
                     } else {
-                      showToast('Could not get exact GPS location. Please try again.', 'error');
+                      showToast('Could not get GPS location. Please try again.', 'error');
                     }
                   },
                   { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
