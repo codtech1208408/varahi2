@@ -190,7 +190,9 @@ export const Footer: React.FC = () => {
           <div className="space-y-3 text-sm text-brand-200">
             <div className="flex items-start gap-2.5">
               <MapPin className="w-4 h-4 text-gold-400 mt-0.5 shrink-0" />
-              <span>VARAHI Commerce Towers, MG Road, Thrissur, Kerala 680001</span>
+              <span>
+                Door No :- 9-155/C, Old bustand, Near by Panchayathi office, Tekkali (Village / Mandal / Post), SRIKAKULAM (Dist), Andhra Pradesh - 532201
+              </span>
             </div>
             <div className="flex items-center gap-2.5">
               <Phone className="w-4 h-4 text-gold-400 shrink-0" />
