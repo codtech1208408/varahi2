@@ -27,18 +27,33 @@ import { DELIVERY_LOCATIONS, VENDORS } from '../../data/vendors';
 import { PRODUCTS } from '../../data/products';
 import { RESTAURANTS } from '../../data/restaurants';
 
-const NAV_LINKS = [
+const BASE_NAV_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'All Categories', to: '/categories' },
-  { label: 'Electronics', to: '/category/electronics' },
-  { label: 'Grocery', to: '/category/grocery' },
-  { label: 'Automobiles', to: '/category/automobiles' },
-  { label: 'Food & Restaurants', to: '/category/food' },
-  { label: 'Recharge & Bills', to: '/recharge-bills' },
 ];
 
 export const Header: React.FC = () => {
   const navigate = useNavigate();
+  const [navLinks, setNavLinks] = useState(BASE_NAV_LINKS);
+
+  useEffect(() => {
+    fetch('/api/v1/store/varahi_admin_categories')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value)) {
+          const catLinks = res.value
+            .filter((c: { enabled?: boolean }) => c.enabled !== false)
+            .map((c: { shortName?: string; name?: string; slug?: string }) => ({
+              label: c.shortName || c.name || '',
+              to: c.slug === 'recharge-bills' ? '/recharge-bills' : `/category/${c.slug}`,
+            }))
+            .filter((c: { label: string }) => c.label);
+          setNavLinks([...BASE_NAV_LINKS, ...catLinks]);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const {
     user,
     isAuthenticated,
@@ -474,7 +489,7 @@ export const Header: React.FC = () => {
         {/* Desktop Category Navigation Bar */}
         <nav className="hidden lg:block border-t border-slate-100 bg-white">
           <div className="w-full px-6 lg:px-8 flex items-center gap-1 overflow-x-auto no-scrollbar">
-            {NAV_LINKS.map((item) => (
+            {navLinks.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -514,7 +529,7 @@ export const Header: React.FC = () => {
             </div>
 
             <div className="p-3 space-y-1 flex-1">
-              {NAV_LINKS.map((item) => (
+              {navLinks.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
@@ -586,7 +601,27 @@ export const Header: React.FC = () => {
                 showToast('Detecting your current location...', 'info');
                 navigator.geolocation.getCurrentPosition(
                   async (pos) => {
-                    const { latitude, longitude } = pos.coords;
+                    const [navLinks, setNavLinks] = useState(BASE_NAV_LINKS);
+
+  useEffect(() => {
+    fetch('/api/v1/store/varahi_admin_categories')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value)) {
+          const catLinks = res.value
+            .filter((c: { enabled?: boolean }) => c.enabled !== false)
+            .map((c: { shortName?: string; name?: string; slug?: string }) => ({
+              label: c.shortName || c.name || '',
+              to: c.slug === 'recharge-bills' ? '/recharge-bills' : `/category/${c.slug}`,
+            }))
+            .filter((c: { label: string }) => c.label);
+          setNavLinks([...BASE_NAV_LINKS, ...catLinks]);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const { latitude, longitude } = pos.coords;
                     const mapLink = `https://www.google.com/maps?q=${latitude},${longitude}`;
                     try {
                       const [nomRes, mbRes] = await Promise.allSettled([

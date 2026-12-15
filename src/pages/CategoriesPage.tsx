@@ -7,6 +7,7 @@ import { SmartImage } from '../components/common/SmartImage';
 
 export const CategoriesPage: React.FC = () => {
   const [categories, setCategories] = useState<typeof CATEGORIES>([]);
+  const [vendors, setVendors] = useState<typeof VENDORS>([]);
 
   useEffect(() => {
     fetch('/api/v1/store/varahi_admin_categories')
@@ -16,6 +17,28 @@ export const CategoriesPage: React.FC = () => {
           setCategories(
             res.value.filter((c: { enabled?: boolean }) => c.enabled !== false)
           );
+        }
+      })
+      .catch(() => {});
+
+    fetch('/api/v1/store/varahi_admin_vendors')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value)) {
+          const mapped = res.value
+            .filter((v: { status?: string; approvalStatus?: string }) => v.status !== 'Suspended' && v.approvalStatus !== 'Rejected')
+            .map((v: { id: string; storeName?: string; name?: string; category?: string; city?: string; location?: string; logo?: string; rating?: number; deliveryTime?: string }) => ({
+              id: v.id,
+              name: v.storeName || v.name || 'Vendor',
+              category: (v.category || 'electronics').toLowerCase(),
+              location: v.city || v.location || 'India',
+              logo: v.logo || 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=400&q=80',
+              rating: v.rating || 4.8,
+              reviewCount: 0,
+              verified: true,
+              deliveryTime: v.deliveryTime || 'Same-day dispatch',
+            }));
+          setVendors(mapped);
         }
       })
       .catch(() => {});
@@ -96,7 +119,7 @@ export const CategoriesPage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {VENDORS.map((vendor) => (
+          {vendors.map((vendor) => (
             <Link
               key={vendor.id}
               to={`/category/${vendor.category}`}
