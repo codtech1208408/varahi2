@@ -5,7 +5,10 @@ import { AdminRechargeTx, RechargeOperator } from '../types';
 import { DataTable, StatusBadge, SubTabBar, StatCard, ModalDialog, ColumnDef } from '../components/AdminUI';
 
 export const AdminRechargePage: React.FC = () => {
-  const { rechargeTxs, operators, setOperators, settings, setSettings, notify } = useAdmin();
+  const { rechargeTxs: rawRechargeTxs, operators, setOperators, settings, setSettings, notify } = useAdmin();
+  const rechargeTxs = rawRechargeTxs.filter(
+    (t) => !['TXN982341', 'TXN982330', 'TXN982315', 'TXN982290'].includes(t.id)
+  );
   const [tab, setTab] = useState<'transactions' | 'operators' | 'commissions'>('transactions');
   const [statusFilter, setStatusFilter] = useState('All');
   const [opModal, setOpModal] = useState(false);
