@@ -1345,26 +1345,14 @@ export const PartnerVendorPage: React.FC = () => {
                 <div className="pt-2 border-t border-slate-100">
                   <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Approved Categories</p>
                   <div className="flex flex-wrap gap-2">
-                    {String(activeVendor.category || '')
-                      .split(',')
-                      .map((c) => c.trim())
-                      .filter(Boolean)
-                      .filter((cat) =>
-                        allAdminCategories.length === 0 ||
-                        allAdminCategories.some(
-                          (ac) =>
-                            ac.slug.toLowerCase() === cat.toLowerCase() ||
-                            ac.name.toLowerCase() === cat.toLowerCase()
-                        )
-                      )
-                      .map((cat) => (
-                        <span
-                          key={cat}
-                          className="px-3 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-800 border border-brand-200 capitalize"
-                        >
-                          {cat.replace(/-/g, ' ')}
-                        </span>
-                      ))}
+                    {vendorAllowedCategories.map((cat) => (
+                      <span
+                        key={cat}
+                        className="px-3 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-800 border border-brand-200 capitalize"
+                      >
+                        {cat.replace(/-/g, ' ')}
+                      </span>
+                    ))}
                   </div>
                 </div>
                 <div className="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
