@@ -434,9 +434,34 @@ export const VendorExtraModules: React.FC<Props> = ({
               </button>
             </div>
             {offers.map((o) => (
-              <div key={o.id} className="border border-slate-100 rounded-2xl p-3.5 flex justify-between items-center text-sm">
+              <div key={o.id} className="border border-slate-100 rounded-2xl p-3.5 flex justify-between items-center text-sm gap-2">
                 <span className="font-bold text-slate-900">{o.title}</span>
-                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Active</span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Active</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = window.prompt('Edit Offer Title', o.title);
+                      if (next && next.trim()) {
+                        setOffers((p) => p.map((x) => (x.id === o.id ? { ...x, title: next.trim() } : x)));
+                        showToast('Offer updated!', 'success');
+                      }
+                    }}
+                    className="text-xs font-bold text-brand-700 hover:underline px-2 py-1"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOffers((p) => p.filter((x) => x.id !== o.id));
+                      showToast('Offer deleted', 'info');
+                    }}
+                    className="text-xs font-bold text-rose-600 hover:underline px-2 py-1"
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -463,9 +488,41 @@ export const VendorExtraModules: React.FC<Props> = ({
               </button>
             </div>
             {coupons.map((c) => (
-              <div key={c.id} className="border border-slate-100 rounded-2xl p-3.5 flex justify-between items-center text-sm">
+              <div key={c.id} className="border border-slate-100 rounded-2xl p-3.5 flex justify-between items-center text-sm gap-2">
                 <span className="font-extrabold text-brand-800">{c.code}</span>
-                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">₹{c.value} OFF</span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">₹{c.value} OFF</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextCode = window.prompt('Edit Coupon Code', c.code);
+                      if (!nextCode || !nextCode.trim()) return;
+                      const nextVal = window.prompt('Edit Discount Amount (₹)', String(c.value));
+                      const numVal = nextVal ? Number(nextVal) : c.value;
+                      setCoupons((p) =>
+                        p.map((x) =>
+                          x.id === c.id
+                            ? { ...x, code: nextCode.trim().toUpperCase(), value: Number.isFinite(numVal) && numVal > 0 ? numVal : x.value }
+                            : x
+                        )
+                      );
+                      showToast('Coupon updated!', 'success');
+                    }}
+                    className="text-xs font-bold text-brand-700 hover:underline px-2 py-1"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCoupons((p) => p.filter((x) => x.id !== c.id));
+                      showToast('Coupon deleted', 'info');
+                    }}
+                    className="text-xs font-bold text-rose-600 hover:underline px-2 py-1"
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
             ))}
           </div>
