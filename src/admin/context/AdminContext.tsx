@@ -198,6 +198,28 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [payouts, setPayouts] = usePersistedAdminState('payouts', INITIAL_ADMIN_PAYOUTS);
   const [refunds, setRefunds] = usePersistedAdminState('refunds', INITIAL_ADMIN_REFUNDS);
   const [banners, setBanners] = usePersistedAdminState('banners', INITIAL_ADMIN_BANNERS);
+  const [bannersLoaded, setBannersLoaded] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/v1/store/varahi_admin_banners')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value)) {
+          setBanners(res.value);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setBannersLoaded(true));
+  }, []);
+
+  useEffect(() => {
+    if (!bannersLoaded) return;
+    fetch('/api/v1/store/varahi_admin_banners', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ value: banners }),
+    }).catch(() => {});
+  }, [banners, bannersLoaded]);
   const [offers, setOffers] = usePersistedAdminState('offers', INITIAL_ADMIN_OFFERS);
   const [coupons, setCoupons] = usePersistedAdminState('coupons', INITIAL_ADMIN_COUPONS);
   const [operators, setOperators] = usePersistedAdminState('operators', INITIAL_RECHARGE_OPERATORS);
