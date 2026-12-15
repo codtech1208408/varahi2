@@ -21,74 +21,7 @@ import {
 import { CATEGORIES } from '../../data/categories';
 import { PRODUCTS } from '../../data/products';
 
-export const INITIAL_ADMIN_CUSTOMERS: AdminCustomer[] = [
-  {
-    id: 'CUST-1001',
-    name: 'Arjun Menon',
-    email: 'arjun.menon@varahi.in',
-    phone: '+91 98470 55120',
-    registeredDate: '12 Jan 2025',
-    totalOrders: 24,
-    totalSpent: 48920,
-    status: 'Active',
-    city: 'Thrissur, Kerala',
-  },
-  {
-    id: 'CUST-1002',
-    name: 'Sneha Krishnan',
-    email: 'sneha.k@gmail.com',
-    phone: '+91 97450 22190',
-    registeredDate: '04 Mar 2025',
-    totalOrders: 15,
-    totalSpent: 21450,
-    status: 'Active',
-    city: 'Kochi, Kerala',
-  },
-  {
-    id: 'CUST-1003',
-    name: 'Karthik Nair',
-    email: 'karthik.nair@outlook.com',
-    phone: '+91 98951 77430',
-    registeredDate: '19 May 2025',
-    totalOrders: 9,
-    totalSpent: 64800,
-    status: 'Active',
-    city: 'Bengaluru, Karnataka',
-  },
-  {
-    id: 'CUST-1004',
-    name: 'Lakshmi Menon',
-    email: 'lakshmi.m@yahoo.com',
-    phone: '+91 94471 10294',
-    registeredDate: '28 Jul 2025',
-    totalOrders: 31,
-    totalSpent: 19300,
-    status: 'Active',
-    city: 'Thrissur, Kerala',
-  },
-  {
-    id: 'CUST-1005',
-    name: 'Rohan Varma',
-    email: 'rohan.varma@gmail.com',
-    phone: '+91 99610 44812',
-    registeredDate: '14 Oct 2025',
-    totalOrders: 4,
-    totalSpent: 5120,
-    status: 'Blocked',
-    city: 'Chennai, Tamil Nadu',
-  },
-  {
-    id: 'CUST-1006',
-    name: 'Ananya Pillai',
-    email: 'ananya.pillai@gmail.com',
-    phone: '+91 98462 88321',
-    registeredDate: '02 Nov 2026',
-    totalOrders: 11,
-    totalSpent: 16240,
-    status: 'Active',
-    city: 'Kochi, Kerala',
-  },
-];
+export const INITIAL_ADMIN_CUSTOMERS: AdminCustomer[] = [];
 
 export const INITIAL_ADMIN_VENDORS: AdminVendor[] = [
   {
@@ -318,97 +251,7 @@ export const INITIAL_ADMIN_PRODUCTS: AdminProduct[] = PRODUCTS.map((p, idx) => (
   image: p.images[0],
 }));
 
-export const INITIAL_ADMIN_ORDERS: AdminOrder[] = [
-  {
-    id: 'VH48291',
-    customerId: 'CUST-1001',
-    customerName: 'Arjun Menon',
-    customerPhone: '+91 98470 55120',
-    vendorId: 'VND50101',
-    vendorName: 'Spice Garden Kitchen',
-    riderId: 'RID10456',
-    riderName: 'Rahul Krishnan',
-    itemsSummary: 'Thalassery Chicken Dum Biryani × 1, Mango Lassi × 1',
-    amount: 338,
-    paymentMethod: 'UPI',
-    paymentStatus: 'Paid',
-    deliveryAddress: 'Kumar Residence, 14B Palace View, Chembukkavu, Thrissur',
-    pickupAddress: 'Spice Garden Kitchen, MG Road, Thrissur',
-    dateTime: '03 Dec 2026, 04:55 PM',
-    status: 'On the Way',
-    stageIndex: 4,
-  },
-  {
-    id: 'VH48299',
-    customerId: 'CUST-1002',
-    customerName: 'Sneha Krishnan',
-    customerPhone: '+91 97450 22190',
-    vendorId: 'VND10234',
-    vendorName: 'Varahi Electronics Hub',
-    itemsSummary: 'NovaPhone X5 5G (128 GB) × 1',
-    amount: 18999,
-    paymentMethod: 'Card',
-    paymentStatus: 'Paid',
-    deliveryAddress: 'Skyline Flats 8C, Edappally, Kochi',
-    pickupAddress: 'Varahi Electronics Hub, MG Road, Thrissur',
-    dateTime: '03 Dec 2026, 05:10 PM',
-    status: 'Ready for Pickup',
-    stageIndex: 2,
-  },
-  {
-    id: 'VH48304',
-    customerId: 'CUST-1004',
-    customerName: 'Lakshmi Menon',
-    customerPhone: '+91 94471 10294',
-    vendorId: 'VND20188',
-    vendorName: 'GreenBasket Fresh Mart',
-    itemsSummary: 'Aashirvaad Atta 5 kg × 2, Hass Avocados Combo × 1',
-    amount: 797,
-    paymentMethod: 'COD',
-    paymentStatus: 'Pending',
-    deliveryAddress: '12 Rosewood Villa, Thrissur',
-    pickupAddress: 'GreenBasket Fresh Mart, Chembukkavu, Thrissur',
-    dateTime: '03 Dec 2026, 05:22 PM',
-    status: 'New',
-    stageIndex: 0,
-  },
-  {
-    id: 'VH48270',
-    customerId: 'CUST-1003',
-    customerName: 'Karthik Nair',
-    customerPhone: '+91 98951 77430',
-    vendorId: 'VND30911',
-    vendorName: 'Apex Auto & Pitstop',
-    riderId: 'RID10219',
-    riderName: 'Vivek Das',
-    itemsSummary: 'Vortex Carbon-Shell Helmet × 1',
-    amount: 3299,
-    paymentMethod: 'NetBanking',
-    paymentStatus: 'Paid',
-    deliveryAddress: 'Indiranagar 100ft Rd, Bengaluru',
-    pickupAddress: 'Apex Auto & Pitstop, Poonkunnam, Thrissur',
-    dateTime: '02 Dec 2026, 02:15 PM',
-    status: 'Delivered',
-    stageIndex: 5,
-  },
-  {
-    id: 'VH48251',
-    customerId: 'CUST-1005',
-    customerName: 'Rohan Varma',
-    customerPhone: '+91 99610 44812',
-    vendorId: 'VND10234',
-    vendorName: 'Varahi Electronics Hub',
-    itemsSummary: 'SoundPulse Pro ANC Headphones × 1',
-    amount: 3499,
-    paymentMethod: 'UPI',
-    paymentStatus: 'Refunded',
-    deliveryAddress: 'Adyar, Chennai',
-    pickupAddress: 'Varahi Electronics Hub, Thrissur',
-    dateTime: '30 Nov 2026, 11:05 AM',
-    status: 'Cancelled',
-    stageIndex: 0,
-  },
-];
+export const INITIAL_ADMIN_ORDERS: AdminOrder[] = [];
 
 export const INITIAL_ADMIN_TRANSACTIONS: AdminTransaction[] = [
   {
@@ -530,32 +373,7 @@ export const INITIAL_ADMIN_REFUNDS: AdminRefund[] = [
   },
 ];
 
-export const INITIAL_ADMIN_BANNERS: AdminBanner[] = [
-  {
-    id: 'BNR-1',
-    title: 'Mega Shopping Sale — Up to 70% OFF',
-    image: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=900&q=80',
-    redirectLink: '/category/electronics',
-    displayOrder: 1,
-    enabled: true,
-  },
-  {
-    id: 'BNR-2',
-    title: 'Express Food Delivery in 25 Mins',
-    image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80',
-    redirectLink: '/category/food',
-    displayOrder: 2,
-    enabled: true,
-  },
-  {
-    id: 'BNR-3',
-    title: 'Zero-Fee Mobile Prepaid & Postpaid Recharge',
-    image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80',
-    redirectLink: '/recharge-bills',
-    displayOrder: 3,
-    enabled: true,
-  },
-];
+export const INITIAL_ADMIN_BANNERS: AdminBanner[] = [];
 
 export const INITIAL_ADMIN_OFFERS: AdminOffer[] = [
   {
@@ -698,42 +516,7 @@ export const INITIAL_NOTIFICATION_LOGS: AdminNotificationLog[] = [
   },
 ];
 
-export const INITIAL_SUPPORT_TICKETS: SupportTicket[] = [
-  {
-    id: 'TKT-2041',
-    requesterType: 'Customer',
-    requesterName: 'Rohan Varma',
-    subject: 'Refund status for cancelled order #VH48251',
-    description: 'Order was cancelled before dispatch, awaiting UPI refund.',
-    date: '02 Dec 2026',
-    priority: 'High',
-    status: 'Open',
-    assignedStaff: 'Priya S.',
-  },
-  {
-    id: 'TKT-2038',
-    requesterType: 'Vendor',
-    requesterName: 'Varahi Electronics Hub',
-    subject: 'Settlement payout #PO-V801 verification',
-    description: 'Please confirm NEFT release timing for ₹56,430.',
-    date: '03 Dec 2026',
-    priority: 'Medium',
-    status: 'In Progress',
-    assignedStaff: 'Vikram M.',
-  },
-  {
-    id: 'TKT-2031',
-    requesterType: 'Rider',
-    requesterName: 'Rahul Krishnan',
-    subject: 'Rain surge incentive adjustment',
-    description: '2 evening orders on 01 Dec missing ₹40 surge credit.',
-    date: '01 Dec 2026',
-    priority: 'Low',
-    status: 'Resolved',
-    assignedStaff: 'Anjali R.',
-    reply: '₹40 surge bonus credited to Rider Wallet.',
-  },
-];
+export const INITIAL_SUPPORT_TICKETS: SupportTicket[] = [];
 
 export const INITIAL_CMS_PAGES: CmsPageItem[] = [
   {
