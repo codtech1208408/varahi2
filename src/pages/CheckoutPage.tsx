@@ -66,12 +66,13 @@ export const CheckoutPage: React.FC = () => {
     label: 'Home' as 'Home' | 'Work' | 'Other',
     fullName: user?.name || '',
     phone: user?.phone || '',
-    line1: detectedAddress || selectedLocation?.area || '',
+    line1: '',
     line2: '',
-    city: selectedLocation?.city || 'Hyderabad',
+    city: '',
     state: '',
-    pincode: (selectedLocation?.area?.match(/\b\d{6}\b/) || [''])[0],
+    pincode: '',
   });
+  const [locationLink, setLocationLink] = useState('');
 
   const [couponCode, setCouponCode] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<Order['paymentMethod'] | ''>('');
@@ -136,7 +137,10 @@ export const CheckoutPage: React.FC = () => {
           const state = addrObj.state || newAddr.state;
           const pincode = addrObj.postcode || newAddr.pincode;
 
+          const mapLink = `https://www.google.com/maps?q=${latitude},${longitude}`;
           localStorage.setItem('varahi_detected_address', fullAddress);
+          localStorage.setItem('varahi_detected_map_link', mapLink);
+          setLocationLink(mapLink);
           setNewAddr((prev) => ({
             ...prev,
             line1: fullAddress,
@@ -364,6 +368,13 @@ export const CheckoutPage: React.FC = () => {
                     placeholder="House / Flat / Street *"
                     value={newAddr.line1}
                     onChange={(e) => setNewAddr({ ...newAddr, line1: e.target.value })}
+                    className="sm:col-span-2 border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-brand-600"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Current Location / Google Maps Link"
+                    value={locationLink}
+                    onChange={(e) => setLocationLink(e.target.value)}
                     className="sm:col-span-2 border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-brand-600"
                   />
                   <input
