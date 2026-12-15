@@ -34,6 +34,9 @@ const BASE_NAV_LINKS = [
 
 export const Header: React.FC = () => {
   const navigate = useNavigate();
+  const [detectedAddress, setDetectedAddress] = useState(
+    () => (typeof window !== 'undefined' ? localStorage.getItem('varahi_detected_address') || '' : '')
+  );
   const [navLinks, setNavLinks] = useState(BASE_NAV_LINKS);
   const [topBannerText, setTopBannerText] = useState(
     'Mega Shopping Sale: Up to 70% OFF + Free Delivery on orders above ₹499 • Use code VARAHI50'
@@ -609,7 +612,10 @@ export const Header: React.FC = () => {
                 showToast('Detecting your current location...', 'info');
                 navigator.geolocation.getCurrentPosition(
                   async (pos) => {
-                    const [navLinks, setNavLinks] = useState(BASE_NAV_LINKS);
+                    const [detectedAddress, setDetectedAddress] = useState(
+    () => (typeof window !== 'undefined' ? localStorage.getItem('varahi_detected_address') || '' : '')
+  );
+  const [navLinks, setNavLinks] = useState(BASE_NAV_LINKS);
   const [topBannerText, setTopBannerText] = useState(
     'Mega Shopping Sale: Up to 70% OFF + Free Delivery on orders above ₹499 • Use code VARAHI50'
   );
@@ -699,12 +705,30 @@ export const Header: React.FC = () => {
                       });
                       localStorage.setItem('varahi_detected_address', fullAddress);
                       localStorage.setItem('varahi_detected_map_link', mapLink);
+                      setDetectedAddress(fullAddress);
                       showToast(`Location set: ${fullAddress}`, 'success');
                     } catch {
                       showToast('Could not fetch address from Mapbox', 'error');
                     }
                   },
-                  () => {
+                  async () => {
+                    try {
+                      const ipRes = await fetch('https://ipwho.is/').then((r) => r.json());
+                      if (ipRes?.success) {
+                        const fullAddress = [ipRes.city, ipRes.region, ipRes.postal].filter(Boolean).join(', ');
+                        setSelectedLocation({
+                          city: ipRes.city || 'Hyderabad',
+                          area: `${ipRes.region || ''} • ${ipRes.postal || '500001'}`,
+                          eta: '15–25 mins',
+                        });
+                        localStorage.setItem('varahi_detected_address', fullAddress);
+                        setDetectedAddress(fullAddress);
+                        showToast(`Location set: ${fullAddress}`, 'success');
+                        return;
+                      }
+                    } catch {
+                      // ignore
+                    }
                     showToast('Location permission denied. Please allow GPS access.', 'error');
                   },
                   { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
