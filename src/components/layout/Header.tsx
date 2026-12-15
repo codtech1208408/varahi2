@@ -35,8 +35,19 @@ const BASE_NAV_LINKS = [
 export const Header: React.FC = () => {
   const navigate = useNavigate();
   const [navLinks, setNavLinks] = useState(BASE_NAV_LINKS);
+  const [topBannerText, setTopBannerText] = useState(
+    'Mega Shopping Sale: Up to 70% OFF + Free Delivery on orders above ₹499 • Use code VARAHI50'
+  );
 
   useEffect(() => {
+    fetch('/api/v1/store/varahi_top_banner')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && typeof res.value === 'string' && res.value.trim()) {
+          setTopBannerText(res.value);
+        }
+      })
+      .catch(() => {});
     fetch('/api/v1/store/varahi_admin_categories')
       .then((r) => r.json())
       .then((res) => {
@@ -138,10 +149,7 @@ export const Header: React.FC = () => {
         <div className="w-full flex items-center justify-between gap-4">
           <p className="flex items-center gap-1.5 font-medium truncate">
             <Sparkles className="w-3.5 h-3.5 text-gold-400 shrink-0" />
-            <span>
-              <strong>Mega Shopping Sale:</strong> Up to 70% OFF + Free Delivery on orders above ₹499 • Use code{' '}
-              <span className="font-bold text-gold-300">VARAHI50</span>
-            </span>
+            <span>{topBannerText}</span>
           </p>
           <div className="hidden md:flex items-center gap-4 text-brand-100 shrink-0">
             <Link to="/track-order" className="hover:text-white transition-colors">
@@ -602,8 +610,19 @@ export const Header: React.FC = () => {
                 navigator.geolocation.getCurrentPosition(
                   async (pos) => {
                     const [navLinks, setNavLinks] = useState(BASE_NAV_LINKS);
+  const [topBannerText, setTopBannerText] = useState(
+    'Mega Shopping Sale: Up to 70% OFF + Free Delivery on orders above ₹499 • Use code VARAHI50'
+  );
 
   useEffect(() => {
+    fetch('/api/v1/store/varahi_top_banner')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && typeof res.value === 'string' && res.value.trim()) {
+          setTopBannerText(res.value);
+        }
+      })
+      .catch(() => {});
     fetch('/api/v1/store/varahi_admin_categories')
       .then((r) => r.json())
       .then((res) => {

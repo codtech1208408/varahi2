@@ -7,6 +7,34 @@ import { DataTable, StatusBadge, SubTabBar, ModalDialog, ImageUploadField, Colum
 export const AdminPromotionsPage: React.FC = () => {
   const { coupons, setCoupons, banners, setBanners, offers, setOffers, askConfirm, notify } = useAdmin();
   const [tab, setTab] = useState<'coupons' | 'banners' | 'offers'>('coupons');
+  const [topBanner, setTopBanner] = useState(
+    'Mega Shopping Sale: Up to 70% OFF + Free Delivery on orders above ₹499 • Use code VARAHI50'
+  );
+
+  React.useEffect(() => {
+    fetch('/api/v1/store/varahi_top_banner')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && typeof res.value === 'string' && res.value.trim()) {
+          setTopBanner(res.value);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleSaveTopBanner = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await fetch('/api/v1/store/varahi_top_banner', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ value: topBanner.trim() }),
+      });
+      // saved
+    } catch {
+      // ignore
+    }
+  };
 
   const [couponModal, setCouponModal] = useState(false);
   const [couponForm, setCouponForm] = useState<AdminCoupon>({
@@ -158,6 +186,30 @@ export const AdminPromotionsPage: React.FC = () => {
           {tab === 'coupons' ? 'Create Coupon' : tab === 'banners' ? 'Add Banner' : 'Create Offer'}
         </button>
       </div>
+
+      <form
+        onSubmit={handleSaveTopBanner}
+        className="bg-white rounded-2xl border border-slate-100 p-4 shadow-card flex flex-col sm:flex-row sm:items-center gap-3"
+      >
+        <div className="flex-1">
+          <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+            Top Website Announcement Bar
+          </label>
+          <input
+            type="text"
+            value={topBanner}
+            onChange={(e) => setTopBanner(e.target.value)}
+            placeholder="Enter announcement text..."
+            className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50 focus:bg-white outline-none focus:border-brand-600"
+          />
+        </div>
+        <button
+          type="submit"
+          className="sm:mt-5 bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0"
+        >
+          Save Announcement
+        </button>
+      </form>
 
       <SubTabBar
         activeTab={tab}
