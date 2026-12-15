@@ -70,17 +70,25 @@ export const Footer: React.FC = () => {
           </p>
           <div className="flex items-center gap-2.5 pt-1">
             {[
-              { icon: Facebook, label: 'Facebook' },
-              { icon: Instagram, label: 'Instagram' },
-              { icon: Twitter, label: 'Twitter' },
-              { icon: Youtube, label: 'YouTube' },
+              { icon: Facebook, label: 'Facebook', href: '' },
+              {
+                icon: Instagram,
+                label: 'Instagram',
+                href: 'https://www.instagram.com/vaarahiprivatelimitedofficial?bqrl=YWd2amJsYXpnZnN0',
+              },
+              { icon: Twitter, label: 'Twitter', href: '' },
+              { icon: Youtube, label: 'YouTube', href: '' },
             ].map((social) => (
               <a
                 key={social.label}
-                href={`#${social.label.toLowerCase()}`}
+                href={social.href || `#${social.label.toLowerCase()}`}
+                target={social.href ? '_blank' : undefined}
+                rel={social.href ? 'noopener noreferrer' : undefined}
                 onClick={(e) => {
-                  e.preventDefault();
-                  showToast(`Opening VARAHI ${social.label}`, 'info');
+                  if (!social.href) {
+                    e.preventDefault();
+                    showToast(`Opening VARAHI ${social.label}`, 'info');
+                  }
                 }}
                 aria-label={social.label}
                 className="w-9 h-9 rounded-xl bg-white/10 hover:bg-gold-400 hover:text-slate-950 flex items-center justify-center transition-colors"
@@ -186,11 +194,11 @@ export const Footer: React.FC = () => {
             </div>
             <div className="flex items-center gap-2.5">
               <Phone className="w-4 h-4 text-gold-400 shrink-0" />
-              <span>1800-419-8274 (24×7 Toll Free)</span>
+              <a href="tel:7799882221" className="hover:text-white transition-colors">7799882221</a>
             </div>
             <div className="flex items-center gap-2.5">
               <Mail className="w-4 h-4 text-gold-400 shrink-0" />
-              <span>support@varahimart.in</span>
+              <a href="mailto:Vaarahiprivatelimited@gmail.com" className="hover:text-white transition-colors">Vaarahiprivatelimited@gmail.com</a>
             </div>
           </div>
 
