@@ -684,6 +684,17 @@ export const Header: React.FC = () => {
           </div>
         </div>
       )}
+      {cartCount > 0 && location.pathname !== '/cart' && location.pathname !== '/checkout' && (
+        <Link
+          to="/cart"
+          className="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-sm px-5 py-3 rounded-full shadow-2xl border border-white/20 transition-transform active:scale-95"
+        >
+          <ShoppingCart className="w-4 h-4" />
+          <span>
+            {cartCount} {cartCount === 1 ? 'Item' : 'Items'} • View Cart →
+          </span>
+        </Link>
+      )}
     </div>
   );
 };
