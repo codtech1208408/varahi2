@@ -103,26 +103,7 @@ export const AdminEngagementPage: React.FC = () => {
             }
           />
 
-          {/* Customer Reviews & Feedback Snapshot */}
-          <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-card space-y-3">
-            <h2 className="text-sm font-extrabold text-slate-900">Recent Customer Feedback &amp; Reviews</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-              {[
-                { author: 'Karthik Nair', target: 'NovaPhone X5 5G', rating: 5, text: 'Display is super crisp and delivered next morning.' },
-                { author: 'Lakshmi Menon', target: 'Aashirvaad Atta 5kg', rating: 5, text: 'Fresh stock delivered in 14 minutes!' },
-              ].map((rev) => (
-                <div key={rev.author} className="p-3.5 rounded-xl bg-slate-50 space-y-1">
-                  <div className="flex justify-between">
-                    <span className="font-bold text-slate-900">{rev.author} • {rev.target}</span>
-                    <span className="inline-flex items-center gap-0.5 font-bold text-amber-600">
-                      <Star className="w-3.5 h-3.5 fill-gold-400 text-gold-400" /> {rev.rating}.0
-                    </span>
-                  </div>
-                  <p className="text-slate-600">{rev.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
+
         </div>
       )}
 
