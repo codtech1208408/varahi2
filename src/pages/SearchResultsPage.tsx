@@ -232,10 +232,10 @@ export const SearchResultsPage: React.FC = () => {
           <h2 className="text-xl font-extrabold text-slate-900">No Matching Results Found</h2>
           <p className="text-sm text-slate-500 mt-1.5">
             We couldn&apos;t find any products, restaurants, or vendors matching &ldquo;{query}&rdquo;.
-            Try searching for &ldquo;Smartphone&rdquo;, &ldquo;Biryani&rdquo;, &ldquo;Atta&rdquo;, or &ldquo;Helmet&rdquo;.
+            Try searching for another product or category.
           </p>
           <div className="flex flex-wrap justify-center gap-2 mt-5">
-            {['Smartphone', 'Biryani', 'Headphones', 'Helmet', 'Coffee'].map((term) => (
+            {adminCategories.map((c) => c.shortName || c.name).filter(Boolean).map((term) => (
               <button
                 key={term}
                 type="button"
