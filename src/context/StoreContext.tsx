@@ -150,7 +150,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     loadStorage('varahi_wishlist', ['prod-elec-1', 'prod-auto-1'])
   );
   const [addresses, setAddresses] = useState<Address[]>(() =>
-    loadStorage('varahi_addresses', INITIAL_ADDRESSES)
+    loadStorage<Address[]>('varahi_addresses', []).filter((a) => a.fullName !== 'Arjun Menon')
   );
   const [orders, setOrders] = useState<Order[]>(() => loadStorage('varahi_orders', INITIAL_ORDERS));
   const [walletBalance, setWalletBalance] = useState<number>(() => loadStorage('varahi_wallet_bal', 2485));
