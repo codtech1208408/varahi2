@@ -438,7 +438,7 @@ export const PartnerVendorPage: React.FC = () => {
                       <CheckCircle2 className="w-3 h-3" /> Verified
                     </span>
                   </div>
-                  <p className="text-[11px] sm:text-xs text-slate-500 capitalize">{activeVendor.category} | ID: {activeVendor.id}</p>
+                  <p className="text-[11px] sm:text-xs text-slate-500 capitalize">{vendorAllowedCategories.map((c) => c.replace(/-/g, ' ')).join(', ') || 'No active categories'} | ID: {activeVendor.id}</p>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-slate-400" />
