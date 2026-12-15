@@ -283,14 +283,6 @@ export const CheckoutPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={handleLocateMe}
-                  disabled={isLocating}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-xl disabled:opacity-60"
-                >
-                  <MapPin className="w-3.5 h-3.5" /> {isLocating ? 'Locating...' : 'Locate Me'}
-                </button>
-                <button
-                  type="button"
                   onClick={() => setShowNewAddress((v) => !v)}
                   className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl"
                 >
@@ -338,7 +330,17 @@ export const CheckoutPage: React.FC = () => {
                 onSubmit={handleSaveNewAddress}
                 className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 mt-3"
               >
-                <p className="text-xs font-extrabold text-slate-800 uppercase">New Delivery Address</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-extrabold text-slate-800 uppercase">New Delivery Address</p>
+                  <button
+                    type="button"
+                    onClick={handleLocateMe}
+                    disabled={isLocating}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-3 py-1.5 rounded-xl disabled:opacity-60"
+                  >
+                    <MapPin className="w-3.5 h-3.5" /> {isLocating ? 'Locating...' : 'Locate Me'}
+                  </button>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <input
                     type="text"
