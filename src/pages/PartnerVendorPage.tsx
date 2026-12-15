@@ -140,10 +140,20 @@ export const PartnerVendorPage: React.FC = () => {
       const list = parsed?.category
         ? String(parsed.category).split(',').map((s: string) => s.trim()).filter(Boolean)
         : [];
-      const base = list.length > 0 ? list : ['grocery', 'electronics', 'fashion', 'home-living', 'food', 'beauty'];
-      return Array.from(new Set([...base, ...approvedExtraCats]));
+      const base = list.length > 0 ? list : [];
+      const combined = Array.from(new Set([...base, ...approvedExtraCats]));
+      if (allAdminCategories.length > 0) {
+        return combined.filter((cat) =>
+          allAdminCategories.some(
+            (ac) =>
+              ac.slug.toLowerCase() === cat.toLowerCase() ||
+              ac.name.toLowerCase() === cat.toLowerCase()
+          )
+        );
+      }
+      return combined;
     } catch {
-      return Array.from(new Set(['grocery', 'electronics', 'fashion', 'home-living', 'food', 'beauty', ...approvedExtraCats]));
+      return [];
     }
   })();
 
@@ -1339,6 +1349,14 @@ export const PartnerVendorPage: React.FC = () => {
                       .split(',')
                       .map((c) => c.trim())
                       .filter(Boolean)
+                      .filter((cat) =>
+                        allAdminCategories.length === 0 ||
+                        allAdminCategories.some(
+                          (ac) =>
+                            ac.slug.toLowerCase() === cat.toLowerCase() ||
+                            ac.name.toLowerCase() === cat.toLowerCase()
+                        )
+                      )
                       .map((cat) => (
                         <span
                           key={cat}
