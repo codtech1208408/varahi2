@@ -107,7 +107,7 @@ export const PartnerRiderPage: React.FC = () => {
         .then((r) => r.json())
         .then((res) => {
           if (res?.ok && Array.isArray(res.value)) {
-            setLiveOrders(res.value);
+            setLiveOrders(res.value.filter((o: { id: string }) => !['VH48291', 'VH47904'].includes(o.id)));
           }
         })
         .catch(() => {});
