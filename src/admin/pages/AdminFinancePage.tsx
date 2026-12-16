@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Check, Trash2, X } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { AdminTransaction, AdminPayout, AdminRefund } from '../types';
@@ -21,6 +21,32 @@ export const AdminFinancePage: React.FC = () => {
 
   const [tab, setTab] = useState<'transactions' | 'vendor-payouts' | 'rider-payouts' | 'refunds' | 'commissions'>('transactions');
   const [txMethodFilter, setTxMethodFilter] = useState('All');
+  const [riderKmPricing, setRiderKmPricing] = useState({ baseKm: 0, baseFare: 30, perKmRate: 12 });
+
+  useEffect(() => {
+    fetch('/api/v1/store/varahi_rider_km_pricing')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && res.value) {
+          setRiderKmPricing(res.value);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleSaveRiderKmPricing = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await fetch('/api/v1/store/varahi_rider_km_pricing', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ value: riderKmPricing }),
+      });
+      notify('Rider per-KM delivery rate saved!');
+    } catch {
+      notify('Failed to save rider per-KM rate');
+    }
+  };
 
   const filteredTxs = transactions.filter((t) => txMethodFilter === 'All' || t.method === txMethodFilter);
   const vendorPayouts = payouts.filter((p) => p.partnerType === 'Vendor');
@@ -178,6 +204,58 @@ export const AdminFinancePage: React.FC = () => {
 
       {tab === 'commissions' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <form
+            onSubmit={handleSaveRiderKmPricing}
+            className="lg:col-span-12 bg-white rounded-2xl border border-slate-100 p-6 shadow-card space-y-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-extrabold text-slate-900">Rider Delivery Rate (Per-KM Pricing)</h2>
+                <p className="text-xs text-slate-500">
+                  Set base fare up to Base KM, plus per-KM charge for extra distance beyond Base KM.
+                </p>
+              </div>
+              <button
+                type="submit"
+                className="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-4 py-2 rounded-xl"
+              >
+                Save Rider Rate
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="text-xs font-bold text-slate-600 block mb-1">Base Distance (KM)</label>
+                <input
+                  type="number"
+                  min={0}
+                  step="0.5"
+                  value={riderKmPricing.baseKm}
+                  onChange={(e) => setRiderKmPricing({ ...riderKmPricing, baseKm: Number(e.target.value) })}
+                  className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-bold"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-slate-600 block mb-1">Base Fare (₹)</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={riderKmPricing.baseFare}
+                  onChange={(e) => setRiderKmPricing({ ...riderKmPricing, baseFare: Number(e.target.value) })}
+                  className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-bold"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-slate-600 block mb-1">Extra Per-KM Rate (₹/km)</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={riderKmPricing.perKmRate}
+                  onChange={(e) => setRiderKmPricing({ ...riderKmPricing, perKmRate: Number(e.target.value) })}
+                  className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-bold"
+                />
+              </div>
+            </div>
+          </form>
           <form
             onSubmit={(e) => {
               e.preventDefault();
