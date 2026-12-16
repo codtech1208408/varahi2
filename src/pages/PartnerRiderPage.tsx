@@ -579,7 +579,7 @@ export const PartnerRiderPage: React.FC = () => {
                     })}
 
                 {/* New Delivery Request Card */}
-                <div className="bg-white rounded-3xl border border-brand-100 p-4 sm:p-6 shadow-card space-y-4">
+                <div className="hidden bg-white rounded-3xl border border-brand-100 p-4 sm:p-6 shadow-card space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full">
                       {requestState === 'accepted'
