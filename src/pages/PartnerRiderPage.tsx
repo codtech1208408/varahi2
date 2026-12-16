@@ -141,6 +141,29 @@ export const PartnerRiderPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (!online || !navigator.geolocation) return;
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        fetch('/api/v1/store/varahi_rider_live_location', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            value: {
+              lat: latitude,
+              lng: longitude,
+              updatedAt: Date.now(),
+            },
+          }),
+        }).catch(() => {});
+      },
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+    );
+    return () => navigator.geolocation.clearWatch(watchId);
+  }, [online]);
+
+  useEffect(() => {
     if (!online) return;
     requestRiderFcmToken().then(async (token) => {
       if (!token) return;
