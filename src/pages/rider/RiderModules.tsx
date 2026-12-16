@@ -71,6 +71,7 @@ export const RiderExtraModules: React.FC<Props> = ({
   const [complaints, setComplaints] = useState<{ id: string; text: string; status: string }[]>([]);
   const [proofName, setProofName] = useState('');
 
+  const [orderTab, setOrderTab] = useState<'recent' | 'delivered'>('recent');
   if (section === 'orders') {
     const readyOrders = orders.filter((ord) =>
       [
@@ -89,6 +90,26 @@ export const RiderExtraModules: React.FC<Props> = ({
         <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
           <ClipboardList className="w-5 h-5 text-brand-700" /> Order Management ({readyOrders.length})
         </h2>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setOrderTab('recent')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold ${
+              orderTab !== 'delivered' ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600'
+            }`}
+          >
+            Recent Orders
+          </button>
+          <button
+            type="button"
+            onClick={() => setOrderTab('delivered')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold ${
+              orderTab === 'delivered' ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600'
+            }`}
+          >
+            Delivered Orders
+          </button>
+        </div>
         {readyOrders.length === 0 ? (
           <p className="text-sm text-slate-500 py-6 text-center">No orders ready for pickup right now.</p>
         ) : (

@@ -915,6 +915,13 @@ export const PartnerRiderPage: React.FC = () => {
                     KYC Approved
                   </span>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('support')}
+                  className="inline-flex items-center gap-1.5 bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-xs font-bold px-3.5 py-2 rounded-xl"
+                >
+                  Help &amp; Support
+                </button>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-600">
                   <div><strong>Rider ID:</strong> {dbRider?.id || 'RID10456'}</div>
                   <div><strong>Rider Name:</strong> {dbRider?.name || 'Rider'}</div>
