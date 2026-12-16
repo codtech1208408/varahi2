@@ -222,6 +222,28 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [banners, bannersLoaded]);
   const [offers, setOffers] = usePersistedAdminState('offers', INITIAL_ADMIN_OFFERS);
   const [coupons, setCoupons] = usePersistedAdminState('coupons', INITIAL_ADMIN_COUPONS);
+  const [couponsLoaded, setCouponsLoaded] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/v1/store/varahi_admin_coupons')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value)) {
+          setCoupons(res.value);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setCouponsLoaded(true));
+  }, []);
+
+  useEffect(() => {
+    if (!couponsLoaded) return;
+    fetch('/api/v1/store/varahi_admin_coupons', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ value: coupons }),
+    }).catch(() => {});
+  }, [coupons, couponsLoaded]);
   const [operators, setOperators] = usePersistedAdminState('operators', INITIAL_RECHARGE_OPERATORS);
   const [rechargeTxs] = useState(INITIAL_ADMIN_RECHARGE_TX);
   const [notificationLogs, setNotificationLogs] = usePersistedAdminState('notificationLogs', INITIAL_NOTIFICATION_LOGS);
