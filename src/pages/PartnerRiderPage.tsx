@@ -962,7 +962,7 @@ export const PartnerRiderPage: React.FC = () => {
       </div>
 
       {/* Fixed Mobile-Only Bottom Nav */}
-      <nav className="lg:hidden shrink-0 bg-white border-t border-slate-200 px-1 py-1.5 grid grid-cols-6 z-30">
+      <nav className="lg:hidden shrink-0 bg-white border-t border-slate-200 px-2 py-1.5 flex items-center gap-1 overflow-x-auto z-30">
         {navItems.map((tab) => {
           const active = activeTab === tab.id;
           return (
@@ -970,7 +970,7 @@ export const PartnerRiderPage: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`flex flex-col items-center gap-0.5 px-0.5 py-1 text-[10px] font-semibold min-w-0 ${
+              className={`flex flex-col items-center gap-0.5 px-2.5 py-1 text-[11px] font-semibold shrink-0 ${
                 active ? 'text-brand-800 font-bold' : 'text-slate-500'
               }`}
             >
@@ -990,6 +990,10 @@ export const PartnerRiderPage: React.FC = () => {
                   ? 'Wallet'
                   : tab.id === 'reports'
                   ? 'History'
+                  : tab.id === 'notifications'
+                  ? 'Alerts'
+                  : tab.id === 'support'
+                  ? 'Support'
                   : 'Profile'}
               </span>
             </button>
