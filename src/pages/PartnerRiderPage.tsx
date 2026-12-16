@@ -810,6 +810,26 @@ export const PartnerRiderPage: React.FC = () => {
                 <p className="text-xs text-slate-500">
                   Completed {deliveries} deliveries today • Instant UPI payout available
                 </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (earnings <= 0) {
+                      showToast('No earnings available to withdraw yet.', 'info');
+                      return;
+                    }
+                    const amtStr = window.prompt('Enter amount to withdraw (₹):', String(earnings));
+                    const amt = amtStr ? Number(amtStr) : 0;
+                    if (!amt || amt <= 0 || amt > earnings) {
+                      showToast('Please enter a valid withdrawal amount.', 'error');
+                      return;
+                    }
+                    setEarnings((e) => Math.max(0, e - amt));
+                    showToast(`Withdrawal request of ₹${amt} submitted!`, 'success');
+                  }}
+                  className="mt-3 bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-4 py-2 rounded-xl"
+                >
+                  Withdraw
+                </button>
               </div>
 
               <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-3">
