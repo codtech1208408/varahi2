@@ -962,15 +962,17 @@ export const PartnerRiderPage: React.FC = () => {
       </div>
 
       {/* Fixed Mobile-Only Bottom Nav */}
-      <nav className="lg:hidden shrink-0 bg-white border-t border-slate-200 px-2 py-1.5 flex items-center gap-1 overflow-x-auto z-30">
-        {navItems.map((tab) => {
+      <nav className="lg:hidden shrink-0 bg-white border-t border-slate-200 px-3 py-1.5 flex items-center justify-around z-30">
+        {navItems
+          .filter((tab) => ['home', 'wallet', 'reports', 'profile'].includes(tab.id))
+          .map((tab) => {
           const active = activeTab === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`flex flex-col items-center gap-0.5 px-2.5 py-1 text-[11px] font-semibold shrink-0 ${
+              className={`flex flex-col items-center gap-0.5 px-4 py-1 text-[11px] font-semibold ${
                 active ? 'text-brand-800 font-bold' : 'text-slate-500'
               }`}
             >
