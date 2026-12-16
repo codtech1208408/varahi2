@@ -94,7 +94,7 @@ const DEFAULT_USER: UserProfile = {
   id: 'USR-88412',
   name: 'Arjun Menon',
   email: 'arjun.menon@varahi.in',
-  phone: '+91 98470 55120',
+  phone: '',
   avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80',
   joinedDate: 'Jan 2024',
   membershipTier: 'VARAHI Plus',

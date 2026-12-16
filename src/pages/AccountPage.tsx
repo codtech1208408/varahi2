@@ -85,7 +85,7 @@ export const AccountPage: React.FC = () => {
   const [profileForm, setProfileForm] = useState({
     name: user?.name || 'Arjun Menon',
     email: user?.email || 'arjun.menon@varahi.in',
-    phone: user?.phone || '+91 98470 55120',
+    phone: user?.phone || '',
   });
 
   // Wallet top-up
