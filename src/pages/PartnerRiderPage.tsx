@@ -724,23 +724,18 @@ export const PartnerRiderPage: React.FC = () => {
                 </div>
 
                 <div className="space-y-3">
-                  {[
-                    {
-                      title: 'Delivered #VH48240 • GreenBasket Mart',
-                      meta: '2.4 km • Completed at 04:18 PM',
-                      payout: '+₹55',
-                    },
-                    {
-                      title: 'Delivered #VH48212 • Urban Crust Pizzeria',
-                      meta: '3.8 km • Completed at 03:05 PM',
-                      payout: '+₹70',
-                    },
-                    {
-                      title: 'Delivered #VH48190 • Varahi Electronics',
-                      meta: '4.1 km • Completed at 01:40 PM',
-                      payout: '+₹85',
-                    },
-                  ].map((item, idx) => (
+                  {liveOrders.filter((o) => o.vendorStatus === 'Delivered').length === 0 ? (
+                    <p className="text-xs text-slate-500 py-4 text-center">No completed deliveries yet today.</p>
+                  ) : (
+                    liveOrders
+                      .filter((o) => o.vendorStatus === 'Delivered')
+                      .slice(0, 5)
+                      .map((o) => ({
+                        title: `Delivered #${o.id} • ${o.items?.[0]?.vendorName || 'Store'}`,
+                        meta: `${o.address?.city || 'Local'} • Completed`,
+                        payout: '+₹50',
+                      }))
+                      .map((item, idx) => (
                     <div
                       key={item.title}
                       className={`bg-white lg:bg-slate-50/70 rounded-2xl border border-slate-100 p-3.5 shadow-card lg:shadow-none flex items-center justify-between ${
@@ -757,7 +752,7 @@ export const PartnerRiderPage: React.FC = () => {
                         {item.payout}
                       </span>
                     </div>
-                  ))}
+                  )))}
                 </div>
               </div>
             </div>
@@ -797,12 +792,20 @@ export const PartnerRiderPage: React.FC = () => {
               <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-3">
                 <h3 className="text-sm font-extrabold text-slate-900">Payment History</h3>
                 <div className="divide-y divide-slate-100 text-xs">
-                  {[
-                    { id: 'PAY-9042', title: 'UPI Instant Payout', date: 'Today, 06:15 PM', amount: '-₹850', status: 'Paid', type: 'debit' },
-                    { id: 'DEL-4824', title: 'Delivery #VH48240 Earning', date: 'Today, 04:40 PM', amount: '+₹55', status: 'Credited', type: 'credit' },
-                    { id: 'DEL-4821', title: 'Delivery #VH48212 Earning', date: 'Today, 02:10 PM', amount: '+₹70', status: 'Credited', type: 'credit' },
-                    { id: 'PAY-8910', title: 'Weekly Bank Settlement', date: 'Yesterday, 09:00 AM', amount: '-₹2,400', status: 'Paid', type: 'debit' },
-                  ].map((tx) => (
+                  {liveOrders.filter((o) => o.vendorStatus === 'Delivered').length === 0 ? (
+                    <p className="text-xs text-slate-500 py-4 text-center">No payment transactions yet.</p>
+                  ) : (
+                    liveOrders
+                      .filter((o) => o.vendorStatus === 'Delivered')
+                      .map((o) => ({
+                        id: o.id,
+                        title: `Delivery #${o.id} Earning`,
+                        date: 'Today',
+                        amount: '+₹50',
+                        status: 'Credited',
+                        type: 'credit',
+                      }))
+                      .map((tx) => (
                     <div key={tx.id} className="py-3 flex items-center justify-between gap-3">
                       <div>
                         <p className="font-bold text-slate-900">{tx.title}</p>
@@ -823,7 +826,7 @@ export const PartnerRiderPage: React.FC = () => {
                         </span>
                       </div>
                     </div>
-                  ))}
+                  )))}
                 </div>
               </div>
             </div>
