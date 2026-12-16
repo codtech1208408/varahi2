@@ -423,7 +423,7 @@ export const HomePage: React.FC = () => {
       </div>
 
       {/* 1. DESKTOP/TABLET HERO SECTION */}
-      <section className="hidden sm:block max-w-7xl mx-auto px-4 sm:px-6 pt-5">
+      <section className="block max-w-7xl mx-auto px-4 sm:px-6 pt-5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Main Banner Slider */}
           {slide && (
