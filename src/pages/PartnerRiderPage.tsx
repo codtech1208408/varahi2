@@ -206,8 +206,8 @@ export const PartnerRiderPage: React.FC = () => {
     | 'support'
     | 'profile'
   >('home');
-  const [earnings, setEarnings] = useState(1280);
-  const [deliveries, setDeliveries] = useState(8);
+  const [earnings, setEarnings] = useState(0);
+  const [deliveries, setDeliveries] = useState(0);
 
   useEffect(() => {
     if (requestState !== 'pending' || !online) return;

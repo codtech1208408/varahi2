@@ -297,7 +297,7 @@ export const RiderExtraModules: React.FC<Props> = ({
           </div>
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
             <p className="text-slate-500">Weekly Report</p>
-            <p className="text-lg font-extrabold text-slate-900 mt-0.5">46 Deliveries • ₹7,450</p>
+            <p className="text-lg font-extrabold text-slate-900 mt-0.5">0 Deliveries • ₹0</p>
           </div>
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
             <p className="text-slate-500">Customer Rating</p>
