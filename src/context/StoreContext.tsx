@@ -133,6 +133,12 @@ const INITIAL_CART: CartItem[] = [
 
 function loadStorage<T>(key: string, fallback: T): T {
   try {
+    if (typeof window !== 'undefined' && !localStorage.getItem('varahi_clean_v1')) {
+      ['varahi_orders', 'varahi_wallet_bal', 'varahi_wallet_tx', 'varahi_recharge_tx', 'varahi_notifs', 'varahi_wishlist'].forEach((k) =>
+        localStorage.removeItem(k)
+      );
+      localStorage.setItem('varahi_clean_v1', '1');
+    }
     const raw = localStorage.getItem(key);
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
