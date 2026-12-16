@@ -243,11 +243,9 @@ export const PartnerRiderPage: React.FC = () => {
   const navItems: { id: typeof activeTab; label: string; icon: React.ElementType }[] = [
     { id: 'home', label: 'Dashboard', icon: Home },
     { id: 'orders', label: 'Order Management', icon: ClipboardList },
-    { id: 'pickup', label: 'Multi-Vendor Pickup', icon: Store },
-    { id: 'delivery', label: 'Delivery Management', icon: Truck },
-    { id: 'status', label: 'Order Status', icon: Package },
+
     { id: 'wallet', label: 'Wallet & Earnings', icon: Wallet },
-    { id: 'reports', label: 'History & Reports', icon: FileText },
+
     { id: 'notifications', label: 'Notifications', icon: Bell },
     { id: 'support', label: 'Help & Support', icon: HelpCircle },
     { id: 'profile', label: 'Rider Profile', icon: User },
