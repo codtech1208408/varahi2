@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -13,6 +13,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { MapboxMap } from '../components/MapboxMap';
 import { OrderStage } from '../types';
 
 const ORDER_STAGES: { label: OrderStage; subtitle: string; icon: React.ElementType }[] = [
@@ -25,6 +26,23 @@ const ORDER_STAGES: { label: OrderStage; subtitle: string; icon: React.ElementTy
 ];
 
 export const OrderTrackingPage: React.FC = () => {
+  const [liveRiderPos, setLiveRiderPos] = useState<{ lat: number; lng: number } | null>(null);
+
+  useEffect(() => {
+    const fetchLoc = () => {
+      fetch('/api/v1/store/varahi_rider_live_location')
+        .then((r) => r.json())
+        .then((res) => {
+          if (res?.ok && res.value && typeof res.value.lat === 'number' && typeof res.value.lng === 'number') {
+            setLiveRiderPos(res.value);
+          }
+        })
+        .catch(() => {});
+    };
+    fetchLoc();
+    const t = setInterval(fetchLoc, 3000);
+    return () => clearInterval(t);
+  }, []);
   const { orderId } = useParams<{ orderId?: string }>();
   const { orders, advanceOrderStage, showToast } = useStore();
 
@@ -215,6 +233,17 @@ export const OrderTrackingPage: React.FC = () => {
                   <circle r="7" fill="#FFFFFF" />
                 </g>
               </svg>
+
+              {liveRiderPos && (
+                <div className="absolute inset-0 z-10">
+                  <MapboxMap
+                    center={[liveRiderPos.lng, liveRiderPos.lat]}
+                    zoom={14}
+                    riderPosition={{ lat: liveRiderPos.lat, lng: liveRiderPos.lng }}
+                    className="w-full h-full"
+                  />
+                </div>
+              )}
 
               {/* Map Legend Pills */}
               <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
