@@ -193,7 +193,7 @@ export const PartnerRiderPage: React.FC = () => {
   }, [readyCount, online]);
 
   const [countdown, setCountdown] = useState(57);
-  const [requestState, setRequestState] = useState<'pending' | 'accepted' | 'rejected'>('pending');
+  const [requestState, setRequestState] = useState<'pending' | 'accepted' | 'rejected' | 'idle'>('idle');
   const [activeTab, setActiveTab] = useState<
     | 'home'
     | 'orders'
@@ -427,7 +427,7 @@ export const PartnerRiderPage: React.FC = () => {
                   <div className="bg-white rounded-2xl border border-slate-100 p-3 sm:p-5 shadow-card text-center">
                     <Award className="w-4 h-4 sm:w-5 sm:h-5 text-brand-700 mx-auto mb-1" />
                     <p className="text-base sm:text-2xl font-extrabold text-slate-900 tabular-nums">
-                      ₹160
+                      ₹0
                     </p>
                     <p className="text-[10.5px] sm:text-xs text-slate-500 font-medium">Incentives</p>
                   </div>
