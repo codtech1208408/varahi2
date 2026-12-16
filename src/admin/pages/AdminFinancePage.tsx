@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Check, Trash2, X } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 import { AdminTransaction, AdminPayout, AdminRefund } from '../types';
@@ -20,33 +20,23 @@ export const AdminFinancePage: React.FC = () => {
   } = useAdmin();
 
   const [tab, setTab] = useState<'transactions' | 'vendor-payouts' | 'rider-payouts' | 'refunds' | 'commissions'>('transactions');
-  const [txMethodFilter, setTxMethodFilter] = useState('All');
-  const [riderKmPricing, setRiderKmPricing] = useState({ baseKm: 0, baseFare: 30, perKmRate: 12 });
+  const [riderRate, setRiderRate] = useState({ baseKm: 10, baseAmount: 300, extraPerKm: 20 });
 
-  useEffect(() => {
-    fetch('/api/v1/store/varahi_rider_km_pricing')
+  React.useEffect(() => {
+    fetch('/api/v1/store/varahi_rider_rate_config')
       .then((r) => r.json())
       .then((res) => {
-        if (res?.ok && res.value) {
-          setRiderKmPricing(res.value);
+        if (res?.ok && res.value && typeof res.value === 'object') {
+          setRiderRate({
+            baseKm: Number(res.value.baseKm ?? 10),
+            baseAmount: Number(res.value.baseAmount ?? 300),
+            extraPerKm: Number(res.value.extraPerKm ?? 20),
+          });
         }
       })
       .catch(() => {});
   }, []);
-
-  const handleSaveRiderKmPricing = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      await fetch('/api/v1/store/varahi_rider_km_pricing', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ value: riderKmPricing }),
-      });
-      notify('Rider per-KM delivery rate saved!');
-    } catch {
-      notify('Failed to save rider per-KM rate');
-    }
-  };
+  const [txMethodFilter, setTxMethodFilter] = useState('All');
 
   const filteredTxs = transactions.filter((t) => txMethodFilter === 'All' || t.method === txMethodFilter);
   const vendorPayouts = payouts.filter((p) => p.partnerType === 'Vendor');
@@ -205,58 +195,6 @@ export const AdminFinancePage: React.FC = () => {
       {tab === 'commissions' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <form
-            onSubmit={handleSaveRiderKmPricing}
-            className="lg:col-span-12 bg-white rounded-2xl border border-slate-100 p-6 shadow-card space-y-4"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-base font-extrabold text-slate-900">Rider Delivery Rate (Per-KM Pricing)</h2>
-                <p className="text-xs text-slate-500">
-                  Set base fare up to Base KM, plus per-KM charge for extra distance beyond Base KM.
-                </p>
-              </div>
-              <button
-                type="submit"
-                className="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-4 py-2 rounded-xl"
-              >
-                Save Rider Rate
-              </button>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label className="text-xs font-bold text-slate-600 block mb-1">Base Distance (KM)</label>
-                <input
-                  type="number"
-                  min={0}
-                  step="0.5"
-                  value={riderKmPricing.baseKm}
-                  onChange={(e) => setRiderKmPricing({ ...riderKmPricing, baseKm: Number(e.target.value) })}
-                  className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-bold"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-bold text-slate-600 block mb-1">Base Fare (₹)</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={riderKmPricing.baseFare}
-                  onChange={(e) => setRiderKmPricing({ ...riderKmPricing, baseFare: Number(e.target.value) })}
-                  className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-bold"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-bold text-slate-600 block mb-1">Extra Per-KM Rate (₹/km)</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={riderKmPricing.perKmRate}
-                  onChange={(e) => setRiderKmPricing({ ...riderKmPricing, perKmRate: Number(e.target.value) })}
-                  className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-bold"
-                />
-              </div>
-            </div>
-          </form>
-          <form
             onSubmit={(e) => {
               e.preventDefault();
               notify('Platform commission & delivery charges saved!');
@@ -264,6 +202,58 @@ export const AdminFinancePage: React.FC = () => {
             className="lg:col-span-5 bg-white rounded-2xl border border-slate-100 p-6 shadow-card space-y-4"
           >
             <h2 className="text-base font-extrabold text-slate-900">Global Commission &amp; Delivery Settings</h2>
+            <div className="p-3.5 rounded-2xl bg-brand-50/70 border border-brand-100 space-y-3">
+              <p className="text-xs font-extrabold text-brand-900 uppercase tracking-wider">Rider Distance Payout Rules</p>
+              <div className="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label className="text-[11px] font-bold text-slate-600 block mb-1">Base KM</label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={riderRate.baseKm}
+                    onChange={(e) => setRiderRate({ ...riderRate, baseKm: Number(e.target.value) })}
+                    className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-bold text-slate-600 block mb-1">Base Amount (₹)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={riderRate.baseAmount}
+                    onChange={(e) => setRiderRate({ ...riderRate, baseAmount: Number(e.target.value) })}
+                    className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-bold text-slate-600 block mb-1">Extra / KM (₹)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={riderRate.extraPerKm}
+                    onChange={(e) => setRiderRate({ ...riderRate, extraPerKm: Number(e.target.value) })}
+                    className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold bg-white"
+                  />
+                </div>
+              </div>
+              <p className="text-[11px] text-brand-800 font-medium">
+                Up to {riderRate.baseKm} km = ₹{riderRate.baseAmount} • Above {riderRate.baseKm} km = +₹{riderRate.extraPerKm}/km
+              </p>
+              <button
+                type="button"
+                onClick={async () => {
+                  await fetch('/api/v1/store/varahi_rider_rate_config', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ value: riderRate }),
+                  });
+                  notify('Rider per-KM payout rules saved!');
+                }}
+                className="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-4 py-2 rounded-xl"
+              >
+                Save Rider KM Rules
+              </button>
+            </div>
             <div>
               <label className="text-xs font-bold text-slate-600 block mb-1">Default Platform Commission (%)</label>
               <input
