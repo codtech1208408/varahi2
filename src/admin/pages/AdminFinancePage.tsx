@@ -20,7 +20,11 @@ export const AdminFinancePage: React.FC = () => {
   } = useAdmin();
 
   const [tab, setTab] = useState<'transactions' | 'vendor-payouts' | 'rider-payouts' | 'refunds' | 'commissions'>('transactions');
-  const [riderRate, setRiderRate] = useState({ baseKm: 10, baseAmount: 300, extraPerKm: 20 });
+  const [riderRate, setRiderRate] = useState<{ baseKm: string; baseAmount: string; extraPerKm: string }>({
+    baseKm: '',
+    baseAmount: '',
+    extraPerKm: '',
+  });
 
   React.useEffect(() => {
     fetch('/api/v1/store/varahi_rider_rate_config')
@@ -28,9 +32,9 @@ export const AdminFinancePage: React.FC = () => {
       .then((res) => {
         if (res?.ok && res.value && typeof res.value === 'object') {
           setRiderRate({
-            baseKm: Number(res.value.baseKm ?? 10),
-            baseAmount: Number(res.value.baseAmount ?? 300),
-            extraPerKm: Number(res.value.extraPerKm ?? 20),
+            baseKm: res.value.baseKm !== undefined && res.value.baseKm !== '' ? String(res.value.baseKm) : '',
+            baseAmount: res.value.baseAmount !== undefined && res.value.baseAmount !== '' ? String(res.value.baseAmount) : '',
+            extraPerKm: res.value.extraPerKm !== undefined && res.value.extraPerKm !== '' ? String(res.value.extraPerKm) : '',
           });
         }
       })
@@ -210,8 +214,9 @@ export const AdminFinancePage: React.FC = () => {
                   <input
                     type="number"
                     min={1}
+                    placeholder="e.g. 10"
                     value={riderRate.baseKm}
-                    onChange={(e) => setRiderRate({ ...riderRate, baseKm: Number(e.target.value) })}
+                    onChange={(e) => setRiderRate({ ...riderRate, baseKm: e.target.value })}
                     className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold bg-white"
                   />
                 </div>
@@ -220,8 +225,9 @@ export const AdminFinancePage: React.FC = () => {
                   <input
                     type="number"
                     min={0}
+                    placeholder="e.g. 300"
                     value={riderRate.baseAmount}
-                    onChange={(e) => setRiderRate({ ...riderRate, baseAmount: Number(e.target.value) })}
+                    onChange={(e) => setRiderRate({ ...riderRate, baseAmount: e.target.value })}
                     className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold bg-white"
                   />
                 </div>
@@ -230,15 +236,18 @@ export const AdminFinancePage: React.FC = () => {
                   <input
                     type="number"
                     min={0}
+                    placeholder="e.g. 20"
                     value={riderRate.extraPerKm}
-                    onChange={(e) => setRiderRate({ ...riderRate, extraPerKm: Number(e.target.value) })}
+                    onChange={(e) => setRiderRate({ ...riderRate, extraPerKm: e.target.value })}
                     className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold bg-white"
                   />
                 </div>
               </div>
-              <p className="text-[11px] text-brand-800 font-medium">
-                Up to {riderRate.baseKm} km = ₹{riderRate.baseAmount} • Above {riderRate.baseKm} km = +₹{riderRate.extraPerKm}/km
-              </p>
+              {riderRate.baseKm && riderRate.baseAmount && (
+                <p className="text-[11px] text-brand-800 font-medium">
+                  Up to {riderRate.baseKm} km = ₹{riderRate.baseAmount} • Above {riderRate.baseKm} km = +₹{riderRate.extraPerKm || 0}/km
+                </p>
+              )}
               <button
                 type="button"
                 onClick={async () => {
