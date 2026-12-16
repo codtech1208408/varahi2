@@ -835,15 +835,7 @@ export const PartnerRiderPage: React.FC = () => {
           {activeTab === 'reports' && (
             <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-3 max-w-3xl">
               <h2 className="text-lg font-extrabold text-slate-900">Completed Trip History</h2>
-              {[
-                'Delivered #VH48240 • GreenBasket Mart (+₹55)',
-                'Delivered #VH48212 • Urban Crust Pizzeria (+₹70)',
-                'Delivered #VH48190 • Varahi Electronics (+₹85)',
-              ].map((t) => (
-                <div key={t} className="p-3.5 rounded-2xl bg-slate-50 text-xs font-bold text-slate-800">
-                  {t}
-                </div>
-              ))}
+              {liveOrders.filter((o) => o.vendorStatus === 'Delivered').length === 0 ? (<p className="text-slate-500 py-2">No completed trips yet.</p>) : liveOrders.filter((o) => o.vendorStatus === 'Delivered').map((o) => (<div key={o.id} className="p-3 rounded-xl bg-slate-50 font-semibold text-slate-800">Delivered #{o.id}</div>))}
             </div>
           )}
 
