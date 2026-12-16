@@ -812,7 +812,7 @@ export const PartnerRiderPage: React.FC = () => {
                 </p>
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={async () => {
                     if (earnings <= 0) {
                       showToast('No earnings available to withdraw yet.', 'info');
                       return;
@@ -823,8 +823,33 @@ export const PartnerRiderPage: React.FC = () => {
                       showToast('Please enter a valid withdrawal amount.', 'error');
                       return;
                     }
-                    setEarnings((e) => Math.max(0, e - amt));
-                    showToast(`Withdrawal request of ₹${amt} submitted!`, 'success');
+                    try {
+                      const limRes = await fetch('/api/v1/store/varahi_withdraw_limits').then((r) => r.json());
+                      const maxLim = Number(limRes?.value?.riderLimit || 0);
+                      if (maxLim > 0 && amt > maxLim) {
+                        showToast(`Maximum withdrawal limit is ₹${maxLim}.`, 'error');
+                        return;
+                      }
+                      const reqRes = await fetch('/api/v1/store/varahi_withdraw_requests').then((r) => r.json());
+                      const existing = Array.isArray(reqRes?.value) ? reqRes.value : [];
+                      const newReq = {
+                        id: `WD-${Date.now()}`,
+                        role: 'rider',
+                        name: 'Rider',
+                        amount: amt,
+                        status: 'Pending',
+                        createdAt: new Date().toISOString(),
+                      };
+                      await fetch('/api/v1/store/varahi_withdraw_requests', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ value: [newReq, ...existing] }),
+                      });
+                      setEarnings((e) => Math.max(0, e - amt));
+                      showToast(`Withdrawal request of ₹${amt} sent for Admin approval!`, 'success');
+                    } catch {
+                      showToast('Failed to submit withdrawal request.', 'error');
+                    }
                   }}
                   className="mt-3 bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-4 py-2 rounded-xl"
                 >

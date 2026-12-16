@@ -25,6 +25,32 @@ export const AdminFinancePage: React.FC = () => {
     baseAmount: '',
     extraPerKm: '',
   });
+  const [withdrawLimits, setWithdrawLimits] = useState<{ vendorLimit: string; riderLimit: string }>({
+    vendorLimit: '',
+    riderLimit: '',
+  });
+  const [withdrawRequests, setWithdrawRequests] = useState<Array<{ id: string; role: 'vendor' | 'rider'; name: string; amount: number; status: 'Pending' | 'Approved' | 'Rejected'; createdAt: string }>>([]);
+
+  React.useEffect(() => {
+    fetch('/api/v1/store/varahi_withdraw_limits')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && res.value && typeof res.value === 'object') {
+          setWithdrawLimits({
+            vendorLimit: res.value.vendorLimit ? String(res.value.vendorLimit) : '',
+            riderLimit: res.value.riderLimit ? String(res.value.riderLimit) : '',
+          });
+        }
+      })
+      .catch(() => {});
+
+    fetch('/api/v1/store/varahi_withdraw_requests')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value)) setWithdrawRequests(res.value);
+      })
+      .catch(() => {});
+  }, []);
 
   React.useEffect(() => {
     fetch('/api/v1/store/varahi_rider_rate_config')
@@ -256,6 +282,47 @@ export const AdminFinancePage: React.FC = () => {
                 className="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-4 py-2 rounded-xl"
               >
                 Save Rider KM Rules
+              </button>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <p className="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Withdrawal Limits</p>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="text-[11px] font-bold text-slate-600 block mb-1">Vendor Max Limit (₹)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="e.g. 10000"
+                    value={withdrawLimits.vendorLimit}
+                    onChange={(e) => setWithdrawLimits({ ...withdrawLimits, vendorLimit: e.target.value })}
+                    className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-bold text-slate-600 block mb-1">Rider Max Limit (₹)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="e.g. 5000"
+                    value={withdrawLimits.riderLimit}
+                    onChange={(e) => setWithdrawLimits({ ...withdrawLimits, riderLimit: e.target.value })}
+                    className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold bg-white"
+                  />
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  await fetch('/api/v1/store/varahi_withdraw_limits', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ value: withdrawLimits }),
+                  });
+                  notify('Withdrawal limits saved!');
+                }}
+                className="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl"
+              >
+                Save Withdrawal Limits
               </button>
             </div>
             <div>
