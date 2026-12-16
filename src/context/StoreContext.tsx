@@ -145,23 +145,23 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [selectedLocation, setSelectedLocation] = useState(() =>
     loadStorage('varahi_location', DELIVERY_LOCATIONS[0])
   );
-  const [cart, setCart] = useState<CartItem[]>(() => loadStorage('varahi_cart', INITIAL_CART));
+  const [cart, setCart] = useState<CartItem[]>(() => loadStorage('varahi_cart', []));
   const [wishlist, setWishlist] = useState<string[]>(() =>
     loadStorage('varahi_wishlist', ['prod-elec-1', 'prod-auto-1'])
   );
   const [addresses, setAddresses] = useState<Address[]>(() =>
     loadStorage<Address[]>('varahi_addresses', []).filter((a) => a.fullName !== 'Arjun Menon')
   );
-  const [orders, setOrders] = useState<Order[]>(() => loadStorage('varahi_orders', INITIAL_ORDERS));
-  const [walletBalance, setWalletBalance] = useState<number>(() => loadStorage('varahi_wallet_bal', 2485));
+  const [orders, setOrders] = useState<Order[]>(() => loadStorage('varahi_orders', []));
+  const [walletBalance, setWalletBalance] = useState<number>(() => loadStorage('varahi_wallet_bal', 0));
   const [walletTransactions, setWalletTransactions] = useState<WalletTransaction[]>(() =>
-    loadStorage('varahi_wallet_tx', INITIAL_WALLET_TRANSACTIONS)
+    loadStorage('varahi_wallet_tx', [])
   );
   const [rechargeHistory, setRechargeHistory] = useState<RechargeTransaction[]>(() =>
-    loadStorage('varahi_recharge_tx', INITIAL_RECHARGE_HISTORY)
+    loadStorage('varahi_recharge_tx', [])
   );
   const [notifications, setNotifications] = useState<NotificationItem[]>(() =>
-    loadStorage('varahi_notifs', INITIAL_NOTIFICATIONS)
+    loadStorage('varahi_notifs', [])
   );
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(() =>
     loadStorage('varahi_coupon', COUPONS[0])
