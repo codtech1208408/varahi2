@@ -316,16 +316,7 @@ export const RiderExtraModules: React.FC<Props> = ({
         <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
           <Bell className="w-5 h-5 text-brand-700" /> Notifications
         </h2>
-        {[
-          { title: 'New Delivery Request', desc: 'Orders marked Out for Delivery appear automatically on your Dashboard.' },
-          { title: 'Admin Announcement', desc: 'Peak-hour delivery incentive +₹20/order active between 7 PM – 10 PM.' },
-          { title: 'Payout Credited', desc: 'Instant UPI payout ₹850 settled to your linked account.' },
-        ].map((n) => (
-          <div key={n.title} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 text-xs">
-            <p className="font-bold text-slate-900">{n.title}</p>
-            <p className="text-slate-600 mt-0.5">{n.desc}</p>
-          </div>
-        ))}
+        {(<p className="text-xs text-slate-500 py-4 text-center">No notifications yet.</p>)}
       </div>
     );
   }
