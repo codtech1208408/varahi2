@@ -243,11 +243,6 @@ export const AdminFinancePage: React.FC = () => {
                   />
                 </div>
               </div>
-              {riderRate.baseKm && riderRate.baseAmount && (
-                <p className="text-[11px] text-brand-800 font-medium">
-                  Up to {riderRate.baseKm} km = ₹{riderRate.baseAmount} • Above {riderRate.baseKm} km = +₹{riderRate.extraPerKm || 0}/km
-                </p>
-              )}
               <button
                 type="button"
                 onClick={async () => {
