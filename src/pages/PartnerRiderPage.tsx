@@ -275,7 +275,8 @@ export const PartnerRiderPage: React.FC = () => {
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div className="flex items-center gap-2">
-              <VarahiLogo size="md" />
+              <span className="sm:hidden"><VarahiLogo size="sm" /></span>
+              <span className="hidden sm:inline-flex"><VarahiLogo size="md" /></span>
               <span className="text-xs sm:text-sm font-bold text-slate-500">Partner</span>
             </div>
           </div>
