@@ -300,11 +300,6 @@ export const PartnerVendorPage: React.FC = () => {
     { id: 'orders', label: 'Orders & Bookings', icon: ClipboardList, badge: orders.length > 0 ? String(orders.length) : undefined },
     { id: 'inventory', label: 'Inventory', icon: Package },
     { id: 'finance', label: 'Finance & Wallet', icon: Wallet },
-    { id: 'customers', label: 'Customers & Reviews', icon: User },
-    { id: 'marketing', label: 'Marketing & Offers', icon: Tag },
-    { id: 'support', label: 'Support & Messages', icon: BarChart3 },
-    { id: 'reports', label: 'Reports & Analytics', icon: BarChart3 },
-    { id: 'settings', label: 'Settings', icon: BarChart3 },
   ];
 
   const handleWithdraw = () => {
