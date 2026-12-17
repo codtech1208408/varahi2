@@ -37,6 +37,14 @@ const ADMIN_NAV = [
 ];
 
 export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  React.useEffect(() => {
+    if (sessionStorage.getItem('varahi_admin_auth') !== '1') {
+      window.location.replace('/admin/login');
+    }
+  }, []);
+  if (sessionStorage.getItem('varahi_admin_auth') !== '1') {
+    return null;
+  }
   const navigate = useNavigate();
   const { settings, vendors, riders, orders, tickets, notify } = useAdmin();
   const [sidebarOpen, setSidebarOpen] = useState(false);

@@ -43,7 +43,7 @@ export const AdminLoginPage: React.FC = () => {
       return;
     }
     setError('');
-    localStorage.setItem('varahi_admin_auth', '1');
+    sessionStorage.setItem('varahi_admin_auth', '1');
     navigate('/admin');
   };
 
