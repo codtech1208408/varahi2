@@ -157,10 +157,10 @@ export const AdminLoginPage: React.FC = () => {
                       setStatusMsg('Enter OTP');
                       return;
                     }
-                    const res = await fetch('/api/v1/auth/verify-otp', {
+                    const res = await fetch('/api/v1/admin/verify-otp', {
                       method: 'POST',
                       headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ email: resetEmail, role: 'admin', otp: otp.trim() }),
+                      body: JSON.stringify({ email: resetEmail, otp: otp.trim() }),
                     });
                     const data = await res.json();
                     if (res.ok && data.ok) {
