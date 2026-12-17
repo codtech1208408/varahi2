@@ -159,7 +159,7 @@ export const PartnerVendorPage: React.FC = () => {
     fetch('/api/v1/store/varahi_admin_categories')
       .then((r) => r.json())
       .then((res) => {
-        if (res?.ok && Array.isArray(res.value) && res.value.length > 0) {
+        if (res?.ok && Array.isArray(res.value)) {
           setAllAdminCategories(res.value.filter((c: { enabled?: boolean }) => c.enabled !== false));
         }
       })
