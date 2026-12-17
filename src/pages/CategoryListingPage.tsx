@@ -30,6 +30,40 @@ export const CategoryListingPage: React.FC = () => {
       (c) => normSlug(c.slug) === normSlug(slug || '') || normSlug(c.name) === normSlug(slug || '')
     ) || categoriesList[0];
   const isFood = category.slug === 'food';
+  const isRestaurants = normSlug(slug || '') === 'restaurants' || normSlug(slug || '') === 'restaurant';
+
+  const [restaurantVendors, setRestaurantVendors] = useState<Array<{ id: string; storeName?: string; name?: string; category?: string; city?: string; location?: string; logo?: string; status?: string; approvalStatus?: string }>>([]);
+  const [selectedRestaurantId, setSelectedRestaurantId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSelectedRestaurantId(null);
+    if (!isRestaurants) return;
+    const filterRestaurants = (list: typeof restaurantVendors) =>
+      list.filter(
+        (v) =>
+          v.status !== 'Suspended' &&
+          v.approvalStatus !== 'Rejected' &&
+          (String(v.category || '').toLowerCase().includes('restaurant') ||
+            String(v.category || '').toLowerCase().includes('food'))
+      );
+    try {
+      const localRaw = localStorage.getItem('varahi_admin_vendors');
+      if (localRaw) {
+        const parsed = JSON.parse(localRaw);
+        if (Array.isArray(parsed)) setRestaurantVendors(filterRestaurants(parsed));
+      }
+    } catch {
+      // ignore
+    }
+    fetch('/api/v1/store/varahi_admin_vendors')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value)) {
+          setRestaurantVendors(filterRestaurants(res.value));
+        }
+      })
+      .catch(() => {});
+  }, [slug, isRestaurants]);
 
   const [query, setQuery] = useState('');
   const [selectedSub, setSelectedSub] = useState('All');
@@ -90,7 +124,90 @@ export const CategoryListingPage: React.FC = () => {
       const targetName = norm(category.name || '');
       const rawSlug = norm(decodeURIComponent(slug || ''));
       const targetStem = stemKey(category.name || category.slug || '');
-      return (
+      const selectedRestaurant = restaurantVendors.find((v) => v.id === selectedRestaurantId) || null;
+
+  if (isRestaurants) {
+    const menuItems = selectedRestaurant
+      ? dbProducts.filter(
+          (p) =>
+            p.vendorId === selectedRestaurant.id ||
+            (p.vendorName || '').toLowerCase() ===
+              (selectedRestaurant.storeName || selectedRestaurant.name || '').toLowerCase()
+        )
+      : [];
+
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <div className="rounded-3xl bg-gradient-to-r from-brand-900 via-brand-800 to-purple-700 text-white p-6 sm:p-8 shadow-lg">
+          <div className="text-xs text-brand-200 font-semibold mb-1.5">
+            <Link to="/" className="hover:text-white">Home</Link> /{' '}
+            <span>Restaurants</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold">
+            {selectedRestaurant ? selectedRestaurant.storeName || selectedRestaurant.name : 'Restaurants Near You'}
+          </h1>
+          <p className="text-sm text-brand-100 mt-1">
+            {selectedRestaurant
+              ? `${selectedRestaurant.city || selectedRestaurant.location || 'Local'} • Menu`
+              : 'Select a restaurant to view its menu and order'}
+          </p>
+        </div>
+
+        {selectedRestaurant ? (
+          <div className="space-y-4">
+            <button
+              type="button"
+              onClick={() => setSelectedRestaurantId(null)}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 px-3.5 py-2 rounded-xl"
+            >
+              ← Back to Restaurants
+            </button>
+            {menuItems.length === 0 ? (
+              <div className="bg-white rounded-3xl border border-slate-100 p-10 text-center shadow-card">
+                <p className="text-sm font-bold text-slate-700">No menu items added by this restaurant yet.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {menuItems.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            )}
+          </div>
+        ) : restaurantVendors.length === 0 ? (
+          <div className="bg-white rounded-3xl border border-slate-100 p-10 text-center shadow-card">
+            <p className="text-sm font-bold text-slate-700">No registered restaurants found yet.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {restaurantVendors.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setSelectedRestaurantId(v.id)}
+                className="text-left bg-white rounded-2xl border border-slate-100 p-5 shadow-card hover:shadow-card-hover hover:border-brand-200 transition-all flex items-center gap-4"
+              >
+                <SmartImage
+                  src={v.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=400&q=80'}
+                  alt={v.storeName || v.name || 'Restaurant'}
+                  className="w-16 h-16 rounded-2xl shrink-0"
+                />
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-extrabold text-slate-900 truncate">{v.storeName || v.name}</h3>
+                  <p className="text-xs text-slate-500 mt-0.5 truncate">{v.city || v.location || 'Local'}</p>
+                  <span className="inline-block mt-2 text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full">
+                    View Menu →
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
         pCat === targetSlug ||
         pCat === targetName ||
         pCat === rawSlug ||
@@ -303,6 +420,89 @@ export const CategoryListingPage: React.FC = () => {
     </div>
   );
 
+  const selectedRestaurant = restaurantVendors.find((v) => v.id === selectedRestaurantId) || null;
+
+  if (isRestaurants) {
+    const menuItems = selectedRestaurant
+      ? dbProducts.filter(
+          (p) =>
+            p.vendorId === selectedRestaurant.id ||
+            (p.vendorName || '').toLowerCase() ===
+              (selectedRestaurant.storeName || selectedRestaurant.name || '').toLowerCase()
+        )
+      : [];
+
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <div className="rounded-3xl bg-gradient-to-r from-brand-900 via-brand-800 to-purple-700 text-white p-6 sm:p-8 shadow-lg">
+          <div className="text-xs text-brand-200 font-semibold mb-1.5">
+            <Link to="/" className="hover:text-white">Home</Link> /{' '}
+            <span>Restaurants</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold">
+            {selectedRestaurant ? selectedRestaurant.storeName || selectedRestaurant.name : 'Restaurants Near You'}
+          </h1>
+          <p className="text-sm text-brand-100 mt-1">
+            {selectedRestaurant
+              ? `${selectedRestaurant.city || selectedRestaurant.location || 'Local'} • Menu`
+              : 'Select a restaurant to view its menu and order'}
+          </p>
+        </div>
+
+        {selectedRestaurant ? (
+          <div className="space-y-4">
+            <button
+              type="button"
+              onClick={() => setSelectedRestaurantId(null)}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 px-3.5 py-2 rounded-xl"
+            >
+              ← Back to Restaurants
+            </button>
+            {menuItems.length === 0 ? (
+              <div className="bg-white rounded-3xl border border-slate-100 p-10 text-center shadow-card">
+                <p className="text-sm font-bold text-slate-700">No menu items added by this restaurant yet.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {menuItems.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            )}
+          </div>
+        ) : restaurantVendors.length === 0 ? (
+          <div className="bg-white rounded-3xl border border-slate-100 p-10 text-center shadow-card">
+            <p className="text-sm font-bold text-slate-700">No registered restaurants found yet.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {restaurantVendors.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setSelectedRestaurantId(v.id)}
+                className="text-left bg-white rounded-2xl border border-slate-100 p-5 shadow-card hover:shadow-card-hover hover:border-brand-200 transition-all flex items-center gap-4"
+              >
+                <SmartImage
+                  src={v.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=400&q=80'}
+                  alt={v.storeName || v.name || 'Restaurant'}
+                  className="w-16 h-16 rounded-2xl shrink-0"
+                />
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-extrabold text-slate-900 truncate">{v.storeName || v.name}</h3>
+                  <p className="text-xs text-slate-500 mt-0.5 truncate">{v.city || v.location || 'Local'}</p>
+                  <span className="inline-block mt-2 text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full">
+                    View Menu →
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-8">
       {/* Category Banner */}
@@ -429,7 +629,90 @@ export const CategoryListingPage: React.FC = () => {
                     {popularDishes.map((dish) => {
                       const cartId = `${dish.id}__default`;
                       const inCart = cart.find((c) => c.id === cartId);
-                      return (
+                      const selectedRestaurant = restaurantVendors.find((v) => v.id === selectedRestaurantId) || null;
+
+  if (isRestaurants) {
+    const menuItems = selectedRestaurant
+      ? dbProducts.filter(
+          (p) =>
+            p.vendorId === selectedRestaurant.id ||
+            (p.vendorName || '').toLowerCase() ===
+              (selectedRestaurant.storeName || selectedRestaurant.name || '').toLowerCase()
+        )
+      : [];
+
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <div className="rounded-3xl bg-gradient-to-r from-brand-900 via-brand-800 to-purple-700 text-white p-6 sm:p-8 shadow-lg">
+          <div className="text-xs text-brand-200 font-semibold mb-1.5">
+            <Link to="/" className="hover:text-white">Home</Link> /{' '}
+            <span>Restaurants</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold">
+            {selectedRestaurant ? selectedRestaurant.storeName || selectedRestaurant.name : 'Restaurants Near You'}
+          </h1>
+          <p className="text-sm text-brand-100 mt-1">
+            {selectedRestaurant
+              ? `${selectedRestaurant.city || selectedRestaurant.location || 'Local'} • Menu`
+              : 'Select a restaurant to view its menu and order'}
+          </p>
+        </div>
+
+        {selectedRestaurant ? (
+          <div className="space-y-4">
+            <button
+              type="button"
+              onClick={() => setSelectedRestaurantId(null)}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 px-3.5 py-2 rounded-xl"
+            >
+              ← Back to Restaurants
+            </button>
+            {menuItems.length === 0 ? (
+              <div className="bg-white rounded-3xl border border-slate-100 p-10 text-center shadow-card">
+                <p className="text-sm font-bold text-slate-700">No menu items added by this restaurant yet.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {menuItems.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            )}
+          </div>
+        ) : restaurantVendors.length === 0 ? (
+          <div className="bg-white rounded-3xl border border-slate-100 p-10 text-center shadow-card">
+            <p className="text-sm font-bold text-slate-700">No registered restaurants found yet.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {restaurantVendors.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setSelectedRestaurantId(v.id)}
+                className="text-left bg-white rounded-2xl border border-slate-100 p-5 shadow-card hover:shadow-card-hover hover:border-brand-200 transition-all flex items-center gap-4"
+              >
+                <SmartImage
+                  src={v.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=400&q=80'}
+                  alt={v.storeName || v.name || 'Restaurant'}
+                  className="w-16 h-16 rounded-2xl shrink-0"
+                />
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-extrabold text-slate-900 truncate">{v.storeName || v.name}</h3>
+                  <p className="text-xs text-slate-500 mt-0.5 truncate">{v.city || v.location || 'Local'}</p>
+                  <span className="inline-block mt-2 text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full">
+                    View Menu →
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
                         <div
                           key={dish.id}
                           className="bg-white rounded-2xl border border-slate-100 p-4 shadow-card flex gap-4 items-center"
