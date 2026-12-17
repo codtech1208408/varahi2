@@ -170,7 +170,7 @@ export const PartnerVendorPage: React.FC = () => {
       .then((r) => r.json())
       .then((res) => {
         if (res?.ok && Array.isArray(res.value) && res.value.length > 0) {
-          setAllAdminCategories(res.value);
+          setAllAdminCategories(res.value.filter((c: { enabled?: boolean }) => c.enabled !== false));
         }
       })
       .catch(() => {});
