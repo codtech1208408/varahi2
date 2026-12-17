@@ -23,7 +23,14 @@ export const AdminLoginPage: React.FC = () => {
       setError('Enter admin email and password');
       return;
     }
+    const allowedEmails = ['admin@varahimart.in', 'rampower070@gmail.com'];
+    const savedPass = localStorage.getItem('varahi_admin_password') || 'Varahi@2026';
+    if (!allowedEmails.includes(email.trim().toLowerCase()) || password !== savedPass) {
+      setError('Invalid admin email or password');
+      return;
+    }
     setError('');
+    localStorage.setItem('varahi_admin_auth', '1');
     navigate('/admin');
   };
 
