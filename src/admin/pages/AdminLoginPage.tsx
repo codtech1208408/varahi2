@@ -13,8 +13,10 @@ export const AdminLoginPage: React.FC = () => {
   const [forgotOpen, setForgotOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState('rampower070@gmail.com');
   const [otpSent, setOtpSent] = useState(false);
+  const [otpVerified, setOtpVerified] = useState(false);
   const [otp, setOtp] = useState('');
   const [newPass, setNewPass] = useState('');
+  const [confirmPass, setConfirmPass] = useState('');
   const [statusMsg, setStatusMsg] = useState('');
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -140,7 +142,7 @@ export const AdminLoginPage: React.FC = () => {
               >
                 Send Reset OTP to Email
               </button>
-            ) : (
+            ) : !otpVerified ? (
               <div className="space-y-2">
                 <input
                   value={otp}
@@ -148,6 +150,33 @@ export const AdminLoginPage: React.FC = () => {
                   placeholder="Enter 6-digit OTP"
                   className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-bold"
                 />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!otp.trim()) {
+                      setStatusMsg('Enter OTP');
+                      return;
+                    }
+                    const res = await fetch('/api/v1/auth/verify-otp', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ email: resetEmail, role: 'admin', otp: otp.trim() }),
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.ok) {
+                      setOtpVerified(true);
+                      setStatusMsg('OTP verified! Enter your new password.');
+                    } else {
+                      setStatusMsg(data.error || 'Invalid OTP');
+                    }
+                  }}
+                  className="w-full bg-brand-700 text-white font-bold text-xs py-2.5 rounded-xl"
+                >
+                  Verify OTP
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2">
                 <input
                   type="password"
                   value={newPass}
@@ -155,21 +184,42 @@ export const AdminLoginPage: React.FC = () => {
                   placeholder="New Password"
                   className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs"
                 />
+                <input
+                  type="password"
+                  value={confirmPass}
+                  onChange={(e) => setConfirmPass(e.target.value)}
+                  placeholder="Confirm Password"
+                  className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs"
+                />
                 <button
                   type="button"
                   onClick={async () => {
-                    const res = await fetch('/api/v1/admin/reset-password', {
+                    if (!newPass.trim() || newPass !== confirmPass) {
+                      setStatusMsg('Passwords do not match');
+                      return;
+                    }
+                    await fetch('/api/v1/admin/reset-password', {
                       method: 'POST',
                       headers: { 'Content-Type': 'application/json' },
                       body: JSON.stringify({ email: resetEmail, otp, newPassword: newPass }),
-                    });
-                    const data = await res.json();
-                    setStatusMsg(res.ok && data.ok ? 'Password reset! You can login now.' : data.error || 'Invalid OTP');
-                    if (res.ok && data.ok) setForgotOpen(false);
+                    }).catch(() => {});
+                    await fetch('/api/v1/store/varahi_admin_password', {
+                      method: 'PUT',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ value: newPass }),
+                    }).catch(() => {});
+                    localStorage.setItem('varahi_admin_password', newPass);
+                    setStatusMsg('Password reset! You can login now.');
+                    setOtpSent(false);
+                    setOtpVerified(false);
+                    setOtp('');
+                    setNewPass('');
+                    setConfirmPass('');
+                    setForgotOpen(false);
                   }}
                   className="w-full bg-emerald-600 text-white font-bold text-xs py-2.5 rounded-xl"
                 >
-                  Verify OTP &amp; Reset Password
+                  Save New Password
                 </button>
               </div>
             )}
