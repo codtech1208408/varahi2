@@ -5,7 +5,7 @@ import { VarahiLogo } from '../../components/common/VarahiLogo';
 
 export const AdminLoginPage: React.FC = () => {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('admin@varahimart.in');
+  const [email, setEmail] = useState('rampower070@gmail.com');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -17,16 +17,27 @@ export const AdminLoginPage: React.FC = () => {
   const [newPass, setNewPass] = useState('');
   const [statusMsg, setStatusMsg] = useState('');
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password.trim()) {
       setError('Enter admin email and password');
       return;
     }
-    const allowedEmails = ['admin@varahimart.in', 'rampower070@gmail.com'];
-    const savedPass = localStorage.getItem('varahi_admin_password') || 'Varahi@2026';
-    if (!allowedEmails.includes(email.trim().toLowerCase()) || password !== savedPass) {
-      setError('Invalid admin email or password');
+    if (email.trim().toLowerCase() !== 'rampower070@gmail.com') {
+      setError('Wrong details');
+      return;
+    }
+    let dbPass = localStorage.getItem('varahi_admin_password') || 'Varahi@2026';
+    try {
+      const res = await fetch('/api/v1/store/varahi_admin_password').then((r) => r.json());
+      if (res?.ok && typeof res.value === 'string' && res.value) {
+        dbPass = res.value;
+      }
+    } catch {
+      // fallback to localStorage/default
+    }
+    if (password !== dbPass) {
+      setError('Wrong details');
       return;
     }
     setError('');
