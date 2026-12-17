@@ -1024,6 +1024,16 @@ export const PartnerVendorPage: React.FC = () => {
                         </div>
                       ))}
                     </div>
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 block mb-1">Product Description</label>
+                      <textarea
+                        rows={3}
+                        placeholder="Describe your product (features, usage, ingredients, warranty...)"
+                        value={(prodForm as { description?: string }).description || ''}
+                        onChange={(e) => setProdForm({ ...prodForm, description: e.target.value } as typeof prodForm)}
+                        className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs bg-white outline-none focus:border-brand-600"
+                      />
+                    </div>
                     <div className="space-y-1.5">
                       <label className="text-xs font-bold text-slate-700 block">Product Image</label>
                       <input
