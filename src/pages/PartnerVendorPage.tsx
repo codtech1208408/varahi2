@@ -121,15 +121,7 @@ export const PartnerVendorPage: React.FC = () => {
     specs: [{ key: '', value: '' }] as { key: string; value: string }[],
   });
 
-  const [allAdminCategories, setAllAdminCategories] = useState<{ slug: string; name: string }[]>([
-    { slug: 'grocery', name: 'Grocery' },
-    { slug: 'electronics', name: 'Electronics' },
-    { slug: 'fashion', name: 'Fashion' },
-    { slug: 'home-living', name: 'Home & Living' },
-    { slug: 'automobiles', name: 'Automobiles' },
-    { slug: 'food', name: 'Food & Restaurants' },
-    { slug: 'beauty', name: 'Beauty' },
-  ]);
+  const [allAdminCategories, setAllAdminCategories] = useState<{ slug: string; name: string }[]>([]);
   const [approvedExtraCats, setApprovedExtraCats] = useState<string[]>([]);
   const [selectedReqCats, setSelectedReqCats] = useState<string[]>([]);
 
