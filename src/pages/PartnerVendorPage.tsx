@@ -134,16 +134,14 @@ export const PartnerVendorPage: React.FC = () => {
         : [];
       const base = list.length > 0 ? list : [];
       const combined = Array.from(new Set([...base, ...approvedExtraCats]));
-      if (allAdminCategories.length > 0) {
-        return combined.filter((cat) =>
-          allAdminCategories.some(
-            (ac) =>
-              ac.slug.toLowerCase() === cat.toLowerCase() ||
-              ac.name.toLowerCase() === cat.toLowerCase()
-          )
-        );
-      }
-      return combined;
+      if (allAdminCategories.length === 0) return [];
+      return combined.filter((cat) =>
+        allAdminCategories.some(
+          (ac) =>
+            ac.slug.toLowerCase() === cat.toLowerCase() ||
+            ac.name.toLowerCase() === cat.toLowerCase()
+        )
+      );
     } catch {
       return [];
     }
