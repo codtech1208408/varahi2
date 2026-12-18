@@ -34,6 +34,7 @@ export const CategoryListingPage: React.FC = () => {
 
   const [restaurantVendors, setRestaurantVendors] = useState<Array<{ id: string; storeName?: string; name?: string; category?: string; city?: string; location?: string; logo?: string; status?: string; approvalStatus?: string }>>([]);
   const [selectedRestaurantId, setSelectedRestaurantId] = useState<string | null>(null);
+  const [selectedDish, setSelectedDish] = useState<(typeof dbProducts)[number] | null>(null);
 
   useEffect(() => {
     setSelectedRestaurantId(null);
@@ -188,10 +189,189 @@ export const CategoryListingPage: React.FC = () => {
                 <p className="text-sm font-bold text-slate-700">No menu items added by this restaurant yet.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {menuItems.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                {menuItems.map((product) => {
+                  const cartItem = cart.find((c) => c.productId === product.id);
+                  return (
+                    <div
+                      key={product.id}
+                      onClick={() => setSelectedDish(product)}
+                      className="cursor-pointer bg-white rounded-2xl border border-slate-100 shadow-card hover:shadow-card-hover overflow-hidden flex flex-col transition-all"
+                    >
+                      <div className="relative h-32 sm:h-40 bg-slate-100 overflow-hidden">
+                        <SmartImage
+                          src={product.images?.[0] || ''}
+                          alt={product.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2">
+                        <div>
+                          <h3 className="font-extrabold text-xs sm:text-sm text-slate-900 line-clamp-2">
+                            {product.name}
+                          </h3>
+                          {product.rating > 0 && (
+                            <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-emerald-700 mt-0.5">
+                              ★ {product.rating}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="font-extrabold text-xs sm:text-sm text-slate-900 tabular-nums">
+                            ₹{product.price}
+                          </span>
+                          {cartItem ? (
+                            <div
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1.5 bg-brand-700 text-white rounded-lg px-2 py-1 text-xs font-extrabold"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => updateCartQuantity(cartItem.id, cartItem.quantity - 1)}
+                              >
+                                -
+                              </button>
+                              <span>{cartItem.quantity}</span>
+                              <button
+                                type="button"
+                                onClick={() => updateCartQuantity(cartItem.id, cartItem.quantity + 1)}
+                              >
+                                +
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                addToCart({
+                                  itemType: 'product',
+                                  productId: product.id,
+                                  name: product.name,
+                                  image: product.images?.[0] || '',
+                                  price: product.price,
+                                  originalPrice: product.originalPrice,
+                                  vendorId: product.vendorId,
+                                  vendorName: product.vendorName,
+                                  category: product.category,
+                                });
+                              }}
+                              className="px-3 py-1 rounded-lg border border-brand-700 text-brand-700 hover:bg-brand-700 hover:text-white text-[11px] font-extrabold transition-colors"
+                            >
+                              ADD
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Swiggy-style Dish Detail Bottom Sheet / Modal */}
+            {selectedDish && (
+              <div
+                onClick={() => setSelectedDish(null)}
+                className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+              >
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl animate-in slide-in-from-bottom duration-200"
+                >
+                  <div className="relative h-56 sm:h-64 bg-slate-100">
+                    <SmartImage
+                      src={selectedDish.images?.[0] || ''}
+                      alt={selectedDish.name}
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDish(null)}
+                      className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 text-slate-800 font-bold flex items-center justify-center shadow"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <div className="p-5 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-lg font-extrabold text-slate-900">
+                          {selectedDish.name}
+                        </h3>
+                        <p className="text-base font-extrabold text-brand-700 mt-0.5 tabular-nums">
+                          ₹{selectedDish.price}
+                        </p>
+                      </div>
+                      {(() => {
+                        const cartItem = cart.find((c) => c.productId === selectedDish.id);
+                        return cartItem ? (
+                          <div className="inline-flex items-center gap-2.5 bg-brand-700 text-white rounded-xl px-3.5 py-2 text-sm font-extrabold shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => updateCartQuantity(cartItem.id, cartItem.quantity - 1)}
+                            >
+                              -
+                            </button>
+                            <span>{cartItem.quantity}</span>
+                            <button
+                              type="button"
+                              onClick={() => updateCartQuantity(cartItem.id, cartItem.quantity + 1)}
+                            >
+                              +
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              addToCart({
+                                itemType: 'product',
+                                productId: selectedDish.id,
+                                name: selectedDish.name,
+                                image: selectedDish.images?.[0] || '',
+                                price: selectedDish.price,
+                                originalPrice: selectedDish.originalPrice,
+                                vendorId: selectedDish.vendorId,
+                                vendorName: selectedDish.vendorName,
+                                category: selectedDish.category,
+                              })
+                            }
+                            className="px-5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-extrabold shadow shrink-0"
+                          >
+                            ADD
+                          </button>
+                        );
+                      })()}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-600">
+                      {selectedDish.rating > 0 && (
+                        <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md">
+                          ★ {selectedDish.rating} ({selectedDish.reviewCount || 0})
+                        </span>
+                      )}
+                      {selectedDish.variants?.[0]?.label && (
+                        <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">
+                          {selectedDish.variants[0].label}
+                        </span>
+                      )}
+                      {Object.entries(selectedDish.specs || {})
+                        .slice(0, 2)
+                        .map(([k, v]) => (
+                          <span key={k} className="bg-brand-50 text-brand-700 px-2 py-0.5 rounded-md">
+                            {k}: {String(v)}
+                          </span>
+                        ))}
+                    </div>
+
+                    {selectedDish.description && (
+                      <p className="text-xs text-slate-500 leading-relaxed">
+                        {selectedDish.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -252,33 +432,27 @@ export const CategoryListingPage: React.FC = () => {
                 </div>
               ) : (
                 <>
-                  {/* Mobile Swiggy-style List Cards */}
-                  <div className="sm:hidden space-y-3">
+                  {/* Mobile Horizontal Scrollable Restaurant Cards */}
+                  <div className="sm:hidden flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4">
                     {restaurantVendors.map((v) => (
                       <button
                         key={v.id}
                         type="button"
                         onClick={() => setSelectedRestaurantId(v.id)}
-                        className="w-full text-left bg-white rounded-2xl border border-slate-100 p-3 shadow-card active:scale-[0.99] transition-all flex items-center gap-3.5"
+                        className="shrink-0 w-44 text-left bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-card active:scale-[0.98] transition-all flex flex-col"
                       >
-                        <div className="relative w-24 h-24 rounded-2xl overflow-hidden bg-slate-100 shrink-0">
+                        <div className="relative h-24 w-full bg-slate-100 overflow-hidden">
                           <SmartImage
                             src={v.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80'}
                             alt={v.storeName || v.name || 'Restaurant'}
                             className="w-full h-full object-cover"
                           />
                         </div>
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <h3 className="font-extrabold text-base text-slate-900 truncate">
+                        <div className="p-2.5 space-y-0.5">
+                          <h3 className="font-extrabold text-sm text-slate-900 truncate">
                             {v.storeName || v.name}
                           </h3>
-                          <p className="text-xs font-bold text-brand-700 truncate">{v.category}</p>
-                          {(v.city || v.location) && (
-                            <p className="text-xs text-slate-500 truncate">{v.city || v.location}</p>
-                          )}
-                          <span className="inline-block text-[11px] font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full">
-                            View Menu →
-                          </span>
+                          <p className="text-[11px] font-bold text-brand-700 truncate">{v.category}</p>
                         </div>
                       </button>
                     ))}
@@ -582,10 +756,189 @@ export const CategoryListingPage: React.FC = () => {
                 <p className="text-sm font-bold text-slate-700">No menu items added by this restaurant yet.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {menuItems.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                {menuItems.map((product) => {
+                  const cartItem = cart.find((c) => c.productId === product.id);
+                  return (
+                    <div
+                      key={product.id}
+                      onClick={() => setSelectedDish(product)}
+                      className="cursor-pointer bg-white rounded-2xl border border-slate-100 shadow-card hover:shadow-card-hover overflow-hidden flex flex-col transition-all"
+                    >
+                      <div className="relative h-32 sm:h-40 bg-slate-100 overflow-hidden">
+                        <SmartImage
+                          src={product.images?.[0] || ''}
+                          alt={product.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2">
+                        <div>
+                          <h3 className="font-extrabold text-xs sm:text-sm text-slate-900 line-clamp-2">
+                            {product.name}
+                          </h3>
+                          {product.rating > 0 && (
+                            <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-emerald-700 mt-0.5">
+                              ★ {product.rating}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="font-extrabold text-xs sm:text-sm text-slate-900 tabular-nums">
+                            ₹{product.price}
+                          </span>
+                          {cartItem ? (
+                            <div
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1.5 bg-brand-700 text-white rounded-lg px-2 py-1 text-xs font-extrabold"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => updateCartQuantity(cartItem.id, cartItem.quantity - 1)}
+                              >
+                                -
+                              </button>
+                              <span>{cartItem.quantity}</span>
+                              <button
+                                type="button"
+                                onClick={() => updateCartQuantity(cartItem.id, cartItem.quantity + 1)}
+                              >
+                                +
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                addToCart({
+                                  itemType: 'product',
+                                  productId: product.id,
+                                  name: product.name,
+                                  image: product.images?.[0] || '',
+                                  price: product.price,
+                                  originalPrice: product.originalPrice,
+                                  vendorId: product.vendorId,
+                                  vendorName: product.vendorName,
+                                  category: product.category,
+                                });
+                              }}
+                              className="px-3 py-1 rounded-lg border border-brand-700 text-brand-700 hover:bg-brand-700 hover:text-white text-[11px] font-extrabold transition-colors"
+                            >
+                              ADD
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Swiggy-style Dish Detail Bottom Sheet / Modal */}
+            {selectedDish && (
+              <div
+                onClick={() => setSelectedDish(null)}
+                className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+              >
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl animate-in slide-in-from-bottom duration-200"
+                >
+                  <div className="relative h-56 sm:h-64 bg-slate-100">
+                    <SmartImage
+                      src={selectedDish.images?.[0] || ''}
+                      alt={selectedDish.name}
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDish(null)}
+                      className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 text-slate-800 font-bold flex items-center justify-center shadow"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <div className="p-5 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-lg font-extrabold text-slate-900">
+                          {selectedDish.name}
+                        </h3>
+                        <p className="text-base font-extrabold text-brand-700 mt-0.5 tabular-nums">
+                          ₹{selectedDish.price}
+                        </p>
+                      </div>
+                      {(() => {
+                        const cartItem = cart.find((c) => c.productId === selectedDish.id);
+                        return cartItem ? (
+                          <div className="inline-flex items-center gap-2.5 bg-brand-700 text-white rounded-xl px-3.5 py-2 text-sm font-extrabold shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => updateCartQuantity(cartItem.id, cartItem.quantity - 1)}
+                            >
+                              -
+                            </button>
+                            <span>{cartItem.quantity}</span>
+                            <button
+                              type="button"
+                              onClick={() => updateCartQuantity(cartItem.id, cartItem.quantity + 1)}
+                            >
+                              +
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              addToCart({
+                                itemType: 'product',
+                                productId: selectedDish.id,
+                                name: selectedDish.name,
+                                image: selectedDish.images?.[0] || '',
+                                price: selectedDish.price,
+                                originalPrice: selectedDish.originalPrice,
+                                vendorId: selectedDish.vendorId,
+                                vendorName: selectedDish.vendorName,
+                                category: selectedDish.category,
+                              })
+                            }
+                            className="px-5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-extrabold shadow shrink-0"
+                          >
+                            ADD
+                          </button>
+                        );
+                      })()}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-600">
+                      {selectedDish.rating > 0 && (
+                        <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md">
+                          ★ {selectedDish.rating} ({selectedDish.reviewCount || 0})
+                        </span>
+                      )}
+                      {selectedDish.variants?.[0]?.label && (
+                        <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">
+                          {selectedDish.variants[0].label}
+                        </span>
+                      )}
+                      {Object.entries(selectedDish.specs || {})
+                        .slice(0, 2)
+                        .map(([k, v]) => (
+                          <span key={k} className="bg-brand-50 text-brand-700 px-2 py-0.5 rounded-md">
+                            {k}: {String(v)}
+                          </span>
+                        ))}
+                    </div>
+
+                    {selectedDish.description && (
+                      <p className="text-xs text-slate-500 leading-relaxed">
+                        {selectedDish.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -646,33 +999,27 @@ export const CategoryListingPage: React.FC = () => {
                 </div>
               ) : (
                 <>
-                  {/* Mobile Swiggy-style List Cards */}
-                  <div className="sm:hidden space-y-3">
+                  {/* Mobile Horizontal Scrollable Restaurant Cards */}
+                  <div className="sm:hidden flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4">
                     {restaurantVendors.map((v) => (
                       <button
                         key={v.id}
                         type="button"
                         onClick={() => setSelectedRestaurantId(v.id)}
-                        className="w-full text-left bg-white rounded-2xl border border-slate-100 p-3 shadow-card active:scale-[0.99] transition-all flex items-center gap-3.5"
+                        className="shrink-0 w-44 text-left bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-card active:scale-[0.98] transition-all flex flex-col"
                       >
-                        <div className="relative w-24 h-24 rounded-2xl overflow-hidden bg-slate-100 shrink-0">
+                        <div className="relative h-24 w-full bg-slate-100 overflow-hidden">
                           <SmartImage
                             src={v.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80'}
                             alt={v.storeName || v.name || 'Restaurant'}
                             className="w-full h-full object-cover"
                           />
                         </div>
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <h3 className="font-extrabold text-base text-slate-900 truncate">
+                        <div className="p-2.5 space-y-0.5">
+                          <h3 className="font-extrabold text-sm text-slate-900 truncate">
                             {v.storeName || v.name}
                           </h3>
-                          <p className="text-xs font-bold text-brand-700 truncate">{v.category}</p>
-                          {(v.city || v.location) && (
-                            <p className="text-xs text-slate-500 truncate">{v.city || v.location}</p>
-                          )}
-                          <span className="inline-block text-[11px] font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full">
-                            View Menu →
-                          </span>
+                          <p className="text-[11px] font-bold text-brand-700 truncate">{v.category}</p>
                         </div>
                       </button>
                     ))}
@@ -889,10 +1236,189 @@ export const CategoryListingPage: React.FC = () => {
                 <p className="text-sm font-bold text-slate-700">No menu items added by this restaurant yet.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {menuItems.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                {menuItems.map((product) => {
+                  const cartItem = cart.find((c) => c.productId === product.id);
+                  return (
+                    <div
+                      key={product.id}
+                      onClick={() => setSelectedDish(product)}
+                      className="cursor-pointer bg-white rounded-2xl border border-slate-100 shadow-card hover:shadow-card-hover overflow-hidden flex flex-col transition-all"
+                    >
+                      <div className="relative h-32 sm:h-40 bg-slate-100 overflow-hidden">
+                        <SmartImage
+                          src={product.images?.[0] || ''}
+                          alt={product.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2">
+                        <div>
+                          <h3 className="font-extrabold text-xs sm:text-sm text-slate-900 line-clamp-2">
+                            {product.name}
+                          </h3>
+                          {product.rating > 0 && (
+                            <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-emerald-700 mt-0.5">
+                              ★ {product.rating}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="font-extrabold text-xs sm:text-sm text-slate-900 tabular-nums">
+                            ₹{product.price}
+                          </span>
+                          {cartItem ? (
+                            <div
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1.5 bg-brand-700 text-white rounded-lg px-2 py-1 text-xs font-extrabold"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => updateCartQuantity(cartItem.id, cartItem.quantity - 1)}
+                              >
+                                -
+                              </button>
+                              <span>{cartItem.quantity}</span>
+                              <button
+                                type="button"
+                                onClick={() => updateCartQuantity(cartItem.id, cartItem.quantity + 1)}
+                              >
+                                +
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                addToCart({
+                                  itemType: 'product',
+                                  productId: product.id,
+                                  name: product.name,
+                                  image: product.images?.[0] || '',
+                                  price: product.price,
+                                  originalPrice: product.originalPrice,
+                                  vendorId: product.vendorId,
+                                  vendorName: product.vendorName,
+                                  category: product.category,
+                                });
+                              }}
+                              className="px-3 py-1 rounded-lg border border-brand-700 text-brand-700 hover:bg-brand-700 hover:text-white text-[11px] font-extrabold transition-colors"
+                            >
+                              ADD
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Swiggy-style Dish Detail Bottom Sheet / Modal */}
+            {selectedDish && (
+              <div
+                onClick={() => setSelectedDish(null)}
+                className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+              >
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl animate-in slide-in-from-bottom duration-200"
+                >
+                  <div className="relative h-56 sm:h-64 bg-slate-100">
+                    <SmartImage
+                      src={selectedDish.images?.[0] || ''}
+                      alt={selectedDish.name}
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDish(null)}
+                      className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 text-slate-800 font-bold flex items-center justify-center shadow"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <div className="p-5 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-lg font-extrabold text-slate-900">
+                          {selectedDish.name}
+                        </h3>
+                        <p className="text-base font-extrabold text-brand-700 mt-0.5 tabular-nums">
+                          ₹{selectedDish.price}
+                        </p>
+                      </div>
+                      {(() => {
+                        const cartItem = cart.find((c) => c.productId === selectedDish.id);
+                        return cartItem ? (
+                          <div className="inline-flex items-center gap-2.5 bg-brand-700 text-white rounded-xl px-3.5 py-2 text-sm font-extrabold shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => updateCartQuantity(cartItem.id, cartItem.quantity - 1)}
+                            >
+                              -
+                            </button>
+                            <span>{cartItem.quantity}</span>
+                            <button
+                              type="button"
+                              onClick={() => updateCartQuantity(cartItem.id, cartItem.quantity + 1)}
+                            >
+                              +
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              addToCart({
+                                itemType: 'product',
+                                productId: selectedDish.id,
+                                name: selectedDish.name,
+                                image: selectedDish.images?.[0] || '',
+                                price: selectedDish.price,
+                                originalPrice: selectedDish.originalPrice,
+                                vendorId: selectedDish.vendorId,
+                                vendorName: selectedDish.vendorName,
+                                category: selectedDish.category,
+                              })
+                            }
+                            className="px-5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-extrabold shadow shrink-0"
+                          >
+                            ADD
+                          </button>
+                        );
+                      })()}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-600">
+                      {selectedDish.rating > 0 && (
+                        <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md">
+                          ★ {selectedDish.rating} ({selectedDish.reviewCount || 0})
+                        </span>
+                      )}
+                      {selectedDish.variants?.[0]?.label && (
+                        <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">
+                          {selectedDish.variants[0].label}
+                        </span>
+                      )}
+                      {Object.entries(selectedDish.specs || {})
+                        .slice(0, 2)
+                        .map(([k, v]) => (
+                          <span key={k} className="bg-brand-50 text-brand-700 px-2 py-0.5 rounded-md">
+                            {k}: {String(v)}
+                          </span>
+                        ))}
+                    </div>
+
+                    {selectedDish.description && (
+                      <p className="text-xs text-slate-500 leading-relaxed">
+                        {selectedDish.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -953,33 +1479,27 @@ export const CategoryListingPage: React.FC = () => {
                 </div>
               ) : (
                 <>
-                  {/* Mobile Swiggy-style List Cards */}
-                  <div className="sm:hidden space-y-3">
+                  {/* Mobile Horizontal Scrollable Restaurant Cards */}
+                  <div className="sm:hidden flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4">
                     {restaurantVendors.map((v) => (
                       <button
                         key={v.id}
                         type="button"
                         onClick={() => setSelectedRestaurantId(v.id)}
-                        className="w-full text-left bg-white rounded-2xl border border-slate-100 p-3 shadow-card active:scale-[0.99] transition-all flex items-center gap-3.5"
+                        className="shrink-0 w-44 text-left bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-card active:scale-[0.98] transition-all flex flex-col"
                       >
-                        <div className="relative w-24 h-24 rounded-2xl overflow-hidden bg-slate-100 shrink-0">
+                        <div className="relative h-24 w-full bg-slate-100 overflow-hidden">
                           <SmartImage
                             src={v.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80'}
                             alt={v.storeName || v.name || 'Restaurant'}
                             className="w-full h-full object-cover"
                           />
                         </div>
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <h3 className="font-extrabold text-base text-slate-900 truncate">
+                        <div className="p-2.5 space-y-0.5">
+                          <h3 className="font-extrabold text-sm text-slate-900 truncate">
                             {v.storeName || v.name}
                           </h3>
-                          <p className="text-xs font-bold text-brand-700 truncate">{v.category}</p>
-                          {(v.city || v.location) && (
-                            <p className="text-xs text-slate-500 truncate">{v.city || v.location}</p>
-                          )}
-                          <span className="inline-block text-[11px] font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full">
-                            View Menu →
-                          </span>
+                          <p className="text-[11px] font-bold text-brand-700 truncate">{v.category}</p>
                         </div>
                       </button>
                     ))}
