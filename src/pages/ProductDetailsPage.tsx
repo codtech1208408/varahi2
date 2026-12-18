@@ -351,7 +351,7 @@ export const ProductDetailsPage: React.FC = () => {
               </div>
               <div className="p-2.5 rounded-xl bg-slate-50 text-[11px] font-semibold text-slate-700">
                 <RotateCcw className="w-4 h-4 text-brand-700 mx-auto mb-1" />
-                7-Day Returns
+                {/(food|restaurant)/i.test(product.category || '') ? 'No Returns on Food' : '7-Day Returns'}
               </div>
               <div className="p-2.5 rounded-xl bg-slate-50 text-[11px] font-semibold text-slate-700">
                 <ShieldCheck className="w-4 h-4 text-brand-700 mx-auto mb-1" />
