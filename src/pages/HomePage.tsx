@@ -433,7 +433,7 @@ export const HomePage: React.FC = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-4 sm:grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3.5">
+        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 sm:gap-3.5">
           {adminCategories.map((cat) => {
             const target =
               cat.slug === 'recharge-bills' ? '/recharge-bills' : `/category/${cat.slug}`;
