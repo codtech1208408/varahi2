@@ -425,6 +425,9 @@ export const HomePage: React.FC = () => {
       <section className="block max-w-7xl mx-auto px-4 sm:px-6 pt-5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Main Banner Slider */}
+          {adminBannersState === null && (
+            <div className="lg:col-span-8 rounded-3xl bg-slate-200 animate-pulse min-h-[360px] sm:min-h-[410px]" />
+          )}
           {slide && (
           <div
             className="lg:col-span-8 relative rounded-3xl overflow-hidden bg-slate-900 text-white shadow-xl min-h-[360px] sm:min-h-[410px] flex items-center"
