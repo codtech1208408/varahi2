@@ -147,12 +147,14 @@ export const CategoryListingPage: React.FC = () => {
 
   if (isRestaurants) {
     const menuItems = selectedRestaurant
-      ? dbProducts.filter(
-          (p) =>
+      ? dbProducts.filter((p) => {
+          const matchesVendor =
             p.vendorId === selectedRestaurant.id ||
             (p.vendorName || '').toLowerCase() ===
-              (selectedRestaurant.storeName || selectedRestaurant.name || '').toLowerCase()
-        )
+              (selectedRestaurant.storeName || selectedRestaurant.name || '').toLowerCase();
+          const c = (p.category || '').toLowerCase();
+          return matchesVendor && (c.includes('food') || c.includes('restaurant'));
+        })
       : [];
 
     return (
@@ -231,23 +233,7 @@ export const CategoryListingPage: React.FC = () => {
               ))}
             </div>
 
-            {(() => {
-              const foodDishes = dbProducts.filter((p) => {
-                const c = (p.category || '').toLowerCase();
-                return c.includes('food') || c.includes('restaurant');
-              });
-              if (foodDishes.length === 0) return null;
-              return (
-                <div className="space-y-4">
-                  <h2 className="text-xl font-extrabold text-slate-900">Popular Dishes</h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {foodDishes.map((product) => (
-                      <ProductCard key={product.id} product={product} />
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
+
           </div>
         )}
       </div>
@@ -471,12 +457,14 @@ export const CategoryListingPage: React.FC = () => {
 
   if (isRestaurants) {
     const menuItems = selectedRestaurant
-      ? dbProducts.filter(
-          (p) =>
+      ? dbProducts.filter((p) => {
+          const matchesVendor =
             p.vendorId === selectedRestaurant.id ||
             (p.vendorName || '').toLowerCase() ===
-              (selectedRestaurant.storeName || selectedRestaurant.name || '').toLowerCase()
-        )
+              (selectedRestaurant.storeName || selectedRestaurant.name || '').toLowerCase();
+          const c = (p.category || '').toLowerCase();
+          return matchesVendor && (c.includes('food') || c.includes('restaurant'));
+        })
       : [];
 
     return (
@@ -555,23 +543,7 @@ export const CategoryListingPage: React.FC = () => {
               ))}
             </div>
 
-            {(() => {
-              const foodDishes = dbProducts.filter((p) => {
-                const c = (p.category || '').toLowerCase();
-                return c.includes('food') || c.includes('restaurant');
-              });
-              if (foodDishes.length === 0) return null;
-              return (
-                <div className="space-y-4">
-                  <h2 className="text-xl font-extrabold text-slate-900">Popular Dishes</h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {foodDishes.map((product) => (
-                      <ProductCard key={product.id} product={product} />
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
+
           </div>
         )}
       </div>
@@ -708,12 +680,14 @@ export const CategoryListingPage: React.FC = () => {
 
   if (isRestaurants) {
     const menuItems = selectedRestaurant
-      ? dbProducts.filter(
-          (p) =>
+      ? dbProducts.filter((p) => {
+          const matchesVendor =
             p.vendorId === selectedRestaurant.id ||
             (p.vendorName || '').toLowerCase() ===
-              (selectedRestaurant.storeName || selectedRestaurant.name || '').toLowerCase()
-        )
+              (selectedRestaurant.storeName || selectedRestaurant.name || '').toLowerCase();
+          const c = (p.category || '').toLowerCase();
+          return matchesVendor && (c.includes('food') || c.includes('restaurant'));
+        })
       : [];
 
     return (
@@ -792,23 +766,7 @@ export const CategoryListingPage: React.FC = () => {
               ))}
             </div>
 
-            {(() => {
-              const foodDishes = dbProducts.filter((p) => {
-                const c = (p.category || '').toLowerCase();
-                return c.includes('food') || c.includes('restaurant');
-              });
-              if (foodDishes.length === 0) return null;
-              return (
-                <div className="space-y-4">
-                  <h2 className="text-xl font-extrabold text-slate-900">Popular Dishes</h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {foodDishes.map((product) => (
-                      <ProductCard key={product.id} product={product} />
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
+
           </div>
         )}
       </div>
