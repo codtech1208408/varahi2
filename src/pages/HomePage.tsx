@@ -222,8 +222,7 @@ export const HomePage: React.FC = () => {
 
   const liveSlides = (() => {
     try {
-      const raw = localStorage.getItem('varahi_admin_banners');
-      const parsed = adminBannersState ?? (raw ? JSON.parse(raw) : null);
+      const parsed = adminBannersState;
       if (!parsed) return [];
       const adminBanners = parsed as Array<{
         id: string;
