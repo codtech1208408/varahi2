@@ -23,19 +23,19 @@ export const CategoriesPage: React.FC = () => {
 
     const mapVendors = (list: Array<{ id: string; storeName?: string; name?: string; category?: string; city?: string; location?: string; logo?: string; rating?: number; deliveryTime?: string; status?: string; approvalStatus?: string }>) =>
       list
-        .filter((v) => v.status !== 'Suspended' && v.approvalStatus !== 'Rejected')
+        .filter((v) => Boolean((v.storeName || v.name || '').trim()) && v.status !== 'Suspended' && v.approvalStatus !== 'Rejected')
         .map((v) => ({
           id: v.id,
-          name: v.storeName || v.name || 'Vendor',
-          category: (v.category || 'electronics').toLowerCase() as (typeof VENDORS)[number]['category'],
-          location: v.city || v.location || 'India',
-          logo: v.logo || 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=400&q=80',
-          rating: v.rating || 4.8,
+          name: v.storeName || v.name || '',
+          category: (v.category || '').toLowerCase() as (typeof VENDORS)[number]['category'],
+          location: v.city || v.location || '',
+          logo: v.logo || '',
+          rating: v.rating || 0,
           reviewCount: 0,
           verified: true,
-          deliveryTime: v.deliveryTime || 'Same-day dispatch',
+          deliveryTime: v.deliveryTime || '',
           joinedYear: 2025,
-          responseTime: '< 1 hour',
+          responseTime: '',
         }));
 
     try {
@@ -151,16 +151,24 @@ export const CategoriesPage: React.FC = () => {
                   <h3 className="font-bold text-slate-900 truncate">{vendor.name}</h3>
                   {vendor.verified && <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />}
                 </div>
-                <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
-                  <Store className="w-3 h-3" /> {vendor.location}
-                </p>
-                <div className="flex items-center gap-3 mt-2 text-xs">
-                  <span className="inline-flex items-center gap-1 font-bold text-slate-800">
-                    <Star className="w-3.5 h-3.5 fill-gold-400 text-gold-400" />
-                    {vendor.rating} ({vendor.reviewCount})
-                  </span>
-                  <span className="text-brand-700 font-semibold">{vendor.responseTime}</span>
-                </div>
+                {vendor.location && (
+                  <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                    <Store className="w-3 h-3" /> {vendor.location}
+                  </p>
+                )}
+                {(vendor.rating > 0 || vendor.responseTime) && (
+                  <div className="flex items-center gap-3 mt-2 text-xs">
+                    {vendor.rating > 0 && (
+                      <span className="inline-flex items-center gap-1 font-bold text-slate-800">
+                        <Star className="w-3.5 h-3.5 fill-gold-400 text-gold-400" />
+                        {vendor.rating} ({vendor.reviewCount})
+                      </span>
+                    )}
+                    {vendor.responseTime && (
+                      <span className="text-brand-700 font-semibold">{vendor.responseTime}</span>
+                    )}
+                  </div>
+                )}
               </div>
             </Link>
           ))}
