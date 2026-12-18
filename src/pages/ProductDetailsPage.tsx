@@ -133,8 +133,8 @@ export const ProductDetailsPage: React.FC = () => {
       {/* Main Product Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left: Image Gallery */}
-        <div className="lg:col-span-6 space-y-4">
-          <div className="relative aspect-square rounded-3xl overflow-hidden bg-white border border-slate-100 shadow-card">
+        <div className="lg:col-span-5 space-y-3">
+          <div className="relative aspect-square max-h-[380px] w-full max-w-md mx-auto rounded-2xl overflow-hidden bg-white border border-slate-100 shadow-card">
             <SmartImage
               src={product.images[selectedImageIdx] || product.images[0]}
               alt={product.name}
