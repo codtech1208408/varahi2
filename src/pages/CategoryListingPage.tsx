@@ -159,7 +159,7 @@ export const CategoryListingPage: React.FC = () => {
 
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-        <div className="rounded-3xl bg-gradient-to-r from-brand-900 via-brand-800 to-purple-700 text-white p-6 sm:p-8 shadow-lg">
+        <div className="hidden sm:block rounded-3xl bg-gradient-to-r from-brand-900 via-brand-800 to-purple-700 text-white p-6 sm:p-8 shadow-lg">
           <div className="text-xs text-brand-200 font-semibold mb-1.5">
             <Link to="/" className="hover:text-white">Home</Link> /{' '}
             <span>Restaurants</span>
@@ -553,7 +553,7 @@ export const CategoryListingPage: React.FC = () => {
 
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-        <div className="rounded-3xl bg-gradient-to-r from-brand-900 via-brand-800 to-purple-700 text-white p-6 sm:p-8 shadow-lg">
+        <div className="hidden sm:block rounded-3xl bg-gradient-to-r from-brand-900 via-brand-800 to-purple-700 text-white p-6 sm:p-8 shadow-lg">
           <div className="text-xs text-brand-200 font-semibold mb-1.5">
             <Link to="/" className="hover:text-white">Home</Link> /{' '}
             <span>Restaurants</span>
@@ -860,7 +860,7 @@ export const CategoryListingPage: React.FC = () => {
 
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-        <div className="rounded-3xl bg-gradient-to-r from-brand-900 via-brand-800 to-purple-700 text-white p-6 sm:p-8 shadow-lg">
+        <div className="hidden sm:block rounded-3xl bg-gradient-to-r from-brand-900 via-brand-800 to-purple-700 text-white p-6 sm:p-8 shadow-lg">
           <div className="text-xs text-brand-200 font-semibold mb-1.5">
             <Link to="/" className="hover:text-white">Home</Link> /{' '}
             <span>Restaurants</span>
