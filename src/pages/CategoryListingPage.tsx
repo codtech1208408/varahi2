@@ -41,6 +41,7 @@ export const CategoryListingPage: React.FC = () => {
     const filterRestaurants = (list: typeof restaurantVendors) =>
       list.filter(
         (v) =>
+          Boolean((v.storeName || v.name || '').trim()) &&
           v.status !== 'Suspended' &&
           v.approvalStatus !== 'Rejected' &&
           (String(v.category || '').toLowerCase().includes('restaurant') ||
@@ -195,22 +196,18 @@ export const CategoryListingPage: React.FC = () => {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-brand-950/60 via-transparent to-transparent" />
-                    <span className="absolute bottom-2.5 left-3 text-[11px] font-extrabold text-white bg-brand-700/90 px-2.5 py-0.5 rounded-full">
-                      25–35 mins
-                    </span>
+
                   </div>
                   <div className="p-4 space-y-1 flex-1 w-full">
                     <h3 className="font-extrabold text-base text-slate-900 group-hover:text-brand-700 truncate">
-                      {v.storeName || v.name || 'Restaurant'}
+                      {v.storeName || v.name}
                     </h3>
                     <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                      <span className="inline-flex items-center gap-0.5 bg-emerald-600 text-white px-1.5 py-0.5 rounded-md text-[11px]">
-                        <Star className="w-3 h-3 fill-white" /> 4.5
-                      </span>
-                      <span className="text-slate-400">•</span>
-                      <span className="truncate text-brand-700">{v.category || 'Food & Dining'}</span>
+                      <span className="truncate text-brand-700">{v.category}</span>
                     </div>
-                    <p className="text-xs text-slate-500 truncate">{v.city || v.location || 'Local'}</p>
+                    {(v.city || v.location) && (
+                      <p className="text-xs text-slate-500 truncate">{v.city || v.location}</p>
+                    )}
                   </div>
                 </button>
               ))}
@@ -523,22 +520,18 @@ export const CategoryListingPage: React.FC = () => {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-brand-950/60 via-transparent to-transparent" />
-                    <span className="absolute bottom-2.5 left-3 text-[11px] font-extrabold text-white bg-brand-700/90 px-2.5 py-0.5 rounded-full">
-                      25–35 mins
-                    </span>
+
                   </div>
                   <div className="p-4 space-y-1 flex-1 w-full">
                     <h3 className="font-extrabold text-base text-slate-900 group-hover:text-brand-700 truncate">
-                      {v.storeName || v.name || 'Restaurant'}
+                      {v.storeName || v.name}
                     </h3>
                     <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                      <span className="inline-flex items-center gap-0.5 bg-emerald-600 text-white px-1.5 py-0.5 rounded-md text-[11px]">
-                        <Star className="w-3 h-3 fill-white" /> 4.5
-                      </span>
-                      <span className="text-slate-400">•</span>
-                      <span className="truncate text-brand-700">{v.category || 'Food & Dining'}</span>
+                      <span className="truncate text-brand-700">{v.category}</span>
                     </div>
-                    <p className="text-xs text-slate-500 truncate">{v.city || v.location || 'Local'}</p>
+                    {(v.city || v.location) && (
+                      <p className="text-xs text-slate-500 truncate">{v.city || v.location}</p>
+                    )}
                   </div>
                 </button>
               ))}
@@ -764,22 +757,18 @@ export const CategoryListingPage: React.FC = () => {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-brand-950/60 via-transparent to-transparent" />
-                    <span className="absolute bottom-2.5 left-3 text-[11px] font-extrabold text-white bg-brand-700/90 px-2.5 py-0.5 rounded-full">
-                      25–35 mins
-                    </span>
+
                   </div>
                   <div className="p-4 space-y-1 flex-1 w-full">
                     <h3 className="font-extrabold text-base text-slate-900 group-hover:text-brand-700 truncate">
-                      {v.storeName || v.name || 'Restaurant'}
+                      {v.storeName || v.name}
                     </h3>
                     <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                      <span className="inline-flex items-center gap-0.5 bg-emerald-600 text-white px-1.5 py-0.5 rounded-md text-[11px]">
-                        <Star className="w-3 h-3 fill-white" /> 4.5
-                      </span>
-                      <span className="text-slate-400">•</span>
-                      <span className="truncate text-brand-700">{v.category || 'Food & Dining'}</span>
+                      <span className="truncate text-brand-700">{v.category}</span>
                     </div>
-                    <p className="text-xs text-slate-500 truncate">{v.city || v.location || 'Local'}</p>
+                    {(v.city || v.location) && (
+                      <p className="text-xs text-slate-500 truncate">{v.city || v.location}</p>
+                    )}
                   </div>
                 </button>
               ))}
