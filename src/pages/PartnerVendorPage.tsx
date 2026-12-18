@@ -166,7 +166,7 @@ export const PartnerVendorPage: React.FC = () => {
         }
       })
       .catch(() => {});
-    fetch('/api/v1/store/varahi_vendor_approved_categories')
+    fetch(`/api/v1/store/varahi_vendor_approved_categories_${activeVendor.id}`)
       .then((r) => r.json())
       .then((res) => {
         if (res?.ok && Array.isArray(res.value)) {
