@@ -147,6 +147,8 @@ export const PartnerVendorPage: React.FC = () => {
     }
   })();
 
+  const myVendorProducts = vendorProducts.filter((p) => p.vendorId === activeVendor.id);
+
   useEffect(() => {
     fetch('/api/v1/store/varahi_vendor_products')
       .then((r) => r.json())
@@ -628,7 +630,7 @@ export const PartnerVendorPage: React.FC = () => {
             <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-extrabold text-slate-900">
-                  Manage Store Products ({vendorProducts.length})
+                  Manage Store Products ({myVendorProducts.length})
                 </h2>
                 <button
                   type="button"
@@ -652,7 +654,7 @@ export const PartnerVendorPage: React.FC = () => {
                 </button>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {vendorProducts.map((p) => (
+                {myVendorProducts.map((p) => (
                   <div
                     key={p.id}
                     className="border border-slate-100 rounded-2xl p-4 flex items-center gap-3"
