@@ -566,15 +566,15 @@ export const VendorOnboardingPage: React.FC = () => {
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
                   {liveCategories.map((c) => {
                     const selectedList = form.category ? form.category.split(',').map((s) => s.trim()).filter(Boolean) : [];
-                    const isSelected = selectedList.includes(c.slug);
+                    const isSelected = selectedList.includes(c.name) || selectedList.includes(c.slug);
                     return (
                       <button
                         key={c.slug}
                         type="button"
                         onClick={() => {
                           const next = isSelected
-                            ? selectedList.filter((s) => s !== c.slug)
-                            : [...selectedList, c.slug];
+                            ? selectedList.filter((s) => s !== c.name && s !== c.slug)
+                            : [...selectedList, c.name];
                           updateForm({ category: next.join(', ') });
                         }}
                         className={`flex flex-col items-center justify-center text-center p-3 rounded-xl border transition-all ${
