@@ -179,40 +179,60 @@ export const CategoryListingPage: React.FC = () => {
             <p className="text-sm font-bold text-slate-700">No registered restaurants found yet.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {restaurantVendors.map((v) => (
-              <button
-                key={v.id}
-                type="button"
-                onClick={() => setSelectedRestaurantId(v.id)}
-                className="group text-left bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-card hover:shadow-card-hover hover:border-brand-300 transition-all flex flex-col"
-              >
-                <div className="relative h-44 w-full overflow-hidden bg-slate-100">
-                  <SmartImage
-                    src={v.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80'}
-                    alt={v.storeName || v.name || 'Restaurant'}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-brand-950/60 via-transparent to-transparent" />
-                  <span className="absolute bottom-2.5 left-3 text-[11px] font-extrabold text-white bg-brand-700/90 px-2.5 py-0.5 rounded-full">
-                    25–35 mins
-                  </span>
-                </div>
-                <div className="p-4 space-y-1 flex-1 w-full">
-                  <h3 className="font-extrabold text-base text-slate-900 group-hover:text-brand-700 truncate">
-                    {v.storeName || v.name}
-                  </h3>
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                    <span className="inline-flex items-center gap-0.5 bg-emerald-600 text-white px-1.5 py-0.5 rounded-md text-[11px]">
-                      <Star className="w-3 h-3 fill-white" /> 4.5
+          <div className="space-y-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {restaurantVendors.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => setSelectedRestaurantId(v.id)}
+                  className="group text-left bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-card hover:shadow-card-hover hover:border-brand-300 transition-all flex flex-col"
+                >
+                  <div className="relative h-44 w-full overflow-hidden bg-slate-100">
+                    <SmartImage
+                      src={v.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80'}
+                      alt={v.storeName || v.name || 'Restaurant'}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-brand-950/60 via-transparent to-transparent" />
+                    <span className="absolute bottom-2.5 left-3 text-[11px] font-extrabold text-white bg-brand-700/90 px-2.5 py-0.5 rounded-full">
+                      25–35 mins
                     </span>
-                    <span className="text-slate-400">•</span>
-                    <span className="truncate text-brand-700">{v.category || 'Food & Dining'}</span>
                   </div>
-                  <p className="text-xs text-slate-500 truncate">{v.city || v.location || 'Local'}</p>
+                  <div className="p-4 space-y-1 flex-1 w-full">
+                    <h3 className="font-extrabold text-base text-slate-900 group-hover:text-brand-700 truncate">
+                      {v.storeName || v.name || 'Restaurant'}
+                    </h3>
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                      <span className="inline-flex items-center gap-0.5 bg-emerald-600 text-white px-1.5 py-0.5 rounded-md text-[11px]">
+                        <Star className="w-3 h-3 fill-white" /> 4.5
+                      </span>
+                      <span className="text-slate-400">•</span>
+                      <span className="truncate text-brand-700">{v.category || 'Food & Dining'}</span>
+                    </div>
+                    <p className="text-xs text-slate-500 truncate">{v.city || v.location || 'Local'}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {(() => {
+              const foodDishes = dbProducts.filter((p) => {
+                const c = (p.category || '').toLowerCase();
+                return c.includes('food') || c.includes('restaurant');
+              });
+              if (foodDishes.length === 0) return null;
+              return (
+                <div className="space-y-4">
+                  <h2 className="text-xl font-extrabold text-slate-900">Popular Dishes</h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {foodDishes.map((product) => (
+                      <ProductCard key={product.id} product={product} />
+                    ))}
+                  </div>
                 </div>
-              </button>
-            ))}
+              );
+            })()}
           </div>
         )}
       </div>
@@ -487,40 +507,60 @@ export const CategoryListingPage: React.FC = () => {
             <p className="text-sm font-bold text-slate-700">No registered restaurants found yet.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {restaurantVendors.map((v) => (
-              <button
-                key={v.id}
-                type="button"
-                onClick={() => setSelectedRestaurantId(v.id)}
-                className="group text-left bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-card hover:shadow-card-hover hover:border-brand-300 transition-all flex flex-col"
-              >
-                <div className="relative h-44 w-full overflow-hidden bg-slate-100">
-                  <SmartImage
-                    src={v.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80'}
-                    alt={v.storeName || v.name || 'Restaurant'}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-brand-950/60 via-transparent to-transparent" />
-                  <span className="absolute bottom-2.5 left-3 text-[11px] font-extrabold text-white bg-brand-700/90 px-2.5 py-0.5 rounded-full">
-                    25–35 mins
-                  </span>
-                </div>
-                <div className="p-4 space-y-1 flex-1 w-full">
-                  <h3 className="font-extrabold text-base text-slate-900 group-hover:text-brand-700 truncate">
-                    {v.storeName || v.name}
-                  </h3>
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                    <span className="inline-flex items-center gap-0.5 bg-emerald-600 text-white px-1.5 py-0.5 rounded-md text-[11px]">
-                      <Star className="w-3 h-3 fill-white" /> 4.5
+          <div className="space-y-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {restaurantVendors.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => setSelectedRestaurantId(v.id)}
+                  className="group text-left bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-card hover:shadow-card-hover hover:border-brand-300 transition-all flex flex-col"
+                >
+                  <div className="relative h-44 w-full overflow-hidden bg-slate-100">
+                    <SmartImage
+                      src={v.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80'}
+                      alt={v.storeName || v.name || 'Restaurant'}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-brand-950/60 via-transparent to-transparent" />
+                    <span className="absolute bottom-2.5 left-3 text-[11px] font-extrabold text-white bg-brand-700/90 px-2.5 py-0.5 rounded-full">
+                      25–35 mins
                     </span>
-                    <span className="text-slate-400">•</span>
-                    <span className="truncate text-brand-700">{v.category || 'Food & Dining'}</span>
                   </div>
-                  <p className="text-xs text-slate-500 truncate">{v.city || v.location || 'Local'}</p>
+                  <div className="p-4 space-y-1 flex-1 w-full">
+                    <h3 className="font-extrabold text-base text-slate-900 group-hover:text-brand-700 truncate">
+                      {v.storeName || v.name || 'Restaurant'}
+                    </h3>
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                      <span className="inline-flex items-center gap-0.5 bg-emerald-600 text-white px-1.5 py-0.5 rounded-md text-[11px]">
+                        <Star className="w-3 h-3 fill-white" /> 4.5
+                      </span>
+                      <span className="text-slate-400">•</span>
+                      <span className="truncate text-brand-700">{v.category || 'Food & Dining'}</span>
+                    </div>
+                    <p className="text-xs text-slate-500 truncate">{v.city || v.location || 'Local'}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {(() => {
+              const foodDishes = dbProducts.filter((p) => {
+                const c = (p.category || '').toLowerCase();
+                return c.includes('food') || c.includes('restaurant');
+              });
+              if (foodDishes.length === 0) return null;
+              return (
+                <div className="space-y-4">
+                  <h2 className="text-xl font-extrabold text-slate-900">Popular Dishes</h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {foodDishes.map((product) => (
+                      <ProductCard key={product.id} product={product} />
+                    ))}
+                  </div>
                 </div>
-              </button>
-            ))}
+              );
+            })()}
           </div>
         )}
       </div>
@@ -708,40 +748,60 @@ export const CategoryListingPage: React.FC = () => {
             <p className="text-sm font-bold text-slate-700">No registered restaurants found yet.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {restaurantVendors.map((v) => (
-              <button
-                key={v.id}
-                type="button"
-                onClick={() => setSelectedRestaurantId(v.id)}
-                className="group text-left bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-card hover:shadow-card-hover hover:border-brand-300 transition-all flex flex-col"
-              >
-                <div className="relative h-44 w-full overflow-hidden bg-slate-100">
-                  <SmartImage
-                    src={v.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80'}
-                    alt={v.storeName || v.name || 'Restaurant'}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-brand-950/60 via-transparent to-transparent" />
-                  <span className="absolute bottom-2.5 left-3 text-[11px] font-extrabold text-white bg-brand-700/90 px-2.5 py-0.5 rounded-full">
-                    25–35 mins
-                  </span>
-                </div>
-                <div className="p-4 space-y-1 flex-1 w-full">
-                  <h3 className="font-extrabold text-base text-slate-900 group-hover:text-brand-700 truncate">
-                    {v.storeName || v.name}
-                  </h3>
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                    <span className="inline-flex items-center gap-0.5 bg-emerald-600 text-white px-1.5 py-0.5 rounded-md text-[11px]">
-                      <Star className="w-3 h-3 fill-white" /> 4.5
+          <div className="space-y-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {restaurantVendors.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => setSelectedRestaurantId(v.id)}
+                  className="group text-left bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-card hover:shadow-card-hover hover:border-brand-300 transition-all flex flex-col"
+                >
+                  <div className="relative h-44 w-full overflow-hidden bg-slate-100">
+                    <SmartImage
+                      src={v.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80'}
+                      alt={v.storeName || v.name || 'Restaurant'}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-brand-950/60 via-transparent to-transparent" />
+                    <span className="absolute bottom-2.5 left-3 text-[11px] font-extrabold text-white bg-brand-700/90 px-2.5 py-0.5 rounded-full">
+                      25–35 mins
                     </span>
-                    <span className="text-slate-400">•</span>
-                    <span className="truncate text-brand-700">{v.category || 'Food & Dining'}</span>
                   </div>
-                  <p className="text-xs text-slate-500 truncate">{v.city || v.location || 'Local'}</p>
+                  <div className="p-4 space-y-1 flex-1 w-full">
+                    <h3 className="font-extrabold text-base text-slate-900 group-hover:text-brand-700 truncate">
+                      {v.storeName || v.name || 'Restaurant'}
+                    </h3>
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                      <span className="inline-flex items-center gap-0.5 bg-emerald-600 text-white px-1.5 py-0.5 rounded-md text-[11px]">
+                        <Star className="w-3 h-3 fill-white" /> 4.5
+                      </span>
+                      <span className="text-slate-400">•</span>
+                      <span className="truncate text-brand-700">{v.category || 'Food & Dining'}</span>
+                    </div>
+                    <p className="text-xs text-slate-500 truncate">{v.city || v.location || 'Local'}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {(() => {
+              const foodDishes = dbProducts.filter((p) => {
+                const c = (p.category || '').toLowerCase();
+                return c.includes('food') || c.includes('restaurant');
+              });
+              if (foodDishes.length === 0) return null;
+              return (
+                <div className="space-y-4">
+                  <h2 className="text-xl font-extrabold text-slate-900">Popular Dishes</h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {foodDishes.map((product) => (
+                      <ProductCard key={product.id} product={product} />
+                    ))}
+                  </div>
                 </div>
-              </button>
-            ))}
+              );
+            })()}
           </div>
         )}
       </div>
