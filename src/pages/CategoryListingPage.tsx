@@ -30,7 +30,7 @@ export const CategoryListingPage: React.FC = () => {
       (c) => normSlug(c.slug) === normSlug(slug || '') || normSlug(c.name) === normSlug(slug || '')
     ) || categoriesList[0];
   const isFood = category.slug === 'food';
-  const isRestaurants = normSlug(slug || '') === 'restaurants' || normSlug(slug || '') === 'restaurant';
+  const isRestaurants = normSlug(slug || '') === 'restaurants' || normSlug(slug || '') === 'restaurant' || normSlug(slug || '') === 'food';
 
   const [restaurantVendors, setRestaurantVendors] = useState<Array<{ id: string; storeName?: string; name?: string; category?: string; city?: string; location?: string; logo?: string; status?: string; approvalStatus?: string }>>([]);
   const [selectedRestaurantId, setSelectedRestaurantId] = useState<string | null>(null);
@@ -179,25 +179,37 @@ export const CategoryListingPage: React.FC = () => {
             <p className="text-sm font-bold text-slate-700">No registered restaurants found yet.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {restaurantVendors.map((v) => (
               <button
                 key={v.id}
                 type="button"
                 onClick={() => setSelectedRestaurantId(v.id)}
-                className="text-left bg-white rounded-2xl border border-slate-100 p-5 shadow-card hover:shadow-card-hover hover:border-brand-200 transition-all flex items-center gap-4"
+                className="group text-left bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-card hover:shadow-card-hover hover:border-brand-300 transition-all flex flex-col"
               >
-                <SmartImage
-                  src={v.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=400&q=80'}
-                  alt={v.storeName || v.name || 'Restaurant'}
-                  className="w-16 h-16 rounded-2xl shrink-0"
-                />
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-extrabold text-slate-900 truncate">{v.storeName || v.name}</h3>
-                  <p className="text-xs text-slate-500 mt-0.5 truncate">{v.city || v.location || 'Local'}</p>
-                  <span className="inline-block mt-2 text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full">
-                    View Menu →
+                <div className="relative h-44 w-full overflow-hidden bg-slate-100">
+                  <SmartImage
+                    src={v.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80'}
+                    alt={v.storeName || v.name || 'Restaurant'}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-brand-950/60 via-transparent to-transparent" />
+                  <span className="absolute bottom-2.5 left-3 text-[11px] font-extrabold text-white bg-brand-700/90 px-2.5 py-0.5 rounded-full">
+                    25–35 mins
                   </span>
+                </div>
+                <div className="p-4 space-y-1 flex-1 w-full">
+                  <h3 className="font-extrabold text-base text-slate-900 group-hover:text-brand-700 truncate">
+                    {v.storeName || v.name}
+                  </h3>
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                    <span className="inline-flex items-center gap-0.5 bg-emerald-600 text-white px-1.5 py-0.5 rounded-md text-[11px]">
+                      <Star className="w-3 h-3 fill-white" /> 4.5
+                    </span>
+                    <span className="text-slate-400">•</span>
+                    <span className="truncate text-brand-700">{v.category || 'Food & Dining'}</span>
+                  </div>
+                  <p className="text-xs text-slate-500 truncate">{v.city || v.location || 'Local'}</p>
                 </div>
               </button>
             ))}
@@ -475,25 +487,37 @@ export const CategoryListingPage: React.FC = () => {
             <p className="text-sm font-bold text-slate-700">No registered restaurants found yet.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {restaurantVendors.map((v) => (
               <button
                 key={v.id}
                 type="button"
                 onClick={() => setSelectedRestaurantId(v.id)}
-                className="text-left bg-white rounded-2xl border border-slate-100 p-5 shadow-card hover:shadow-card-hover hover:border-brand-200 transition-all flex items-center gap-4"
+                className="group text-left bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-card hover:shadow-card-hover hover:border-brand-300 transition-all flex flex-col"
               >
-                <SmartImage
-                  src={v.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=400&q=80'}
-                  alt={v.storeName || v.name || 'Restaurant'}
-                  className="w-16 h-16 rounded-2xl shrink-0"
-                />
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-extrabold text-slate-900 truncate">{v.storeName || v.name}</h3>
-                  <p className="text-xs text-slate-500 mt-0.5 truncate">{v.city || v.location || 'Local'}</p>
-                  <span className="inline-block mt-2 text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full">
-                    View Menu →
+                <div className="relative h-44 w-full overflow-hidden bg-slate-100">
+                  <SmartImage
+                    src={v.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80'}
+                    alt={v.storeName || v.name || 'Restaurant'}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-brand-950/60 via-transparent to-transparent" />
+                  <span className="absolute bottom-2.5 left-3 text-[11px] font-extrabold text-white bg-brand-700/90 px-2.5 py-0.5 rounded-full">
+                    25–35 mins
                   </span>
+                </div>
+                <div className="p-4 space-y-1 flex-1 w-full">
+                  <h3 className="font-extrabold text-base text-slate-900 group-hover:text-brand-700 truncate">
+                    {v.storeName || v.name}
+                  </h3>
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                    <span className="inline-flex items-center gap-0.5 bg-emerald-600 text-white px-1.5 py-0.5 rounded-md text-[11px]">
+                      <Star className="w-3 h-3 fill-white" /> 4.5
+                    </span>
+                    <span className="text-slate-400">•</span>
+                    <span className="truncate text-brand-700">{v.category || 'Food & Dining'}</span>
+                  </div>
+                  <p className="text-xs text-slate-500 truncate">{v.city || v.location || 'Local'}</p>
                 </div>
               </button>
             ))}
@@ -684,25 +708,37 @@ export const CategoryListingPage: React.FC = () => {
             <p className="text-sm font-bold text-slate-700">No registered restaurants found yet.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {restaurantVendors.map((v) => (
               <button
                 key={v.id}
                 type="button"
                 onClick={() => setSelectedRestaurantId(v.id)}
-                className="text-left bg-white rounded-2xl border border-slate-100 p-5 shadow-card hover:shadow-card-hover hover:border-brand-200 transition-all flex items-center gap-4"
+                className="group text-left bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-card hover:shadow-card-hover hover:border-brand-300 transition-all flex flex-col"
               >
-                <SmartImage
-                  src={v.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=400&q=80'}
-                  alt={v.storeName || v.name || 'Restaurant'}
-                  className="w-16 h-16 rounded-2xl shrink-0"
-                />
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-extrabold text-slate-900 truncate">{v.storeName || v.name}</h3>
-                  <p className="text-xs text-slate-500 mt-0.5 truncate">{v.city || v.location || 'Local'}</p>
-                  <span className="inline-block mt-2 text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full">
-                    View Menu →
+                <div className="relative h-44 w-full overflow-hidden bg-slate-100">
+                  <SmartImage
+                    src={v.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80'}
+                    alt={v.storeName || v.name || 'Restaurant'}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-brand-950/60 via-transparent to-transparent" />
+                  <span className="absolute bottom-2.5 left-3 text-[11px] font-extrabold text-white bg-brand-700/90 px-2.5 py-0.5 rounded-full">
+                    25–35 mins
                   </span>
+                </div>
+                <div className="p-4 space-y-1 flex-1 w-full">
+                  <h3 className="font-extrabold text-base text-slate-900 group-hover:text-brand-700 truncate">
+                    {v.storeName || v.name}
+                  </h3>
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                    <span className="inline-flex items-center gap-0.5 bg-emerald-600 text-white px-1.5 py-0.5 rounded-md text-[11px]">
+                      <Star className="w-3 h-3 fill-white" /> 4.5
+                    </span>
+                    <span className="text-slate-400">•</span>
+                    <span className="truncate text-brand-700">{v.category || 'Food & Dining'}</span>
+                  </div>
+                  <p className="text-xs text-slate-500 truncate">{v.city || v.location || 'Local'}</p>
                 </div>
               </button>
             ))}
