@@ -372,7 +372,7 @@ export const HomePage: React.FC = () => {
           )}
 
           {/* Right Quick Promo Cards */}
-          <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-5">
+          <div className="hidden sm:grid lg:col-span-4 sm:grid-cols-2 lg:grid-cols-1 gap-5">
             <Link
               to="/category/grocery"
               className="group relative rounded-3xl overflow-hidden bg-gradient-to-br from-emerald-800 to-teal-700 text-white p-6 flex flex-col justify-between min-h-[175px] shadow-card hover:shadow-card-hover transition-all"
