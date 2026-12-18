@@ -50,14 +50,37 @@ export const CategoriesPage: React.FC = () => {
       // ignore
     }
 
-    fetch('/api/v1/store/varahi_admin_vendors')
-      .then((r) => r.json())
-      .then((res) => {
-        if (res?.ok && Array.isArray(res.value) && res.value.length > 0) {
-          setVendors(mapVendors(res.value));
-        }
-      })
-      .catch(() => {});
+    Promise.all([
+      fetch('/api/v1/store/varahi_admin_vendors').then((r) => r.json()).catch(() => null),
+      fetch('/api/v1/store/varahi_vendor_products').then((r) => r.json()).catch(() => null),
+    ]).then(([vendorsRes, productsRes]) => {
+      const adminList = vendorsRes?.ok && Array.isArray(vendorsRes.value) ? vendorsRes.value : [];
+      const mappedAdmin = mapVendors(adminList);
+      const vendorMap = new Map(mappedAdmin.map((v) => [v.id, v]));
+
+      if (productsRes?.ok && Array.isArray(productsRes.value)) {
+        productsRes.value.forEach((p: { vendorId?: string; vendorName?: string; category?: string; image?: string }) => {
+          if (!p || !p.vendorId || !p.vendorName || !p.vendorName.trim()) return;
+          if (!vendorMap.has(p.vendorId)) {
+            vendorMap.set(p.vendorId, {
+              id: p.vendorId,
+              name: p.vendorName,
+              category: (p.category || '').toLowerCase() as (typeof VENDORS)[number]['category'],
+              location: '',
+              logo: p.image || '',
+              rating: 0,
+              reviewCount: 0,
+              verified: true,
+              deliveryTime: '',
+              joinedYear: 2025,
+              responseTime: '',
+            });
+          }
+        });
+      }
+
+      setVendors(Array.from(vendorMap.values()));
+    });
   }, []);
 
   return (
