@@ -127,12 +127,10 @@ export const PartnerVendorPage: React.FC = () => {
 
   const vendorAllowedCategories = (() => {
     try {
-      const raw = localStorage.getItem('varahi_vendor_onboarding');
-      const parsed = raw ? JSON.parse(raw) : null;
-      const list = parsed?.category
-        ? String(parsed.category).split(',').map((s: string) => s.trim()).filter(Boolean)
+      const catStr = (dbVendor as { category?: string } | null)?.category || '';
+      const base = catStr
+        ? String(catStr).split(',').map((s: string) => s.trim()).filter(Boolean)
         : [];
-      const base = list.length > 0 ? list : [];
       const combined = Array.from(new Set([...base, ...approvedExtraCats]));
       if (allAdminCategories.length === 0) return [];
       return combined.filter((cat) =>
