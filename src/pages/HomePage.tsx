@@ -414,14 +414,14 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. CATEGORIES SECTION (Desktop/Tablet) */}
-      <section className="hidden sm:block max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-end justify-between gap-4 mb-6">
+      {/* 2. CATEGORIES SECTION */}
+      <section className="block max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex items-end justify-between gap-4 mb-3 sm:mb-6">
           <div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+            <h2 className="text-base sm:text-2xl font-extrabold text-slate-900">
               Explore Categories
             </h2>
-            <p className="text-sm text-slate-500 mt-0.5">
+            <p className="hidden sm:block text-sm text-slate-500 mt-0.5">
               Everything you need across multi-vendor retail, dining &amp; utility services
             </p>
           </div>
