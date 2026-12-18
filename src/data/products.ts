@@ -66,8 +66,11 @@ export function getLiveProducts(): Product[] {
 
     const vendorRaw = localStorage.getItem('varahi_vendor_products');
     if (vendorRaw) {
-      const vendorList = JSON.parse(vendorRaw) as Product[];
-      if (Array.isArray(vendorList) && vendorList.length > 0) {
+      const parsedVendor = JSON.parse(vendorRaw) as Product[];
+      const vendorList = Array.isArray(parsedVendor)
+        ? parsedVendor.filter((vp) => vp?.id && !vp.id.startsWith('prod-') && !vp.id.startsWith('prd-'))
+        : [];
+      if (vendorList.length > 0) {
         const vendorMap = new Map(vendorList.map((vp) => [vp.id, vp]));
         const newVendorItems = vendorList.filter((vp) => !baseList.some((bp) => bp.id === vp.id));
         const merged = baseList.map((bp) => vendorMap.get(bp.id) || bp);
