@@ -287,52 +287,52 @@ export const HomePage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8 sm:space-y-12 pb-8">
+    <div className="space-y-4 sm:space-y-12 pb-8">
       {/* 1. HERO SECTION */}
-      <section className="block max-w-7xl mx-auto px-4 sm:px-6 pt-5">
+      <section className="block max-w-7xl mx-auto px-4 sm:px-6 pt-3 sm:pt-5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Main Banner Slider */}
           {adminBannersState === null && (
-            <div className="lg:col-span-8 rounded-3xl bg-slate-200 animate-pulse min-h-[360px] sm:min-h-[410px]" />
+            <div className="lg:col-span-8 rounded-2xl sm:rounded-3xl bg-slate-200 animate-pulse h-[155px] sm:h-auto sm:min-h-[410px]" />
           )}
           {slide && (
           <div
-            className="lg:col-span-8 relative rounded-3xl overflow-hidden bg-slate-900 text-white shadow-xl min-h-[360px] sm:min-h-[410px] flex items-center"
+            className="lg:col-span-8 relative rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-900 text-white shadow-xl h-[155px] sm:h-auto sm:min-h-[410px] flex items-center"
           >
             <div className="absolute inset-0">
               <SmartImage src={slide.image} alt={slide.title} className="w-full h-full object-cover" />
             </div>
 
-            <div className="relative z-10 p-6 sm:p-10 max-w-xl space-y-4">
-              <h1 className="text-2xl sm:text-4xl font-extrabold leading-[1.15] tracking-tight drop-shadow">
+            <div className="relative z-10 p-4 sm:p-10 max-w-xl space-y-2 sm:space-y-4">
+              <h1 className="text-lg sm:text-4xl font-extrabold leading-[1.15] tracking-tight drop-shadow">
                 {slide.title}
               </h1>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-1 sm:pt-2">
                 {slide?.ctaPrimary?.to?.startsWith('http') ? (
                   <a
                     href={slide.ctaPrimary.to}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 bg-gold-400 hover:bg-gold-300 text-slate-950 font-extrabold text-sm px-6 py-3 rounded-xl shadow-lg transition-all"
+                    className="inline-flex items-center gap-1.5 sm:gap-2 bg-gold-400 hover:bg-gold-300 text-slate-950 font-extrabold text-xs px-3.5 py-1.5 sm:text-sm sm:px-6 sm:py-3 rounded-full sm:rounded-xl shadow-lg transition-all"
                   >
                     {slide.ctaPrimary.label}
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </a>
                 ) : (
                   <Link
                     to={slide?.ctaPrimary?.to || '/categories'}
-                    className="inline-flex items-center gap-2 bg-gold-400 hover:bg-gold-300 text-slate-950 font-extrabold text-sm px-6 py-3 rounded-xl shadow-lg transition-all"
+                    className="inline-flex items-center gap-1.5 sm:gap-2 bg-gold-400 hover:bg-gold-300 text-slate-950 font-extrabold text-xs px-3.5 py-1.5 sm:text-sm sm:px-6 sm:py-3 rounded-full sm:rounded-xl shadow-lg transition-all"
                   >
                     {slide.ctaPrimary.label}
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </Link>
                 )}
               </div>
             </div>
 
             {/* Slider Controls */}
-            <div className="absolute bottom-5 right-5 flex items-center gap-2 z-10">
+            <div className="hidden sm:flex absolute bottom-5 right-5 items-center gap-2 z-10">
               <button
                 type="button"
                 onClick={() =>
@@ -416,7 +416,7 @@ export const HomePage: React.FC = () => {
 
       {/* 2. CATEGORIES SECTION */}
       <section className="block max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-end justify-between gap-4 mb-3 sm:mb-6">
+        <div className="hidden sm:flex items-end justify-between gap-4 mb-6">
           <div>
             <h2 className="text-base sm:text-2xl font-extrabold text-slate-900">
               Explore Categories
