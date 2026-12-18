@@ -72,42 +72,15 @@ export const PartnerVendorPage: React.FC = () => {
     aadhaar?: string;
   } | null>(null);
 
-  const activeVendor = dbVendor || (() => {
-    try {
-      const raw = localStorage.getItem('varahi_vendor_onboarding');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed?.businessName) {
-          return {
-            id: parsed.id || 'VND10234',
-            businessName: parsed.businessName as string,
-            ownerName: (parsed.fullName || parsed.ownerName || '') as string,
-            category: (parsed.category as string) || 'Electronics',
-            location: parsed.city ? `${parsed.address ? parsed.address + ', ' : ''}${parsed.city}, ${parsed.state || ''}` : 'MG Road, Thrissur, Kerala',
-          };
-        }
-      }
-    } catch {
-      // fallback
-    }
-    return {
-      id: '',
-      businessName: user?.name || 'My Store',
-      ownerName: user?.name || '',
-      category: '',
-      location: '',
-    };
-  })();
+  const activeVendor = dbVendor || {
+    id: '',
+    businessName: user?.name || 'My Store',
+    ownerName: user?.name || '',
+    category: '',
+    location: '',
+  };
 
-  const [vendorProducts, setVendorProducts] = useState(() => {
-    try {
-      const raw = localStorage.getItem('varahi_vendor_products');
-      if (raw) return JSON.parse(raw) as typeof PRODUCTS;
-    } catch {
-      // fallback
-    }
-    return PRODUCTS.filter((p) => p.category === 'electronics');
-  });
+  const [vendorProducts, setVendorProducts] = useState<typeof PRODUCTS>([]);
   const [prodModalOpen, setProdModalOpen] = useState(false);
   const [editingProdId, setEditingProdId] = useState<string | null>(null);
   const [prodForm, setProdForm] = useState({
@@ -177,8 +150,8 @@ export const PartnerVendorPage: React.FC = () => {
       .then((res) => {
         const apps = Array.isArray(res) ? res : Array.isArray(res?.applications) ? res.applications : [];
         if (apps.length > 0) {
-          const email = (user?.email || localStorage.getItem('varahi_partner_email') || '').toLowerCase();
-          const pName = (localStorage.getItem('varahi_partner_name') || user?.name || '').toLowerCase();
+          const email = (user?.email || '').toLowerCase();
+          const pName = (user?.name || '').toLowerCase();
           const match =
             apps.find(
               (a: { role: string; payload?: { email?: string; businessName?: string; ownerName?: string; fullName?: string } }) =>
@@ -193,7 +166,7 @@ export const PartnerVendorPage: React.FC = () => {
           if (match?.payload) {
             setDbVendor({
               id: match.id,
-              businessName: match.payload.businessName || match.payload.fullName || localStorage.getItem('varahi_partner_name') || 'Vendor Store',
+              businessName: match.payload.businessName || match.payload.fullName || user?.name || 'Vendor Store',
               category: match.payload.category || 'Grocery',
               location: [match.payload.city, match.payload.state].filter(Boolean).join(', ') || match.payload.location || 'India',
               logo: match.payload.businessLogo || match.payload.profilePhoto,

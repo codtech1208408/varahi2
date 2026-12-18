@@ -48,15 +48,7 @@ export const CategoryListingPage: React.FC = () => {
           (String(v.category || '').toLowerCase().includes('restaurant') ||
             String(v.category || '').toLowerCase().includes('food'))
       );
-    try {
-      const localRaw = localStorage.getItem('varahi_admin_vendors');
-      if (localRaw) {
-        const parsed = JSON.parse(localRaw);
-        if (Array.isArray(parsed)) setRestaurantVendors(filterRestaurants(parsed));
-      }
-    } catch {
-      // ignore
-    }
+
     Promise.all([
       fetch('/api/v1/store/varahi_admin_vendors').then((r) => r.json()).catch(() => null),
       fetch('/api/v1/store/varahi_vendor_products').then((r) => r.json()).catch(() => null),
