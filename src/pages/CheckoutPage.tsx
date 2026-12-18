@@ -488,6 +488,48 @@ export const CheckoutPage: React.FC = () => {
             )}
           </div>
 
+          {/* STEP 3: PAYMENT METHOD */}
+          <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
+            <h2 className="text-lg font-extrabold text-slate-900">3. Payment Method</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('COD')}
+                className={`text-left p-4 rounded-2xl border-2 transition-all ${
+                  paymentMethod === 'COD'
+                    ? 'border-brand-700 bg-brand-50/70'
+                    : 'border-slate-200 hover:border-slate-300 bg-white'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-extrabold text-sm text-slate-900">Cash on Delivery</span>
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                    COD
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 mt-1">Pay with cash or UPI at your doorstep</p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('' as Order['paymentMethod'] | '')}
+                className={`text-left p-4 rounded-2xl border-2 transition-all ${
+                  paymentMethod !== 'COD'
+                    ? 'border-brand-700 bg-brand-50/70'
+                    : 'border-slate-200 hover:border-slate-300 bg-white'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-extrabold text-sm text-slate-900">Pay Online</span>
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">
+                    Razorpay
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 mt-1">UPI, Cards, NetBanking &amp; Wallets</p>
+              </button>
+            </div>
+          </div>
+
         </div>
 
         {/* Sticky Order Total & Place Order */}
