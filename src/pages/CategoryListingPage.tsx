@@ -377,50 +377,6 @@ export const CategoryListingPage: React.FC = () => {
           </div>
         ) : (
           <div className="space-y-6 sm:space-y-8">
-            {/* Swiggy-style Horizontal Scrollable Food Items */}
-            {(() => {
-              const foodDishes = dbProducts.filter((p) => {
-                const c = (p.category || '').toLowerCase();
-                return c.includes('food') || c.includes('restaurant');
-              });
-              if (foodDishes.length === 0) return null;
-              return (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-base sm:text-xl font-extrabold text-slate-900">
-                      What&apos;s on your mind?
-                    </h2>
-                    <span className="text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full">
-                      {foodDishes.length} Items
-                    </span>
-                  </div>
-                  <div className="flex gap-3.5 sm:gap-5 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0">
-                    {foodDishes.map((dish) => (
-                      <Link
-                        key={dish.id}
-                        to={`/product/${dish.id}`}
-                        className="group shrink-0 w-20 sm:w-28 flex flex-col items-center text-center gap-1.5"
-                      >
-                        <div className="w-18 h-18 sm:w-24 sm:h-24 rounded-full overflow-hidden border-2 border-brand-100 group-hover:border-brand-600 shadow-sm bg-white transition-all">
-                          <SmartImage
-                            src={dish.images?.[0] || ''}
-                            alt={dish.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                        </div>
-                        <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-brand-700 line-clamp-1 w-full">
-                          {dish.name}
-                        </span>
-                        <span className="text-[11px] font-extrabold text-brand-700">
-                          ₹{dish.price}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
-
             {/* Restaurants Near You */}
             <div className="space-y-3">
               <h2 className="text-base sm:text-xl font-extrabold text-slate-900">
@@ -944,50 +900,6 @@ export const CategoryListingPage: React.FC = () => {
           </div>
         ) : (
           <div className="space-y-6 sm:space-y-8">
-            {/* Swiggy-style Horizontal Scrollable Food Items */}
-            {(() => {
-              const foodDishes = dbProducts.filter((p) => {
-                const c = (p.category || '').toLowerCase();
-                return c.includes('food') || c.includes('restaurant');
-              });
-              if (foodDishes.length === 0) return null;
-              return (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-base sm:text-xl font-extrabold text-slate-900">
-                      What&apos;s on your mind?
-                    </h2>
-                    <span className="text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full">
-                      {foodDishes.length} Items
-                    </span>
-                  </div>
-                  <div className="flex gap-3.5 sm:gap-5 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0">
-                    {foodDishes.map((dish) => (
-                      <Link
-                        key={dish.id}
-                        to={`/product/${dish.id}`}
-                        className="group shrink-0 w-20 sm:w-28 flex flex-col items-center text-center gap-1.5"
-                      >
-                        <div className="w-18 h-18 sm:w-24 sm:h-24 rounded-full overflow-hidden border-2 border-brand-100 group-hover:border-brand-600 shadow-sm bg-white transition-all">
-                          <SmartImage
-                            src={dish.images?.[0] || ''}
-                            alt={dish.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                        </div>
-                        <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-brand-700 line-clamp-1 w-full">
-                          {dish.name}
-                        </span>
-                        <span className="text-[11px] font-extrabold text-brand-700">
-                          ₹{dish.price}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
-
             {/* Restaurants Near You */}
             <div className="space-y-3">
               <h2 className="text-base sm:text-xl font-extrabold text-slate-900">
@@ -1424,50 +1336,6 @@ export const CategoryListingPage: React.FC = () => {
           </div>
         ) : (
           <div className="space-y-6 sm:space-y-8">
-            {/* Swiggy-style Horizontal Scrollable Food Items */}
-            {(() => {
-              const foodDishes = dbProducts.filter((p) => {
-                const c = (p.category || '').toLowerCase();
-                return c.includes('food') || c.includes('restaurant');
-              });
-              if (foodDishes.length === 0) return null;
-              return (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-base sm:text-xl font-extrabold text-slate-900">
-                      What&apos;s on your mind?
-                    </h2>
-                    <span className="text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full">
-                      {foodDishes.length} Items
-                    </span>
-                  </div>
-                  <div className="flex gap-3.5 sm:gap-5 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0">
-                    {foodDishes.map((dish) => (
-                      <Link
-                        key={dish.id}
-                        to={`/product/${dish.id}`}
-                        className="group shrink-0 w-20 sm:w-28 flex flex-col items-center text-center gap-1.5"
-                      >
-                        <div className="w-18 h-18 sm:w-24 sm:h-24 rounded-full overflow-hidden border-2 border-brand-100 group-hover:border-brand-600 shadow-sm bg-white transition-all">
-                          <SmartImage
-                            src={dish.images?.[0] || ''}
-                            alt={dish.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                        </div>
-                        <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-brand-700 line-clamp-1 w-full">
-                          {dish.name}
-                        </span>
-                        <span className="text-[11px] font-extrabold text-brand-700">
-                          ₹{dish.price}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
-
             {/* Restaurants Near You */}
             <div className="space-y-3">
               <h2 className="text-base sm:text-xl font-extrabold text-slate-900">
