@@ -25,11 +25,31 @@ export const ProductDetailsPage: React.FC = () => {
   const navigate = useNavigate();
   const { addToCart, toggleWishlist, isInWishlist, selectedLocation, showToast } = useStore();
 
-  const product = getLiveProducts().find((p) => p.id === id) || getLiveProducts()[0];
-  const vendor = VENDORS.find((v) => v.id === product.vendorId);
-  const relatedProducts = getLiveProducts().filter(
-    (p) => p.category === product.category && p.id !== product.id
-  ).slice(0, 4);
+  const [dbProducts, setDbProducts] = useState(() => getLiveProducts());
+  const [loadingProduct, setLoadingProduct] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/v1/store/varahi_vendor_products')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value)) {
+          const base = getLiveProducts();
+          const map = new Map(base.map((p) => [p.id, p]));
+          res.value.forEach((p: typeof base[number]) => {
+            if (p && p.id) map.set(p.id, p);
+          });
+          setDbProducts(Array.from(map.values()));
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoadingProduct(false));
+  }, [id]);
+
+  const product = dbProducts.find((p) => p.id === id) || dbProducts[0];
+  const vendor = product ? VENDORS.find((v) => v.id === product.vendorId) : undefined;
+  const relatedProducts = product
+    ? dbProducts.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4)
+    : [];
 
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
@@ -43,6 +63,24 @@ export const ProductDetailsPage: React.FC = () => {
     setQuantity(1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [id]);
+
+  if (!product) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
+        {loadingProduct ? (
+          <p className="text-slate-500 font-medium">Loading product details...</p>
+        ) : (
+          <>
+            <h1 className="text-2xl font-extrabold text-slate-900">Product not found</h1>
+            <p className="text-sm text-slate-500">This product may have been removed or is unavailable.</p>
+            <Link to="/" className="inline-block px-5 py-2.5 rounded-xl bg-brand-700 text-white font-bold text-sm">
+              Back to Home
+            </Link>
+          </>
+        )}
+      </div>
+    );
+  }
 
   const activeVariant = product.variants?.[selectedVariantIdx];
   const currentPrice = activeVariant ? activeVariant.price : product.price;
