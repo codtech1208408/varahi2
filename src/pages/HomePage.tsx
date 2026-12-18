@@ -451,13 +451,90 @@ export const HomePage: React.FC = () => {
                   />
                 </div>
                 <h3 className="text-[10.5px] sm:text-sm font-bold text-slate-900 group-hover:text-brand-700 leading-tight line-clamp-2">
-                  {cat.shortName}
+                  {cat.shortName || cat.name}
                 </h3>
                 <p className="hidden sm:block text-[11px] text-slate-400 mt-1 line-clamp-1">{cat.itemCount}</p>
               </Link>
             );
           })}
+          <Link
+            to="/categories"
+            className="sm:hidden group bg-white rounded-2xl border border-slate-100 p-2 shadow-card flex flex-col items-center justify-center text-center"
+          >
+            <div className="w-11 h-11 rounded-xl bg-brand-50 flex items-center justify-center mb-1.5">
+              <LayoutGrid className="w-6 h-6 text-brand-700" />
+            </div>
+            <h3 className="text-[10.5px] font-bold text-slate-900 leading-tight line-clamp-2">
+              All Categories
+            </h3>
+          </Link>
         </div>
+
+        {/* Mobile Deals for You (Live Vendor Products) */}
+        {popularProducts.length > 0 && (
+          <div className="sm:hidden mt-6 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-extrabold text-slate-900">Deals for You</h2>
+              <Link to="/offers" className="text-xs font-bold text-brand-700">
+                View All &gt;
+              </Link>
+            </div>
+            <div className="grid grid-cols-3 gap-2.5">
+              {popularProducts.slice(0, 3).map((deal) => {
+                const saved = isInWishlist(deal.id);
+                const discountPct =
+                  deal.originalPrice > deal.price
+                    ? Math.round(((deal.originalPrice - deal.price) / deal.originalPrice) * 100)
+                    : 0;
+                return (
+                  <Link
+                    key={deal.id}
+                    to={`/product/${deal.id}`}
+                    className="bg-white rounded-2xl border border-slate-100 shadow-card p-2 flex flex-col relative"
+                  >
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        toggleWishlist(deal.id);
+                      }}
+                      aria-label="Toggle wishlist"
+                      className="absolute top-1.5 right-1.5 z-10 w-6 h-6 rounded-full bg-white/90 flex items-center justify-center shadow-sm"
+                    >
+                      <Heart
+                        className={`w-3.5 h-3.5 ${
+                          saved ? 'fill-rose-500 text-rose-500' : 'text-slate-400'
+                        }`}
+                      />
+                    </button>
+                    <div className="aspect-square rounded-xl overflow-hidden bg-slate-50 mb-2">
+                      <SmartImage src={deal.images?.[0] || ''} alt={deal.name} className="w-full h-full" />
+                    </div>
+                    <p className="text-[11px] font-bold text-slate-900 leading-tight line-clamp-2 min-h-[28px]">
+                      {deal.name}
+                    </p>
+                    <div className="flex items-baseline gap-1 mt-1">
+                      <span className="text-xs font-extrabold text-slate-900 tabular-nums">
+                        ₹{deal.price.toLocaleString('en-IN')}
+                      </span>
+                      {deal.originalPrice > deal.price && (
+                        <span className="text-[9.5px] text-slate-400 line-through tabular-nums">
+                          ₹{deal.originalPrice.toLocaleString('en-IN')}
+                        </span>
+                      )}
+                    </div>
+                    {discountPct > 0 && (
+                      <span className="mt-1.5 inline-block text-center bg-gradient-to-r from-amber-300 to-gold-400 text-slate-950 text-[9.5px] font-extrabold py-0.5 px-1.5 rounded-full">
+                        {discountPct}% OFF
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* 3. POPULAR PRODUCTS (Desktop/Tablet) */}
