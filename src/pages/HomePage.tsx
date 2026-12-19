@@ -84,9 +84,8 @@ export const HomePage: React.FC = () => {
     Promise.all([
       fetch('/api/v1/store/varahi_admin_vendors').then((r) => r.json()).catch(() => null),
       fetch('/api/v1/store/varahi_vendor_products').then((r) => r.json()).catch(() => null),
-      fetch('/api/v1/onboarding/applications').then((r) => r.json()).catch(() => null),
       fetch('/api/v1/store/varahi_category_requests').then((r) => r.json()).catch(() => null),
-    ]).then(([vendorsRes, productsRes, appsRes, reqsRes]) => {
+    ]).then(([vendorsRes, productsRes, reqsRes]) => {
       const map = new Map<string, { id: string; name: string; image: string; category: string }>();
       if (vendorsRes?.ok && Array.isArray(vendorsRes.value)) {
         vendorsRes.value.forEach((v: { id?: string; storeName?: string; name?: string; category?: string; logo?: string; status?: string; approvalStatus?: string }) => {
@@ -97,15 +96,6 @@ export const HomePage: React.FC = () => {
           }
         });
       }
-      const apps = Array.isArray(appsRes) ? appsRes : Array.isArray(appsRes?.applications) ? appsRes.applications : [];
-      apps.forEach((a: { id?: string; role?: string; payload?: { businessName?: string; fullName?: string; category?: string; status?: string; approvalStatus?: string; onboardingDetails?: { profilePhoto?: string } } }) => {
-        if (a?.role !== 'vendor' || !a.id) return;
-        const name = (a.payload?.businessName || a.payload?.fullName || '').trim();
-        const cat = String(a.payload?.category || '').toLowerCase();
-        if (name && a.payload?.status !== 'Suspended' && a.payload?.approvalStatus !== 'Rejected' && (cat.includes('food') || cat.includes('restaurant')) && !map.has(a.id)) {
-          map.set(a.id, { id: a.id, name, image: a.payload?.onboardingDetails?.profilePhoto || '', category: a.payload?.category || 'Food' });
-        }
-      });
       if (reqsRes?.ok && Array.isArray(reqsRes.value)) {
         reqsRes.value.forEach((req: { vendorId?: string; vendorName?: string; status?: string; categories?: string[] }) => {
           if (req?.status === 'Approved' && req.vendorId && req.vendorName?.trim() && Array.isArray(req.categories)) {
