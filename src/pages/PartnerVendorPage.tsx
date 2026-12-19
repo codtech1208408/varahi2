@@ -161,8 +161,7 @@ export const PartnerVendorPage: React.FC = () => {
                     ((a.payload?.businessName || '').toLowerCase() === pName ||
                       (a.payload?.ownerName || '').toLowerCase() === pName ||
                       (a.payload?.fullName || '').toLowerCase() === pName)))
-            ) ||
-            apps.find((a: { role: string }) => a.role === 'vendor');
+            );
           if (match?.payload) {
             setDbVendor({
               id: match.id,
