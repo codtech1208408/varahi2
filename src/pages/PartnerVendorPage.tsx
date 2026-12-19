@@ -154,14 +154,13 @@ export const PartnerVendorPage: React.FC = () => {
   }, [activeVendor.id]);
 
   useEffect(() => {
-    if (!user?.email && !user?.name) return;
     fetch('/api/v1/onboarding/applications')
       .then((r) => r.json())
       .then((res) => {
         const apps = Array.isArray(res) ? res : Array.isArray(res?.applications) ? res.applications : [];
         if (apps.length > 0) {
-          const email = (user?.email || '').toLowerCase();
-          const pName = (user?.name || '').toLowerCase();
+          const email = (user?.email || localStorage.getItem('varahi_partner_email') || '').toLowerCase();
+          const pName = (user?.name || localStorage.getItem('varahi_partner_name') || '').toLowerCase();
           const match =
             apps.find(
               (a: { role: string; payload?: { email?: string; businessName?: string; ownerName?: string; fullName?: string } }) =>
