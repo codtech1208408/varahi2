@@ -100,7 +100,23 @@ export const CategoryListingPage: React.FC = () => {
         });
       }
 
-      setRestaurantVendors(Array.from(vendorMap.values()));
+      const list = Array.from(vendorMap.values());
+      setRestaurantVendors(list);
+      Promise.all(
+        list.map((v) =>
+          fetch(`/api/v1/store/varahi_vendor_food_banner_${v.id}`)
+            .then((r) => r.json())
+            .then((res) => (res?.ok && typeof res.value === 'string' && res.value ? [v.id, res.value] as const : null))
+            .catch(() => null)
+        )
+      ).then((banners) => {
+        const bannerMap = new Map(banners.filter((b): b is readonly [string, string] => Boolean(b)));
+        if (bannerMap.size > 0) {
+          setRestaurantVendors((prev) =>
+            prev.map((v) => (bannerMap.has(v.id) ? { ...v, logo: bannerMap.get(v.id)! } : v))
+          );
+        }
+      });
     });
   }, [slug, isRestaurants]);
 

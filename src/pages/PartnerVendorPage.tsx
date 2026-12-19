@@ -96,6 +96,7 @@ export const PartnerVendorPage: React.FC = () => {
 
   const [allAdminCategories, setAllAdminCategories] = useState<{ slug: string; name: string }[]>([]);
   const [approvedExtraCats, setApprovedExtraCats] = useState<string[]>([]);
+  const [foodBanner, setFoodBanner] = useState<string>('');
   const [selectedReqCats, setSelectedReqCats] = useState<string[]>([]);
 
   const vendorAllowedCategories = (() => {
@@ -148,6 +149,16 @@ export const PartnerVendorPage: React.FC = () => {
           setApprovedExtraCats(res.value);
         } else {
           setApprovedExtraCats([]);
+        }
+      })
+      .catch(() => {});
+    fetch(`/api/v1/store/varahi_vendor_food_banner_${activeVendor.id}`)
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && typeof res.value === 'string') {
+          setFoodBanner(res.value);
+        } else {
+          setFoodBanner('');
         }
       })
       .catch(() => {});
@@ -1351,6 +1362,53 @@ export const PartnerVendorPage: React.FC = () => {
                   </div>
                 </div>
               </div>
+
+              {vendorAllowedCategories.some((c) => /food|restaurant/i.test(c)) && (
+                <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-base font-extrabold text-slate-900">Food / Restaurant Cover Photo</h3>
+                      <p className="text-xs text-slate-500">
+                        Displayed on your restaurant card in the Food section (separate from your general Store Logo).
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    {foodBanner && (
+                      <img
+                        src={foodBanner}
+                        alt="Food Cover"
+                        className="w-36 h-24 rounded-2xl object-cover border border-slate-200"
+                      />
+                    )}
+                    <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold shadow">
+                      {foodBanner ? 'Change Food Cover Photo' : 'Upload Food Cover Photo'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file || !activeVendor.id) return;
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            const dataUrl = String(reader.result || '');
+                            setFoodBanner(dataUrl);
+                            fetch(`/api/v1/store/varahi_vendor_food_banner_${activeVendor.id}`, {
+                              method: 'PUT',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ value: dataUrl }),
+                            })
+                              .then(() => showToast('Food cover photo saved!'))
+                              .catch(() => {});
+                          };
+                          reader.readAsDataURL(file);
+                        }}
+                      />
+                    </label>
+                  </div>
+                </div>
+              )}
 
               <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-3">
                 <h3 className="text-base font-extrabold text-slate-900">Request Additional Categories</h3>
