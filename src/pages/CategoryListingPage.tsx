@@ -436,14 +436,14 @@ export const CategoryListingPage: React.FC = () => {
                 </div>
               ) : (
                 <>
-                  {/* Mobile Horizontal Scrollable Restaurant Cards */}
-                  <div className="sm:hidden flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4">
+                  {/* Mobile 2-Column Vertical Grid Restaurant Cards */}
+                  <div className="sm:hidden grid grid-cols-2 gap-3">
                     {activeRestaurants.map((v) => (
                       <button
                         key={v.id}
                         type="button"
                         onClick={() => setSelectedRestaurantId(v.id)}
-                        className="shrink-0 w-44 text-left bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-card active:scale-[0.98] transition-all flex flex-col"
+                        className="w-full text-left bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-card active:scale-[0.98] transition-all flex flex-col"
                       >
                         <div className="relative h-24 w-full bg-slate-100 overflow-hidden">
                           <SmartImage
@@ -972,14 +972,14 @@ export const CategoryListingPage: React.FC = () => {
                 </div>
               ) : (
                 <>
-                  {/* Mobile Horizontal Scrollable Restaurant Cards */}
-                  <div className="sm:hidden flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4">
+                  {/* Mobile 2-Column Vertical Grid Restaurant Cards */}
+                  <div className="sm:hidden grid grid-cols-2 gap-3">
                     {activeRestaurants.map((v) => (
                       <button
                         key={v.id}
                         type="button"
                         onClick={() => setSelectedRestaurantId(v.id)}
-                        className="shrink-0 w-44 text-left bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-card active:scale-[0.98] transition-all flex flex-col"
+                        className="w-full text-left bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-card active:scale-[0.98] transition-all flex flex-col"
                       >
                         <div className="relative h-24 w-full bg-slate-100 overflow-hidden">
                           <SmartImage
@@ -1421,14 +1421,14 @@ export const CategoryListingPage: React.FC = () => {
                 </div>
               ) : (
                 <>
-                  {/* Mobile Horizontal Scrollable Restaurant Cards */}
-                  <div className="sm:hidden flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4">
+                  {/* Mobile 2-Column Vertical Grid Restaurant Cards */}
+                  <div className="sm:hidden grid grid-cols-2 gap-3">
                     {activeRestaurants.map((v) => (
                       <button
                         key={v.id}
                         type="button"
                         onClick={() => setSelectedRestaurantId(v.id)}
-                        className="shrink-0 w-44 text-left bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-card active:scale-[0.98] transition-all flex flex-col"
+                        className="w-full text-left bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-card active:scale-[0.98] transition-all flex flex-col"
                       >
                         <div className="relative h-24 w-full bg-slate-100 overflow-hidden">
                           <SmartImage
