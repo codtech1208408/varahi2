@@ -78,6 +78,45 @@ const HERO_SLIDES = [
 export const HomePage: React.FC = () => {
   const { showToast, isInWishlist, toggleWishlist } = useStore();
   const [activeSlide, setActiveSlide] = useState(0);
+  const [homeRestaurants, setHomeRestaurants] = useState<Array<{ id: string; name: string; image: string; category: string }>>([]);
+
+  useEffect(() => {
+    Promise.all([
+      fetch('/api/v1/store/varahi_admin_vendors').then((r) => r.json()).catch(() => null),
+      fetch('/api/v1/store/varahi_vendor_products').then((r) => r.json()).catch(() => null),
+    ]).then(([vendorsRes, productsRes]) => {
+      const map = new Map<string, { id: string; name: string; image: string; category: string }>();
+      if (vendorsRes?.ok && Array.isArray(vendorsRes.value)) {
+        vendorsRes.value.forEach((v: { id?: string; storeName?: string; name?: string; category?: string; logo?: string; status?: string; approvalStatus?: string }) => {
+          const name = (v.storeName || v.name || '').trim();
+          const cat = String(v.category || '').toLowerCase();
+          if (v.id && name && v.status !== 'Suspended' && v.approvalStatus !== 'Rejected' && (cat.includes('food') || cat.includes('restaurant'))) {
+            map.set(v.id, { id: v.id, name, image: v.logo || '', category: v.category || 'Food' });
+          }
+        });
+      }
+      if (productsRes?.ok && Array.isArray(productsRes.value)) {
+        productsRes.value.forEach((p: { vendorId?: string; vendorName?: string; category?: string; image?: string }) => {
+          const cat = String(p.category || '').toLowerCase();
+          if (p.vendorId && p.vendorName?.trim() && (cat.includes('food') || cat.includes('restaurant')) && !map.has(p.vendorId)) {
+            map.set(p.vendorId, { id: p.vendorId, name: p.vendorName, image: p.image || '', category: p.category || 'Food' });
+          }
+        });
+      }
+      const list = Array.from(map.values());
+      setHomeRestaurants(list);
+      list.forEach((r) => {
+        fetch(`/api/v1/store/varahi_vendor_food_banner_${r.id}`)
+          .then((res) => res.json())
+          .then((b) => {
+            if (b?.ok && typeof b.value === 'string' && b.value) {
+              setHomeRestaurants((prev) => prev.map((x) => (x.id === r.id ? { ...x, image: b.value } : x)));
+            }
+          })
+          .catch(() => {});
+      });
+    });
+  }, []);
   const [trendingTab, setTrendingTab] = useState<'all' | 'electronics' | 'grocery' | 'automobiles' | 'fashion'>('all');
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
@@ -596,9 +635,27 @@ export const HomePage: React.FC = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {RESTAURANTS.map((rest) => (
-              <RestaurantCard key={rest.id} restaurant={rest} />
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+            {homeRestaurants.map((rest) => (
+              <Link
+                key={rest.id}
+                to="/category/food"
+                className="group bg-white rounded-2xl sm:rounded-3xl border border-slate-100 overflow-hidden shadow-card hover:shadow-card-hover transition-all flex flex-col"
+              >
+                <div className="relative h-28 sm:h-40 bg-slate-100 overflow-hidden">
+                  <SmartImage
+                    src={rest.image || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80'}
+                    alt={rest.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <div className="p-3 sm:p-4">
+                  <h3 className="font-extrabold text-sm sm:text-base text-slate-900 group-hover:text-brand-700 truncate">
+                    {rest.name}
+                  </h3>
+                  <p className="text-xs font-bold text-brand-700 truncate mt-0.5">{rest.category}</p>
+                </div>
+              </Link>
             ))}
           </div>
         </div>
