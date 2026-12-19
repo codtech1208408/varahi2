@@ -322,22 +322,24 @@ export const CategoryListingPage: React.FC = () => {
               >
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl animate-in slide-in-from-bottom duration-200"
+                  className="w-full sm:max-w-md flex flex-col items-center animate-in slide-in-from-bottom duration-200"
                 >
-                  <div className="relative h-24 sm:h-32 bg-slate-100">
-                    <SmartImage
-                      src={selectedDish.images?.[0] || ''}
-                      alt={selectedDish.name}
-                      className="w-full h-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setSelectedDish(null)}
-                      className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 text-slate-800 font-bold flex items-center justify-center shadow"
-                    >
-                      ✕
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDish(null)}
+                    aria-label="Close"
+                    className="mb-3 w-10 h-10 rounded-full bg-slate-800/90 text-white font-bold flex items-center justify-center shadow-lg"
+                  >
+                    ✕
+                  </button>
+                  <div className="bg-white w-full rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
+                    <div className="relative h-52 sm:h-60 bg-slate-100">
+                      <SmartImage
+                        src={selectedDish.images?.[0] || ''}
+                        alt={selectedDish.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
                   <div className="p-5 space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
@@ -415,6 +417,7 @@ export const CategoryListingPage: React.FC = () => {
                         {selectedDish.description}
                       </p>
                     )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -855,22 +858,24 @@ export const CategoryListingPage: React.FC = () => {
               >
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl animate-in slide-in-from-bottom duration-200"
+                  className="w-full sm:max-w-md flex flex-col items-center animate-in slide-in-from-bottom duration-200"
                 >
-                  <div className="relative h-24 sm:h-32 bg-slate-100">
-                    <SmartImage
-                      src={selectedDish.images?.[0] || ''}
-                      alt={selectedDish.name}
-                      className="w-full h-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setSelectedDish(null)}
-                      className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 text-slate-800 font-bold flex items-center justify-center shadow"
-                    >
-                      ✕
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDish(null)}
+                    aria-label="Close"
+                    className="mb-3 w-10 h-10 rounded-full bg-slate-800/90 text-white font-bold flex items-center justify-center shadow-lg"
+                  >
+                    ✕
+                  </button>
+                  <div className="bg-white w-full rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
+                    <div className="relative h-52 sm:h-60 bg-slate-100">
+                      <SmartImage
+                        src={selectedDish.images?.[0] || ''}
+                        alt={selectedDish.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
                   <div className="p-5 space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
@@ -948,6 +953,7 @@ export const CategoryListingPage: React.FC = () => {
                         {selectedDish.description}
                       </p>
                     )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1301,22 +1307,24 @@ export const CategoryListingPage: React.FC = () => {
               >
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl animate-in slide-in-from-bottom duration-200"
+                  className="w-full sm:max-w-md flex flex-col items-center animate-in slide-in-from-bottom duration-200"
                 >
-                  <div className="relative h-24 sm:h-32 bg-slate-100">
-                    <SmartImage
-                      src={selectedDish.images?.[0] || ''}
-                      alt={selectedDish.name}
-                      className="w-full h-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setSelectedDish(null)}
-                      className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 text-slate-800 font-bold flex items-center justify-center shadow"
-                    >
-                      ✕
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDish(null)}
+                    aria-label="Close"
+                    className="mb-3 w-10 h-10 rounded-full bg-slate-800/90 text-white font-bold flex items-center justify-center shadow-lg"
+                  >
+                    ✕
+                  </button>
+                  <div className="bg-white w-full rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
+                    <div className="relative h-52 sm:h-60 bg-slate-100">
+                      <SmartImage
+                        src={selectedDish.images?.[0] || ''}
+                        alt={selectedDish.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
                   <div className="p-5 space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
@@ -1394,6 +1402,7 @@ export const CategoryListingPage: React.FC = () => {
                         {selectedDish.description}
                       </p>
                     )}
+                    </div>
                   </div>
                 </div>
               </div>
