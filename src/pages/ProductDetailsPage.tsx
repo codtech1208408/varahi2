@@ -116,7 +116,7 @@ export const ProductDetailsPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-12">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-6 space-y-4 sm:space-y-12">
       {/* Breadcrumb */}
       <nav className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
         <Link to="/" className="hover:text-brand-700">
@@ -131,10 +131,10 @@ export const ProductDetailsPage: React.FC = () => {
       </nav>
 
       {/* Main Product Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-start">
         {/* Left: Image Gallery */}
         <div className="lg:col-span-5 space-y-3">
-          <div className="relative aspect-square max-h-[380px] w-full max-w-md mx-auto rounded-2xl overflow-hidden bg-white border border-slate-100 shadow-card">
+          <div className="relative h-52 sm:h-auto sm:aspect-square sm:max-h-[360px] w-full max-w-md mx-auto rounded-2xl overflow-hidden bg-white border border-slate-100 shadow-card">
             <SmartImage
               src={product.images[selectedImageIdx] || product.images[0]}
               alt={product.name}
@@ -180,8 +180,8 @@ export const ProductDetailsPage: React.FC = () => {
         </div>
 
         {/* Right: Product Purchase Info */}
-        <div className="lg:col-span-6 space-y-6">
-          <div className="bg-white rounded-3xl border border-slate-100 p-6 sm:p-8 shadow-card space-y-5">
+        <div className="lg:col-span-7 space-y-4 sm:space-y-6">
+          <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-100 p-4 sm:p-8 shadow-card space-y-3.5 sm:space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-extrabold uppercase tracking-wider text-brand-700 bg-brand-50 px-3 py-1 rounded-full">
                 {product.brand}
