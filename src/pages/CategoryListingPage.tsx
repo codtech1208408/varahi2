@@ -324,7 +324,7 @@ export const CategoryListingPage: React.FC = () => {
                   onClick={(e) => e.stopPropagation()}
                   className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl animate-in slide-in-from-bottom duration-200"
                 >
-                  <div className="relative h-36 sm:h-44 bg-slate-100">
+                  <div className="relative h-24 sm:h-32 bg-slate-100">
                     <SmartImage
                       src={selectedDish.images?.[0] || ''}
                       alt={selectedDish.name}
@@ -857,7 +857,7 @@ export const CategoryListingPage: React.FC = () => {
                   onClick={(e) => e.stopPropagation()}
                   className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl animate-in slide-in-from-bottom duration-200"
                 >
-                  <div className="relative h-36 sm:h-44 bg-slate-100">
+                  <div className="relative h-24 sm:h-32 bg-slate-100">
                     <SmartImage
                       src={selectedDish.images?.[0] || ''}
                       alt={selectedDish.name}
@@ -1303,7 +1303,7 @@ export const CategoryListingPage: React.FC = () => {
                   onClick={(e) => e.stopPropagation()}
                   className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl animate-in slide-in-from-bottom duration-200"
                 >
-                  <div className="relative h-36 sm:h-44 bg-slate-100">
+                  <div className="relative h-24 sm:h-32 bg-slate-100">
                     <SmartImage
                       src={selectedDish.images?.[0] || ''}
                       alt={selectedDish.name}
