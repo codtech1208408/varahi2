@@ -166,16 +166,26 @@ export const CategoryListingPage: React.FC = () => {
       const selectedRestaurant = restaurantVendors.find((v) => v.id === selectedRestaurantId) || null;
 
   if (isRestaurants) {
-    const menuItems = selectedRestaurant
-      ? dbProducts.filter((p) => {
-          const matchesVendor =
-            p.vendorId === selectedRestaurant.id ||
-            (p.vendorName || '').toLowerCase() ===
-              (selectedRestaurant.storeName || selectedRestaurant.name || '').toLowerCase();
-          const c = (p.category || '').toLowerCase();
-          return matchesVendor && (c.includes('food') || c.includes('restaurant'));
-        })
-      : [];
+    const isFoodCategoryActive = categoriesList.some(
+      (c) =>
+        (c as { enabled?: boolean }).enabled !== false &&
+        ((c.name || '').toLowerCase().includes('food') ||
+          (c.name || '').toLowerCase().includes('restaurant') ||
+          (c.slug || '').toLowerCase().includes('food') ||
+          (c.slug || '').toLowerCase().includes('restaurant'))
+    );
+    const activeRestaurants = isFoodCategoryActive ? restaurantVendors : [];
+    const menuItems =
+      isFoodCategoryActive && selectedRestaurant
+        ? dbProducts.filter((p) => {
+            const matchesVendor =
+              p.vendorId === selectedRestaurant.id ||
+              (p.vendorName || '').toLowerCase() ===
+                (selectedRestaurant.storeName || selectedRestaurant.name || '').toLowerCase();
+            const c = (p.category || '').toLowerCase();
+            return matchesVendor && (c.includes('food') || c.includes('restaurant'));
+          })
+        : [];
 
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
@@ -401,7 +411,7 @@ export const CategoryListingPage: React.FC = () => {
               <h2 className="text-base sm:text-xl font-extrabold text-slate-900">
                 Restaurants to explore
               </h2>
-              {restaurantVendors.length === 0 ? (
+              {activeRestaurants.length === 0 ? (
                 <div className="bg-white rounded-3xl border border-slate-100 p-10 text-center shadow-card">
                   <p className="text-sm font-bold text-slate-700">No registered restaurants found yet.</p>
                 </div>
@@ -409,7 +419,7 @@ export const CategoryListingPage: React.FC = () => {
                 <>
                   {/* Mobile Horizontal Scrollable Restaurant Cards */}
                   <div className="sm:hidden flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4">
-                    {restaurantVendors.map((v) => (
+                    {activeRestaurants.map((v) => (
                       <button
                         key={v.id}
                         type="button"
@@ -435,7 +445,7 @@ export const CategoryListingPage: React.FC = () => {
 
                   {/* Desktop Grid Cards */}
                   <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                    {restaurantVendors.map((v) => (
+                    {activeRestaurants.map((v) => (
                       <button
                         key={v.id}
                         type="button"
@@ -689,16 +699,26 @@ export const CategoryListingPage: React.FC = () => {
   const selectedRestaurant = restaurantVendors.find((v) => v.id === selectedRestaurantId) || null;
 
   if (isRestaurants) {
-    const menuItems = selectedRestaurant
-      ? dbProducts.filter((p) => {
-          const matchesVendor =
-            p.vendorId === selectedRestaurant.id ||
-            (p.vendorName || '').toLowerCase() ===
-              (selectedRestaurant.storeName || selectedRestaurant.name || '').toLowerCase();
-          const c = (p.category || '').toLowerCase();
-          return matchesVendor && (c.includes('food') || c.includes('restaurant'));
-        })
-      : [];
+    const isFoodCategoryActive = categoriesList.some(
+      (c) =>
+        (c as { enabled?: boolean }).enabled !== false &&
+        ((c.name || '').toLowerCase().includes('food') ||
+          (c.name || '').toLowerCase().includes('restaurant') ||
+          (c.slug || '').toLowerCase().includes('food') ||
+          (c.slug || '').toLowerCase().includes('restaurant'))
+    );
+    const activeRestaurants = isFoodCategoryActive ? restaurantVendors : [];
+    const menuItems =
+      isFoodCategoryActive && selectedRestaurant
+        ? dbProducts.filter((p) => {
+            const matchesVendor =
+              p.vendorId === selectedRestaurant.id ||
+              (p.vendorName || '').toLowerCase() ===
+                (selectedRestaurant.storeName || selectedRestaurant.name || '').toLowerCase();
+            const c = (p.category || '').toLowerCase();
+            return matchesVendor && (c.includes('food') || c.includes('restaurant'));
+          })
+        : [];
 
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
@@ -924,7 +944,7 @@ export const CategoryListingPage: React.FC = () => {
               <h2 className="text-base sm:text-xl font-extrabold text-slate-900">
                 Restaurants to explore
               </h2>
-              {restaurantVendors.length === 0 ? (
+              {activeRestaurants.length === 0 ? (
                 <div className="bg-white rounded-3xl border border-slate-100 p-10 text-center shadow-card">
                   <p className="text-sm font-bold text-slate-700">No registered restaurants found yet.</p>
                 </div>
@@ -932,7 +952,7 @@ export const CategoryListingPage: React.FC = () => {
                 <>
                   {/* Mobile Horizontal Scrollable Restaurant Cards */}
                   <div className="sm:hidden flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4">
-                    {restaurantVendors.map((v) => (
+                    {activeRestaurants.map((v) => (
                       <button
                         key={v.id}
                         type="button"
@@ -958,7 +978,7 @@ export const CategoryListingPage: React.FC = () => {
 
                   {/* Desktop Grid Cards */}
                   <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                    {restaurantVendors.map((v) => (
+                    {activeRestaurants.map((v) => (
                       <button
                         key={v.id}
                         type="button"
@@ -1125,16 +1145,26 @@ export const CategoryListingPage: React.FC = () => {
                       const selectedRestaurant = restaurantVendors.find((v) => v.id === selectedRestaurantId) || null;
 
   if (isRestaurants) {
-    const menuItems = selectedRestaurant
-      ? dbProducts.filter((p) => {
-          const matchesVendor =
-            p.vendorId === selectedRestaurant.id ||
-            (p.vendorName || '').toLowerCase() ===
-              (selectedRestaurant.storeName || selectedRestaurant.name || '').toLowerCase();
-          const c = (p.category || '').toLowerCase();
-          return matchesVendor && (c.includes('food') || c.includes('restaurant'));
-        })
-      : [];
+    const isFoodCategoryActive = categoriesList.some(
+      (c) =>
+        (c as { enabled?: boolean }).enabled !== false &&
+        ((c.name || '').toLowerCase().includes('food') ||
+          (c.name || '').toLowerCase().includes('restaurant') ||
+          (c.slug || '').toLowerCase().includes('food') ||
+          (c.slug || '').toLowerCase().includes('restaurant'))
+    );
+    const activeRestaurants = isFoodCategoryActive ? restaurantVendors : [];
+    const menuItems =
+      isFoodCategoryActive && selectedRestaurant
+        ? dbProducts.filter((p) => {
+            const matchesVendor =
+              p.vendorId === selectedRestaurant.id ||
+              (p.vendorName || '').toLowerCase() ===
+                (selectedRestaurant.storeName || selectedRestaurant.name || '').toLowerCase();
+            const c = (p.category || '').toLowerCase();
+            return matchesVendor && (c.includes('food') || c.includes('restaurant'));
+          })
+        : [];
 
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
@@ -1360,7 +1390,7 @@ export const CategoryListingPage: React.FC = () => {
               <h2 className="text-base sm:text-xl font-extrabold text-slate-900">
                 Restaurants to explore
               </h2>
-              {restaurantVendors.length === 0 ? (
+              {activeRestaurants.length === 0 ? (
                 <div className="bg-white rounded-3xl border border-slate-100 p-10 text-center shadow-card">
                   <p className="text-sm font-bold text-slate-700">No registered restaurants found yet.</p>
                 </div>
@@ -1368,7 +1398,7 @@ export const CategoryListingPage: React.FC = () => {
                 <>
                   {/* Mobile Horizontal Scrollable Restaurant Cards */}
                   <div className="sm:hidden flex gap-3 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4">
-                    {restaurantVendors.map((v) => (
+                    {activeRestaurants.map((v) => (
                       <button
                         key={v.id}
                         type="button"
@@ -1394,7 +1424,7 @@ export const CategoryListingPage: React.FC = () => {
 
                   {/* Desktop Grid Cards */}
                   <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                    {restaurantVendors.map((v) => (
+                    {activeRestaurants.map((v) => (
                       <button
                         key={v.id}
                         type="button"
