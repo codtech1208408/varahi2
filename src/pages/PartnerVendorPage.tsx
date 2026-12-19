@@ -813,7 +813,11 @@ export const PartnerVendorPage: React.FC = () => {
                     <div>
                       <label className="text-xs font-bold text-slate-700 block mb-1">Category *</label>
                       <select
-                        value={prodForm.category}
+                        value={
+                          vendorAllowedCategories.find(
+                            (c) => c.toLowerCase() === (prodForm.category || '').toLowerCase()
+                          ) || prodForm.category
+                        }
                         onChange={(e) => setProdForm({ ...prodForm, category: e.target.value })}
                         className="w-full border border-slate-200 rounded-xl px-3.5 py-2 bg-slate-50"
                       >
