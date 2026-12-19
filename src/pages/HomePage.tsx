@@ -78,7 +78,18 @@ const HERO_SLIDES = [
 export const HomePage: React.FC = () => {
   const { showToast, isInWishlist, toggleWishlist } = useStore();
   const [activeSlide, setActiveSlide] = useState(0);
-  const [homeRestaurants, setHomeRestaurants] = useState<Array<{ id: string; name: string; image: string; category: string }>>([]);
+  const [homeRestaurants, setHomeRestaurants] = useState<Array<{ id: string; name: string; image: string; category: string }>>(() => {
+    try {
+      const cached = sessionStorage.getItem('varahi_home_restaurants_cache');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return [];
+  });
 
   useEffect(() => {
     Promise.all([
@@ -122,6 +133,11 @@ export const HomePage: React.FC = () => {
         return true;
       });
       setHomeRestaurants(list);
+      try {
+        sessionStorage.setItem('varahi_home_restaurants_cache', JSON.stringify(list));
+      } catch {
+        // ignore
+      }
       list.forEach((r) => {
         fetch(`/api/v1/store/varahi_vendor_food_banner_${r.id}`)
           .then((res) => res.json())
