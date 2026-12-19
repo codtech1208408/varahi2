@@ -390,6 +390,16 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="relative z-10 p-4 sm:p-10 max-w-xl space-y-2 sm:space-y-4">
+              {getLiveCoupons()[0] && (
+                <button
+                  type="button"
+                  onClick={() => handleCopyCoupon(getLiveCoupons()[0].code)}
+                  className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md text-white text-[10px] sm:text-xs font-extrabold px-2.5 py-1 rounded-full border border-white/25"
+                >
+                  <span>{getLiveCoupons()[0].title} • Code: {getLiveCoupons()[0].code}</span>
+                  {copiedCode === getLiveCoupons()[0].code ? <Check className="w-3 h-3 text-gold-300" /> : <Copy className="w-3 h-3 text-gold-300" />}
+                </button>
+              )}
               <h1 className="text-lg sm:text-4xl font-extrabold leading-[1.15] tracking-tight drop-shadow">
                 {slide.title}
               </h1>
@@ -815,71 +825,6 @@ export const HomePage: React.FC = () => {
           {trendingProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
-        </div>
-      </section>
-
-      {/* 6. SPECIAL OFFERS & COUPONS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="rounded-3xl bg-gradient-to-r from-brand-900 via-brand-800 to-purple-800 text-white p-6 sm:p-10 shadow-xl">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
-            <div>
-              <span className="inline-block bg-gold-400 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full mb-2">
-                EXCLUSIVE COUPONS
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold">
-                Special Offers &amp; Instant Savings
-              </h2>
-              <p className="text-sm text-brand-100 mt-1">
-                Tap any coupon code to copy and apply at checkout for instant savings.
-              </p>
-            </div>
-            <Link
-              to="/offers"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-gold-300 hover:text-gold-200"
-            >
-              View All Offers <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {getLiveCoupons().map((coupon) => (
-              <div
-                key={coupon.code}
-                className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex flex-col justify-between"
-              >
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-gold-300">
-                    {coupon.categoryLabel}
-                  </span>
-                  <h3 className="text-base font-extrabold text-white mt-1">{coupon.title}</h3>
-                  <p className="text-xs text-brand-100 mt-1 leading-relaxed">
-                    {coupon.description}
-                  </p>
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-white/15 flex items-center justify-between gap-2">
-                  <code className="text-xs font-extrabold tracking-widest bg-white/15 px-2.5 py-1.5 rounded-lg text-gold-300">
-                    {coupon.code}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyCoupon(coupon.code)}
-                    className="inline-flex items-center gap-1 text-xs font-bold bg-white text-brand-900 hover:bg-gold-300 px-3 py-1.5 rounded-lg transition-colors"
-                  >
-                    {copiedCode === coupon.code ? (
-                      <>
-                        <Check className="w-3.5 h-3.5" /> Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" /> Copy
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
