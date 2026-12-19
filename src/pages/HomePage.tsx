@@ -512,16 +512,16 @@ export const HomePage: React.FC = () => {
               <Link
                 key={cat.slug}
                 to={target}
-                className="group bg-white rounded-2xl border border-slate-100 p-2 sm:p-3 shadow-card hover:shadow-card-hover hover:border-brand-200 hover:-translate-y-0.5 transition-all flex flex-col items-center text-center"
+                className="group bg-white rounded-2xl border border-slate-100 overflow-hidden sm:p-3 shadow-card hover:shadow-card-hover hover:border-brand-200 hover:-translate-y-0.5 transition-all flex flex-col items-center text-center"
               >
-                <div className="w-11 h-11 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl overflow-hidden mb-1.5 sm:mb-3 ring-2 ring-brand-50 group-hover:ring-brand-200 transition-all">
+                <div className="w-full h-16 sm:w-16 sm:h-16 sm:rounded-2xl overflow-hidden sm:mb-3 sm:ring-2 sm:ring-brand-50 group-hover:ring-brand-200 transition-all">
                   <SmartImage
                     src={cat.image}
-                    alt={cat.shortName}
-                    className="w-full h-full group-hover:scale-110 transition-transform duration-300"
+                    alt={cat.shortName || cat.name}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                   />
                 </div>
-                <h3 className="text-[10.5px] sm:text-sm font-bold text-slate-900 group-hover:text-brand-700 leading-tight line-clamp-2">
+                <h3 className="px-1 py-1.5 sm:p-0 text-[10.5px] sm:text-sm font-bold text-slate-900 group-hover:text-brand-700 leading-tight line-clamp-2">
                   {cat.shortName || cat.name}
                 </h3>
                 <p className="hidden sm:block text-[11px] text-slate-400 mt-1 line-clamp-1">{cat.itemCount}</p>
