@@ -237,15 +237,30 @@ export const HomePage: React.FC = () => {
     },
   ];
 
-  const [adminCategories, setAdminCategories] = useState<typeof CATEGORIES>([]);
+  const [adminCategories, setAdminCategories] = useState<typeof CATEGORIES>(() => {
+    try {
+      const cached = sessionStorage.getItem('varahi_admin_categories_cache');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return [];
+  });
   useEffect(() => {
     fetch('/api/v1/store/varahi_admin_categories')
       .then((r) => r.json())
       .then((res) => {
         if (res?.ok && Array.isArray(res.value)) {
-          setAdminCategories(
-            res.value.filter((c: { enabled?: boolean }) => c.enabled !== false)
-          );
+          const enabled = res.value.filter((c: { enabled?: boolean }) => c.enabled !== false);
+          setAdminCategories(enabled);
+          try {
+            sessionStorage.setItem('varahi_admin_categories_cache', JSON.stringify(enabled));
+          } catch {
+            // ignore
+          }
         }
       })
       .catch(() => {});
