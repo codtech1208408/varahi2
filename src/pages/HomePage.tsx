@@ -655,14 +655,14 @@ export const HomePage: React.FC = () => {
                 to="/category/food"
                 className="group bg-white rounded-2xl sm:rounded-3xl border border-slate-100 overflow-hidden shadow-card hover:shadow-card-hover transition-all flex flex-col"
               >
-                <div className="relative h-28 sm:h-40 bg-slate-100 overflow-hidden">
+                <div className="relative h-20 sm:h-28 bg-slate-100 overflow-hidden">
                   <SmartImage
                     src={rest.image || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80'}
                     alt={rest.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>
-                <div className="p-3 sm:p-4">
+                <div className="p-2.5 sm:p-3">
                   <h3 className="font-extrabold text-sm sm:text-base text-slate-900 group-hover:text-brand-700 truncate">
                     {rest.name}
                   </h3>
