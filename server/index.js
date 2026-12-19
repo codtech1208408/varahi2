@@ -460,6 +460,7 @@ app.get('/api/v1/store/:key', async (req, res) => {
         shortName: r.name,
         description: r.description || '',
         image: r.image || '',
+        status: r.status || 'Enabled',
         enabled: r.status !== 'Disabled',
         subcategories: Array.isArray(r.subcategories) ? r.subcategories : [],
         itemCount: 'Active',
