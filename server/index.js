@@ -1,15 +1,34 @@
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import dotenv from 'dotenv';
 import nodemailer from 'nodemailer';
 import crypto from 'crypto';
-import { pool, initDb } from './db.js';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { connectDB, getDbState } from './config/db.js';
+import {
+  Category,
+  Product,
+  Customer,
+  Vendor,
+  Rider,
+  Order,
+  Banner,
+  Coupon,
+  Offer,
+  PartnerApplication,
+  AuthAccount,
+  AppSetting,
+} from './models/index.js';
 
 dotenv.config();
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
+const JWT_SECRET = process.env.JWT_SECRET || 'varahi-dev-jwt-secret';
 
+app.use(helmet());
 app.use(
   cors({
     origin: process.env.CORS_ORIGIN || '*',
@@ -17,37 +36,65 @@ app.use(
 );
 app.use(express.json({ limit: '50mb' }));
 
-app.get('/api/v1/health', async (_req, res) => {
+// Ensure MongoDB connection is active before handling API routes
+app.use('/api', async (_req, res, next) => {
   try {
-    const result = await pool.query('SELECT NOW() AS server_time');
-    res.json({
-      ok: true,
-      database: 'vaarahi_db',
-      serverTime: result.rows[0].server_time,
-    });
+    await connectDB();
+    next();
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    res.status(503).json({
+      ok: false,
+      state: getDbState(),
+      error: 'Database connection unavailable: ' + err.message,
+    });
   }
 });
 
-// Generic list endpoints
-const tables = [
-  'categories',
-  'products',
-  'customers',
-  'vendors',
-  'riders',
-  'orders',
-  'banners',
-  'coupons',
-  'offers',
-];
+app.get('/api/health', async (_req, res) => {
+  try {
+    await connectDB();
+    res.json({
+      ok: true,
+      database: 'mongodb',
+      state: getDbState(),
+      serverTime: new Date().toISOString(),
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, state: getDbState(), error: err.message });
+  }
+});
 
-for (const table of tables) {
-  app.get(`/api/v1/${table}`, async (_req, res) => {
+app.get('/api/v1/health', async (_req, res) => {
+  try {
+    await connectDB();
+    res.json({
+      ok: true,
+      database: 'varahi_marketplace_db',
+      state: getDbState(),
+      serverTime: new Date().toISOString(),
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, state: getDbState(), error: err.message });
+  }
+});
+
+const modelMap = {
+  categories: Category,
+  products: Product,
+  customers: Customer,
+  vendors: Vendor,
+  riders: Rider,
+  orders: Order,
+  banners: Banner,
+  coupons: Coupon,
+  offers: Offer,
+};
+
+for (const [name, Model] of Object.entries(modelMap)) {
+  app.get(`/api/v1/${name}`, async (_req, res) => {
     try {
-      const { rows } = await pool.query(`SELECT * FROM ${table}`);
-      res.json(rows);
+      const docs = await Model.find().sort({ createdAt: -1 }).lean();
+      res.json(docs);
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
@@ -59,28 +106,23 @@ app.post('/api/v1/products', async (req, res) => {
   const p = req.body;
   try {
     const id = p.id || `prod-${Date.now()}`;
-    const { rows } = await pool.query(
-      `INSERT INTO products (id, name, description, category, subcategory, vendor_id, vendor_name, price, discount_price, variants, stock, available, approval_status, image)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
-       RETURNING *`,
-      [
-        id,
-        p.name,
-        p.description || '',
-        p.category || 'electronics',
-        p.subcategory || '',
-        p.vendorId || '',
-        p.vendorName || '',
-        Number(p.price) || 0,
-        Number(p.discountPrice) || 0,
-        p.variants || 'Standard',
-        Number(p.stock) || 0,
-        p.available ?? true,
-        p.approvalStatus || 'Approved',
-        p.image || '',
-      ]
-    );
-    res.status(201).json(rows[0]);
+    const doc = await Product.create({
+      id,
+      name: p.name,
+      description: p.description || '',
+      category: p.category || 'electronics',
+      subcategory: p.subcategory || '',
+      vendorId: p.vendorId || '',
+      vendorName: p.vendorName || '',
+      price: Number(p.discountPrice || p.price) || 0,
+      originalPrice: Number(p.price) || 0,
+      variants: p.variants || [],
+      stock: Number(p.stock) || 0,
+      available: p.available ?? true,
+      approvalStatus: p.approvalStatus || 'Approved',
+      images: p.image ? [p.image] : Array.isArray(p.images) ? p.images : [],
+    });
+    res.status(201).json(doc);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -91,40 +133,34 @@ app.post('/api/v1/orders', async (req, res) => {
   const o = req.body;
   try {
     const id = o.id || `ORD-${Date.now()}`;
-    const { rows } = await pool.query(
-      `INSERT INTO orders (id, customer_id, customer_name, vendor_name, items, total_amount, payment_method, payment_status, status, delivery_address)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
-       RETURNING *`,
-      [
-        id,
-        o.customerId || '',
-        o.customerName || 'Guest',
-        o.vendorName || '',
-        JSON.stringify(o.items || []),
-        Number(o.totalAmount) || 0,
-        o.paymentMethod || 'UPI',
-        o.paymentStatus || 'Paid',
-        o.status || 'New',
-        o.deliveryAddress || '',
-      ]
-    );
-    res.status(201).json({ success: true, order: rows[0] });
+    const doc = await Order.create({
+      id,
+      customerId: o.customerId || '',
+      customerName: o.customerName || 'Guest',
+      vendorName: o.vendorName || '',
+      items: o.items || [],
+      totalAmount: Number(o.totalAmount) || 0,
+      paymentMethod: o.paymentMethod || 'UPI',
+      paymentStatus: o.paymentStatus || 'Paid',
+      status: o.status || 'New',
+      deliveryAddress: o.deliveryAddress || '',
+    });
+    res.status(201).json({ success: true, order: doc });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
 });
 
-// Partner Onboarding (Vendor & Rider cross-device sync via PostgreSQL)
+// Partner Onboarding (Vendor & Rider)
 app.post('/api/v1/onboarding/:role', async (req, res) => {
   const { role } = req.params;
   const payload = req.body;
   const id = payload?.id || `${role === 'vendor' ? 'VND' : 'RID'}${Date.now()}`;
   try {
-    await pool.query(
-      `INSERT INTO partner_applications (id, role, status, payload)
-       VALUES ($1, $2, $3, $4)
-       ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status, payload = EXCLUDED.payload`,
-      [id, role, 'Pending', JSON.stringify({ ...payload, id })]
+    await PartnerApplication.findOneAndUpdate(
+      { id },
+      { id, role, status: 'Pending', payload: { ...payload, id } },
+      { upsert: true, new: true }
     );
     res.status(201).json({ ok: true, id });
   } catch (err) {
@@ -134,10 +170,16 @@ app.post('/api/v1/onboarding/:role', async (req, res) => {
 
 app.get('/api/v1/onboarding/applications', async (_req, res) => {
   try {
-    const { rows } = await pool.query(
-      'SELECT id, role, status, payload, created_at FROM partner_applications ORDER BY created_at DESC'
+    const rows = await PartnerApplication.find().sort({ createdAt: -1 }).lean();
+    res.json(
+      rows.map((r) => ({
+        id: r.id,
+        role: r.role,
+        status: r.status,
+        payload: r.payload,
+        created_at: r.createdAt,
+      }))
     );
-    res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -147,18 +189,18 @@ app.patch('/api/v1/onboarding/:id/status', async (req, res) => {
   const { id } = req.params;
   const { status } = req.body;
   try {
-    await pool.query('UPDATE partner_applications SET status = $1 WHERE id = $2', [status, id]);
-    try {
-      const appRow = await pool.query("SELECT payload->>'email' AS email, role FROM partner_applications WHERE id = $1", [id]);
-      if (appRow.rows.length > 0 && appRow.rows[0].email) {
-        const mappedStatus = status === 'Approved' ? 'Active' : status === 'Verified' ? 'Verified' : status;
-        await pool.query('UPDATE auth_accounts SET status = $1 WHERE email = $2 AND role = $3', [
-          mappedStatus,
-          appRow.rows[0].email.trim().toLowerCase(),
-          appRow.rows[0].role,
-        ]);
-      }
-    } catch {}
+    const appDoc = await PartnerApplication.findOneAndUpdate(
+      { id },
+      { status },
+      { new: true }
+    ).lean();
+    if (appDoc?.payload?.email) {
+      const mappedStatus = status === 'Approved' ? 'Active' : status === 'Verified' ? 'Verified' : status;
+      await AuthAccount.updateOne(
+        { email: String(appDoc.payload.email).trim().toLowerCase(), role: appDoc.role },
+        { status: mappedStatus }
+      );
+    }
     res.json({ ok: true, id, status });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
@@ -168,13 +210,13 @@ app.patch('/api/v1/onboarding/:id/status', async (req, res) => {
 app.delete('/api/v1/onboarding/:id', async (req, res) => {
   const { id } = req.params;
   try {
-    const row = await pool.query("SELECT payload->>'email' AS email, role FROM partner_applications WHERE id = $1", [id]);
-    await pool.query('DELETE FROM partner_applications WHERE id = $1', [id]);
-    if (row.rows.length > 0 && row.rows[0].email) {
-      await pool.query('DELETE FROM auth_accounts WHERE email = $1 AND role = $2', [
-        row.rows[0].email.trim().toLowerCase(),
-        row.rows[0].role,
-      ]);
+    const appDoc = await PartnerApplication.findOne({ id }).lean();
+    await PartnerApplication.deleteOne({ id });
+    if (appDoc?.payload?.email) {
+      await AuthAccount.deleteOne({
+        email: String(appDoc.payload.email).trim().toLowerCase(),
+        role: appDoc.role,
+      });
     }
     res.json({ ok: true, id });
   } catch (err) {
@@ -182,8 +224,20 @@ app.delete('/api/v1/onboarding/:id', async (req, res) => {
   }
 });
 
-// Admin Forgot / Reset Password via SMTP (Nodemailer)
+// Admin & User Forgot / Reset Password via SMTP (Nodemailer)
 const adminResetOtps = new Map();
+
+function createTransporter() {
+  return nodemailer.createTransport({
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    port: Number(process.env.SMTP_PORT) || 587,
+    secure: false,
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+  });
+}
 
 app.post('/api/v1/admin/forgot-password', async (req, res) => {
   const email = (req.body?.email || process.env.SMTP_USER || '').trim();
@@ -193,24 +247,13 @@ app.post('/api/v1/admin/forgot-password', async (req, res) => {
   adminResetOtps.set(email.toLowerCase(), { otp, expiresAt: Date.now() + 15 * 60 * 1000 });
 
   try {
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST || 'smtp.gmail.com',
-      port: Number(process.env.SMTP_PORT) || 587,
-      secure: false,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
-
-    await transporter.sendMail({
+    await createTransporter().sendMail({
       from: `"VARAHI Admin" <${process.env.SMTP_USER}>`,
       to: email,
       subject: 'VARAHI Admin Password Reset OTP',
       text: `Your VARAHI Admin password reset OTP is: ${otp} (valid for 15 minutes).`,
       html: `<p>Your <strong>VARAHI Admin</strong> password reset OTP is:</p><h2>${otp}</h2><p>Valid for 15 minutes.</p>`,
     });
-
     res.json({ ok: true, message: `Reset OTP sent to ${email}` });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
@@ -234,7 +277,6 @@ app.post('/api/v1/admin/reset-password', (req, res) => {
   res.json({ ok: true, message: 'Admin password reset successfully!' });
 });
 
-// Customer / Vendor / Rider Forgot & Reset Password via SMTP
 app.post('/api/v1/auth/forgot-password', async (req, res) => {
   const email = (req.body?.email || '').trim();
   const role = req.body?.role || 'customer';
@@ -244,24 +286,13 @@ app.post('/api/v1/auth/forgot-password', async (req, res) => {
   adminResetOtps.set(`${role}:${email.toLowerCase()}`, { otp, expiresAt: Date.now() + 15 * 60 * 1000 });
 
   try {
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST || 'smtp.gmail.com',
-      port: Number(process.env.SMTP_PORT) || 587,
-      secure: false,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
-
-    await transporter.sendMail({
+    await createTransporter().sendMail({
       from: `"VARAHI Support" <${process.env.SMTP_USER}>`,
       to: email,
       subject: `VARAHI ${role.toUpperCase()} Password Reset OTP`,
       text: `Your VARAHI ${role} password reset OTP is: ${otp} (valid for 15 minutes).`,
       html: `<p>Your <strong>VARAHI ${role}</strong> password reset OTP is:</p><h2>${otp}</h2><p>Valid for 15 minutes.</p>`,
     });
-
     res.json({ ok: true, message: `Reset OTP sent to ${email}` });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
@@ -270,7 +301,7 @@ app.post('/api/v1/auth/forgot-password', async (req, res) => {
 
 app.post('/api/v1/auth/reset-password', async (req, res) => {
   const email = (req.body?.email || '').trim().toLowerCase();
-  const role = req.body?.role || 'customer';
+  const role = (req.body?.role || 'customer').trim().toLowerCase();
   const otp = String(req.body?.otp || '').trim();
   const newPassword = String(req.body?.newPassword || '');
 
@@ -285,343 +316,10 @@ app.post('/api/v1/auth/reset-password', async (req, res) => {
 
   adminResetOtps.delete(key);
   try {
-    const hash = crypto.createHash('sha256').update(newPassword).digest('hex');
-    await pool.query('UPDATE auth_accounts SET password_hash = $1 WHERE email = $2 AND role = $3', [hash, email, role]);
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    await AuthAccount.updateOne({ email, role }, { passwordHash });
   } catch {}
   res.json({ ok: true, message: 'Password reset successfully!' });
-});
-
-function hashPassword(pw) {
-  return crypto.createHash('sha256').update(String(pw || '')).digest('hex');
-}
-
-async function ensureAuthTable() {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS auth_accounts (
-      id SERIAL PRIMARY KEY,
-      email TEXT NOT NULL,
-      role TEXT NOT NULL DEFAULT 'customer',
-      name TEXT NOT NULL DEFAULT '',
-      password_hash TEXT NOT NULL DEFAULT '',
-      status TEXT NOT NULL DEFAULT 'Active',
-      created_at TIMESTAMPTZ DEFAULT NOW(),
-      UNIQUE(email, role)
-    )
-  `);
-}
-
-app.post('/api/v1/auth/register', async (req, res) => {
-  try {
-    await ensureAuthTable();
-    const email = (req.body?.email || '').trim().toLowerCase();
-    const role = (req.body?.role || 'customer').trim().toLowerCase();
-    const name = (req.body?.name || '').trim();
-    const password = String(req.body?.password || '');
-
-    if (!email || !email.includes('@')) {
-      return res.status(400).json({ ok: false, error: 'Valid email is required' });
-    }
-    if (!password) {
-      return res.status(400).json({ ok: false, error: 'Password is required' });
-    }
-
-    const status = role === 'customer' ? 'Active' : 'Pending';
-    const existing = await pool.query('SELECT id FROM auth_accounts WHERE email = $1 AND role = $2', [email, role]);
-    if (existing.rows.length > 0 && role === 'customer') {
-      return res.status(409).json({ ok: false, error: 'Account already registered. Please login.' });
-    }
-
-    const result = await pool.query(
-      `INSERT INTO auth_accounts (email, role, name, password_hash, status)
-       VALUES ($1, $2, $3, $4, $5)
-       ON CONFLICT (email, role) DO UPDATE SET name = EXCLUDED.name, password_hash = EXCLUDED.password_hash
-       RETURNING id, email, role, name, status`,
-      [email, role, name || email.split('@')[0], hashPassword(password), status]
-    );
-    res.json({ ok: true, user: result.rows[0] });
-  } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
-  }
-});
-
-app.post('/api/v1/auth/login', async (req, res) => {
-  try {
-    await ensureAuthTable();
-    const email = (req.body?.email || '').trim().toLowerCase();
-    const role = (req.body?.role || 'customer').trim().toLowerCase();
-    const password = String(req.body?.password || '');
-
-    const result = await pool.query('SELECT id, email, role, name, password_hash, status FROM auth_accounts WHERE email = $1 AND role = $2', [email, role]);
-    if (result.rows.length === 0) {
-      return res.status(404).json({ ok: false, notRegistered: true, error: 'Account not registered. Please sign up first.' });
-    }
-    const user = result.rows[0];
-    if (user.password_hash !== hashPassword(password)) {
-      return res.status(401).json({ ok: false, error: 'Invalid email or password.' });
-    }
-    if ((role === 'vendor' || role === 'rider') && user.status !== 'Active' && user.status !== 'Verified') {
-      const appCheck = await pool.query(
-        "SELECT status FROM partner_applications WHERE LOWER(payload->>'email') = $1 AND role = $2 AND status IN ('Approved', 'Active', 'Verified') LIMIT 1",
-        [email, role]
-      );
-      if (appCheck.rows.length > 0) {
-        const newStatus = role === 'vendor' ? 'Active' : 'Verified';
-        await pool.query('UPDATE auth_accounts SET status = $1 WHERE id = $2', [newStatus, user.id]);
-        user.status = newStatus;
-      } else {
-        return res.status(403).json({ ok: false, pendingApproval: true, status: user.status, error: 'Your account is pending admin approval.' });
-      }
-    }
-    res.json({ ok: true, user: { id: user.id, email: user.email, role: user.role, name: user.name, status: user.status } });
-  } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
-  }
-});
-
-app.post('/api/v1/auth/google', async (req, res) => {
-  try {
-    await ensureAuthTable();
-    const email = (req.body?.email || '').trim().toLowerCase();
-    const role = (req.body?.role || 'customer').trim().toLowerCase();
-
-    if (!email || !email.includes('@')) {
-      return res.status(400).json({ ok: false, error: 'Valid Google email is required' });
-    }
-    const result = await pool.query('SELECT id, email, role, name, status FROM auth_accounts WHERE email = $1 AND role = $2', [email, role]);
-    if (result.rows.length === 0) {
-      return res.status(404).json({ ok: false, notRegistered: true, error: 'Account not registered. Please sign up first.' });
-    }
-    const user = result.rows[0];
-    if ((role === 'vendor' || role === 'rider') && user.status !== 'Active' && user.status !== 'Verified') {
-      const appCheck = await pool.query(
-        "SELECT status FROM partner_applications WHERE LOWER(payload->>'email') = $1 AND role = $2 AND status IN ('Approved', 'Active', 'Verified') LIMIT 1",
-        [email, role]
-      );
-      if (appCheck.rows.length > 0) {
-        const newStatus = role === 'vendor' ? 'Active' : 'Verified';
-        await pool.query('UPDATE auth_accounts SET status = $1 WHERE id = $2', [newStatus, user.id]);
-        user.status = newStatus;
-      } else {
-        return res.status(403).json({ ok: false, pendingApproval: true, status: user.status, error: 'Your account is pending admin approval.' });
-      }
-    }
-    res.json({ ok: true, user });
-  } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
-  }
-});
-
-app.post('/api/v1/auth/partner-status', async (req, res) => {
-  try {
-    await ensureAuthTable();
-    const email = (req.body?.email || '').trim().toLowerCase();
-    const role = (req.body?.role || '').trim().toLowerCase();
-    const status = (req.body?.status || '').trim();
-    if (!email || !role || !status) {
-      return res.status(400).json({ ok: false, error: 'email, role, and status are required' });
-    }
-    await pool.query('UPDATE auth_accounts SET status = $1 WHERE email = $2 AND role = $3', [status, email, role]);
-    res.json({ ok: true });
-  } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
-  }
-});
-
-async function ensureStoreTable() {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS app_store (
-      key TEXT PRIMARY KEY,
-      value JSONB NOT NULL,
-      updated_at TIMESTAMPTZ DEFAULT NOW()
-    )
-  `);
-}
-
-app.get('/api/v1/admin/customers', async (_req, res) => {
-  try {
-    await ensureAuthTable();
-    const result = await pool.query(
-      "SELECT id, email, name, status, created_at FROM auth_accounts WHERE role = 'customer' ORDER BY created_at DESC"
-    );
-    res.json({ ok: true, customers: result.rows });
-  } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
-  }
-});
-
-app.get('/api/v1/store/:key', async (req, res) => {
-  try {
-    if (req.params.key === 'varahi_vendor_products') {
-      let prodRes = await pool.query('SELECT * FROM products ORDER BY created_at DESC');
-      if (prodRes.rows.length === 0) {
-        await ensureStoreTable();
-        const oldRes = await pool.query('SELECT value FROM app_store WHERE key = $1', ['varahi_vendor_products']);
-        const oldList = oldRes.rows[0]?.value;
-        if (Array.isArray(oldList) && oldList.length > 0) {
-          for (const p of oldList) {
-            if (!p?.id) continue;
-            const img = Array.isArray(p.images) ? (p.images[0] || '') : (p.image || '');
-            await pool.query(
-              `INSERT INTO products (id, name, description, category, subcategory, vendor_id, vendor_name, price, discount_price, variants, stock, available, approval_status, image)
-               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) ON CONFLICT (id) DO NOTHING`,
-              [
-                String(p.id),
-                String(p.name || 'Product'),
-                String(p.description || ''),
-                String(p.category || 'grocery'),
-                String(p.subcategory || ''),
-                String(p.vendorId || ''),
-                String(p.vendorName || ''),
-                Number(p.originalPrice || p.price || 0),
-                Number(p.price || 0),
-                JSON.stringify(p.variants || []),
-                Number(p.stock ?? 20),
-                true,
-                'Approved',
-                String(img),
-              ]
-            );
-          }
-          prodRes = await pool.query('SELECT * FROM products ORDER BY created_at DESC');
-        }
-      }
-      const rows = prodRes.rows.map((r) => ({
-        id: r.id,
-        name: r.name,
-        description: r.description || '',
-        category: r.category,
-        subcategory: r.subcategory || '',
-        vendorId: r.vendor_id || '',
-        vendorName: r.vendor_name || '',
-        price: Number(r.discount_price || r.price || 0),
-        originalPrice: Number(r.price || r.discount_price || 0),
-        stock: Number(r.stock ?? 0),
-        images: r.image ? [r.image] : [],
-        rating: 4.7,
-        reviewCount: 0,
-        isPopular: true,
-        isTrending: true,
-      }));
-      return res.json({ ok: true, value: rows });
-    }
-    if (req.params.key === 'varahi_admin_categories') {
-      const catRes = await pool.query('SELECT id, slug, name, description, image, status, subcategories FROM categories ORDER BY created_at ASC');
-      const rows = catRes.rows.map((r) => ({
-        id: r.id,
-        slug: r.slug,
-        name: r.name,
-        shortName: r.name,
-        description: r.description || '',
-        image: r.image || '',
-        status: r.status || 'Enabled',
-        enabled: r.status !== 'Disabled',
-        subcategories: Array.isArray(r.subcategories) ? r.subcategories : [],
-        itemCount: 'Active',
-        accentText: 'text-brand-700',
-        badge: '',
-        bgGradient: 'from-brand-50 to-purple-50',
-      }));
-      return res.json({ ok: true, value: rows });
-    }
-    await ensureStoreTable();
-    const result = await pool.query('SELECT value FROM app_store WHERE key = $1', [req.params.key]);
-    if (result.rows.length === 0) {
-      return res.json({ ok: true, value: null });
-    }
-    res.json({ ok: true, value: result.rows[0].value });
-  } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
-  }
-});
-
-app.put('/api/v1/store/:key', async (req, res) => {
-  try {
-    const { key } = req.params;
-    const value = req.body?.value ?? null;
-    if (key === 'varahi_vendor_products' && Array.isArray(value)) {
-      const ids = [];
-      for (const p of value) {
-        if (!p?.id) continue;
-        ids.push(String(p.id));
-        const img = Array.isArray(p.images) ? (p.images[0] || '') : (p.image || '');
-        await pool.query(
-          `INSERT INTO products (id, name, description, category, subcategory, vendor_id, vendor_name, price, discount_price, variants, stock, available, approval_status, image)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
-           ON CONFLICT (id) DO UPDATE SET
-             name = EXCLUDED.name,
-             description = EXCLUDED.description,
-             category = EXCLUDED.category,
-             subcategory = EXCLUDED.subcategory,
-             vendor_id = EXCLUDED.vendor_id,
-             vendor_name = EXCLUDED.vendor_name,
-             price = EXCLUDED.price,
-             discount_price = EXCLUDED.discount_price,
-             variants = EXCLUDED.variants,
-             stock = EXCLUDED.stock,
-             image = EXCLUDED.image`,
-          [
-            String(p.id),
-            String(p.name || 'Product'),
-            String(p.description || ''),
-            String(p.category || 'grocery'),
-            String(p.subcategory || ''),
-            String(p.vendorId || ''),
-            String(p.vendorName || ''),
-            Number(p.originalPrice || p.price || 0),
-            Number(p.price || 0),
-            JSON.stringify(p.variants || []),
-            Number(p.stock ?? 20),
-            true,
-            'Approved',
-            String(img),
-          ]
-        );
-      }
-      if (ids.length > 0) {
-        await pool.query('DELETE FROM products WHERE NOT (id = ANY($1::text[]))', [ids]);
-      }
-      return res.json({ ok: true });
-    }
-    if (key === 'varahi_admin_categories' && Array.isArray(value)) {
-      const slugs = [];
-      for (const c of value) {
-        const slug = String(c.slug || c.name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        if (!slug) continue;
-        slugs.push(slug);
-        await pool.query(
-          `INSERT INTO categories (id, slug, name, description, image, status, subcategories)
-           VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)
-           ON CONFLICT (slug) DO UPDATE SET
-             name = EXCLUDED.name,
-             description = EXCLUDED.description,
-             image = EXCLUDED.image,
-             status = EXCLUDED.status,
-             subcategories = EXCLUDED.subcategories`,
-          [
-            String(c.id || slug),
-            slug,
-            String(c.name || slug),
-            String(c.description || ''),
-            String(c.image || ''),
-            c.enabled === false ? 'Disabled' : 'Enabled',
-            JSON.stringify(Array.isArray(c.subcategories) ? c.subcategories : []),
-          ]
-        );
-      }
-      if (slugs.length > 0) {
-        await pool.query('DELETE FROM categories WHERE NOT (slug = ANY($1::text[]))', [slugs]);
-      }
-      return res.json({ ok: true });
-    }
-    await ensureStoreTable();
-    await pool.query(
-      'INSERT INTO app_store (key, value, updated_at) VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()',
-      [key, JSON.stringify(value)]
-    );
-    res.json({ ok: true });
-  } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
-  }
 });
 
 app.post('/api/v1/auth/verify-otp', (req, res) => {
@@ -639,13 +337,309 @@ app.post('/api/v1/auth/verify-otp', (req, res) => {
   res.json({ ok: true, message: 'OTP verified successfully!' });
 });
 
-initDb()
+function legacySha256(pw) {
+  return crypto.createHash('sha256').update(String(pw || '')).digest('hex');
+}
+
+function signToken(user) {
+  return jwt.sign(
+    { id: String(user._id || user.id), email: user.email, role: user.role },
+    JWT_SECRET,
+    { expiresIn: '30d' }
+  );
+}
+
+app.post('/api/v1/auth/register', async (req, res) => {
+  try {
+    const email = (req.body?.email || '').trim().toLowerCase();
+    const role = (req.body?.role || 'customer').trim().toLowerCase();
+    const name = (req.body?.name || '').trim();
+    const password = String(req.body?.password || '');
+
+    if (!email || !email.includes('@')) {
+      return res.status(400).json({ ok: false, error: 'Valid email is required' });
+    }
+    if (!password) {
+      return res.status(400).json({ ok: false, error: 'Password is required' });
+    }
+
+    const existing = await AuthAccount.findOne({ email, role });
+    if (existing && role === 'customer') {
+      return res.status(409).json({ ok: false, error: 'Account already registered. Please login.' });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const status = role === 'customer' ? 'Active' : 'Pending';
+    const doc = await AuthAccount.findOneAndUpdate(
+      { email, role },
+      { email, role, name: name || email.split('@')[0], passwordHash, status },
+      { upsert: true, new: true }
+    ).lean();
+
+    const user = { id: String(doc._id), email: doc.email, role: doc.role, name: doc.name, status: doc.status };
+    res.json({ ok: true, user, token: signToken(doc) });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/v1/auth/login', async (req, res) => {
+  try {
+    const email = (req.body?.email || '').trim().toLowerCase();
+    const role = (req.body?.role || 'customer').trim().toLowerCase();
+    const password = String(req.body?.password || '');
+
+    const account = await AuthAccount.findOne({ email, role });
+    if (!account) {
+      return res.status(404).json({ ok: false, notRegistered: true, error: 'Account not registered. Please sign up first.' });
+    }
+
+    let valid = false;
+    if (account.passwordHash.startsWith('$2')) {
+      valid = await bcrypt.compare(password, account.passwordHash);
+    } else if (account.passwordHash === legacySha256(password)) {
+      valid = true;
+      account.passwordHash = await bcrypt.hash(password, 10);
+      await account.save();
+    }
+
+    if (!valid) {
+      return res.status(401).json({ ok: false, error: 'Invalid email or password.' });
+    }
+
+    if ((role === 'vendor' || role === 'rider') && account.status !== 'Active' && account.status !== 'Verified') {
+      const appCheck = await PartnerApplication.findOne({
+        role,
+        status: { $in: ['Approved', 'Active', 'Verified'] },
+        'payload.email': new RegExp(`^${email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+      }).lean();
+
+      if (appCheck) {
+        account.status = role === 'vendor' ? 'Active' : 'Verified';
+        await account.save();
+      } else {
+        return res.status(403).json({ ok: false, pendingApproval: true, status: account.status, error: 'Your account is pending admin approval.' });
+      }
+    }
+
+    const user = { id: String(account._id), email: account.email, role: account.role, name: account.name, status: account.status };
+    res.json({ ok: true, user, token: signToken(account) });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/v1/auth/google', async (req, res) => {
+  try {
+    const email = (req.body?.email || '').trim().toLowerCase();
+    const role = (req.body?.role || 'customer').trim().toLowerCase();
+
+    if (!email || !email.includes('@')) {
+      return res.status(400).json({ ok: false, error: 'Valid Google email is required' });
+    }
+    const account = await AuthAccount.findOne({ email, role });
+    if (!account) {
+      return res.status(404).json({ ok: false, notRegistered: true, error: 'Account not registered. Please sign up first.' });
+    }
+
+    if ((role === 'vendor' || role === 'rider') && account.status !== 'Active' && account.status !== 'Verified') {
+      const appCheck = await PartnerApplication.findOne({
+        role,
+        status: { $in: ['Approved', 'Active', 'Verified'] },
+        'payload.email': new RegExp(`^${email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+      }).lean();
+      if (appCheck) {
+        account.status = role === 'vendor' ? 'Active' : 'Verified';
+        await account.save();
+      } else {
+        return res.status(403).json({ ok: false, pendingApproval: true, status: account.status, error: 'Your account is pending admin approval.' });
+      }
+    }
+
+    const user = { id: String(account._id), email: account.email, role: account.role, name: account.name, status: account.status };
+    res.json({ ok: true, user, token: signToken(account) });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/v1/auth/partner-status', async (req, res) => {
+  try {
+    const email = (req.body?.email || '').trim().toLowerCase();
+    const role = (req.body?.role || '').trim().toLowerCase();
+    const status = (req.body?.status || '').trim();
+    if (!email || !role || !status) {
+      return res.status(400).json({ ok: false, error: 'email, role, and status are required' });
+    }
+    await AuthAccount.updateOne({ email, role }, { status });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.get('/api/v1/admin/customers', async (_req, res) => {
+  try {
+    const docs = await AuthAccount.find({ role: 'customer' }).sort({ createdAt: -1 }).lean();
+    res.json({
+      ok: true,
+      customers: docs.map((c) => ({
+        id: String(c._id),
+        email: c.email,
+        name: c.name,
+        status: c.status,
+        created_at: c.createdAt,
+      })),
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// Store endpoints backed by Mongoose collections & AppSetting
+app.get('/api/v1/store/:key', async (req, res) => {
+  try {
+    if (req.params.key === 'varahi_vendor_products') {
+      const prodRows = await Product.find().sort({ createdAt: -1 }).lean();
+      return res.json({
+        ok: true,
+        value: prodRows.map((r) => ({
+          id: r.id,
+          name: r.name,
+          description: r.description || '',
+          category: r.category,
+          subcategory: r.subcategory || '',
+          vendorId: r.vendorId || '',
+          vendorName: r.vendorName || '',
+          price: Number(r.price || 0),
+          originalPrice: Number(r.originalPrice || r.price || 0),
+          variants: r.variants || [],
+          specs: r.specs || {},
+          stock: Number(r.stock ?? 0),
+          images: Array.isArray(r.images) ? r.images : [],
+          rating: Number(r.rating ?? 4.7),
+          reviewCount: Number(r.reviewCount ?? 0),
+          isPopular: r.isPopular ?? true,
+          isTrending: r.isTrending ?? true,
+        })),
+      });
+    }
+
+    if (req.params.key === 'varahi_admin_categories') {
+      const catRows = await Category.find().sort({ createdAt: 1 }).lean();
+      return res.json({
+        ok: true,
+        value: catRows.map((r) => ({
+          id: r.id,
+          slug: r.slug,
+          name: r.name,
+          shortName: r.shortName || r.name,
+          description: r.description || '',
+          image: r.image || '',
+          status: r.status || 'Enabled',
+          enabled: r.status !== 'Disabled',
+          subcategories: Array.isArray(r.subcategories) ? r.subcategories : [],
+          itemCount: 'Active',
+          accentText: 'text-brand-700',
+          badge: '',
+          bgGradient: 'from-brand-50 to-purple-50',
+        })),
+      });
+    }
+
+    const doc = await AppSetting.findOne({ key: req.params.key }).lean();
+    res.json({ ok: true, value: doc ? doc.value : null });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.put('/api/v1/store/:key', async (req, res) => {
+  try {
+    const { key } = req.params;
+    const value = req.body?.value ?? null;
+
+    if (key === 'varahi_vendor_products' && Array.isArray(value)) {
+      const ids = [];
+      for (const p of value) {
+        if (!p?.id) continue;
+        const pid = String(p.id);
+        ids.push(pid);
+        const imgs = Array.isArray(p.images) ? p.images : p.image ? [p.image] : [];
+        await Product.findOneAndUpdate(
+          { id: pid },
+          {
+            id: pid,
+            name: String(p.name || 'Product'),
+            description: String(p.description || ''),
+            category: String(p.category || 'grocery'),
+            subcategory: String(p.subcategory || ''),
+            vendorId: String(p.vendorId || ''),
+            vendorName: String(p.vendorName || ''),
+            price: Number(p.price || 0),
+            originalPrice: Number(p.originalPrice || p.price || 0),
+            variants: p.variants || [],
+            specs: p.specs || {},
+            stock: Number(p.stock ?? 20),
+            available: true,
+            approvalStatus: 'Approved',
+            images: imgs,
+          },
+          { upsert: true }
+        );
+      }
+      if (ids.length > 0) {
+        await Product.deleteMany({ id: { $nin: ids } });
+      }
+      return res.json({ ok: true });
+    }
+
+    if (key === 'varahi_admin_categories' && Array.isArray(value)) {
+      const slugs = [];
+      for (const c of value) {
+        const slug = String(c.slug || c.name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        if (!slug) continue;
+        slugs.push(slug);
+        await Category.findOneAndUpdate(
+          { slug },
+          {
+            id: String(c.id || slug),
+            slug,
+            name: String(c.name || slug),
+            shortName: String(c.shortName || c.name || slug),
+            description: String(c.description || ''),
+            image: String(c.image || ''),
+            status: c.enabled === false || c.status === 'Disabled' ? 'Disabled' : 'Enabled',
+            enabled: c.enabled !== false && c.status !== 'Disabled',
+            subcategories: Array.isArray(c.subcategories) ? c.subcategories : [],
+          },
+          { upsert: true }
+        );
+      }
+      if (slugs.length > 0) {
+        await Category.deleteMany({ slug: { $nin: slugs } });
+      }
+      return res.json({ ok: true });
+    }
+
+    await AppSetting.findOneAndUpdate(
+      { key },
+      { key, value },
+      { upsert: true }
+    );
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+connectDB()
   .then(() => {
     app.listen(PORT, () => {
-      console.log(`VARAHI Backend running on http://localhost:${PORT}`);
+      console.log(`VARAHI MongoDB Backend running on http://localhost:${PORT}`);
     });
   })
   .catch((err) => {
-    console.error('Failed to initialize PostgreSQL database:', err);
+    console.error('Failed to initialize MongoDB database:', err);
     process.exit(1);
   });
