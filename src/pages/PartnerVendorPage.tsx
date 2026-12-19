@@ -90,6 +90,7 @@ export const PartnerVendorPage: React.FC = () => {
     originalPrice: 1299,
     stock: 20,
     deliveryFee: 0, gstFee: 0, image: '',
+    isTrending: false as boolean | undefined,
     variants: [] as { label: string; price: number; originalPrice: number; stock: number }[],
     specs: [{ key: '', value: '' }] as { key: string; value: string }[],
   });
@@ -647,6 +648,7 @@ export const PartnerVendorPage: React.FC = () => {
                       originalPrice: 1299,
                       stock: 20,
                       deliveryFee: 0, gstFee: 0, image: '',
+                      isTrending: false,
                       variants: [],
                       specs: [{ key: '', value: '' }],
                     });
@@ -688,6 +690,7 @@ export const PartnerVendorPage: React.FC = () => {
                               originalPrice: p.originalPrice || p.price,
                               stock: p.stock,
                               deliveryFee: p.deliveryFee || 0, gstFee: p.gstFee || 0, image: p.images[0] || '',
+                              isTrending: Boolean((p as { isTrending?: boolean }).isTrending),
                               variants: (p.variants || []).map((v) => ({
                                 label: v.label,
                                 price: v.price,
@@ -748,6 +751,7 @@ export const PartnerVendorPage: React.FC = () => {
                                   stock: prodForm.stock,
                                   deliveryFee: prodForm.deliveryFee || 0,
                                   gstFee: prodForm.gstFee || 0,
+                                  isTrending: Boolean((prodForm as { isTrending?: boolean }).isTrending),
                                   images: [img],
                                   variants: undefined,
                                   specs: Object.fromEntries(
@@ -775,6 +779,7 @@ export const PartnerVendorPage: React.FC = () => {
                             stock: prodForm.stock,
                             deliveryFee: prodForm.deliveryFee || 0,
                             gstFee: prodForm.gstFee || 0,
+                            isTrending: Boolean((prodForm as { isTrending?: boolean }).isTrending),
                             images: [img],
                             variants: undefined,
                             specs: Object.fromEntries(
@@ -1034,6 +1039,19 @@ export const PartnerVendorPage: React.FC = () => {
                         className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs bg-white outline-none focus:border-brand-600"
                       />
                     </div>
+                    <label className="flex items-center gap-2.5 p-3 rounded-xl border border-brand-200 bg-brand-50/50 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={Boolean((prodForm as { isTrending?: boolean }).isTrending)}
+                        onChange={(e) =>
+                          setProdForm({ ...prodForm, isTrending: e.target.checked } as typeof prodForm)
+                        }
+                        className="w-4 h-4 accent-brand-700 rounded"
+                      />
+                      <span className="text-xs font-extrabold text-brand-900">
+                        Show in Home Page Best Sellers
+                      </span>
+                    </label>
                     <div className="space-y-1.5">
                       <label className="text-xs font-bold text-slate-700 block">Product Image</label>
                       <input
@@ -1288,6 +1306,7 @@ export const PartnerVendorPage: React.FC = () => {
                 originalPrice: p.originalPrice,
                 stock: p.stock,
                 deliveryFee: p.deliveryFee || 0, gstFee: p.gstFee || 0, image: p.images[0] || '',
+                isTrending: Boolean((p as { isTrending?: boolean }).isTrending),
                 variants: (p.variants || []).map((v) => ({
                   label: v.label,
                   price: v.price,
@@ -1314,6 +1333,7 @@ export const PartnerVendorPage: React.FC = () => {
                 originalPrice: 1299,
                 stock: 20,
                 deliveryFee: 0, gstFee: 0, image: '',
+                isTrending: false,
                 variants: [],
                 specs: [{ key: '', value: '' }],
               });

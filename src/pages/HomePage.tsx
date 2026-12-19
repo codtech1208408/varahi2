@@ -382,10 +382,11 @@ export const HomePage: React.FC = () => {
         })
       : [];
   const popularProducts = liveProducts;
-  const trendingProducts =
-    trendingTab === 'all'
-      ? liveProducts
-      : liveProducts.filter((p) => (p.category || '').toLowerCase() === trendingTab.toLowerCase());
+  const trendingProducts = liveProducts.filter(
+    (p) =>
+      Boolean(p.isTrending) &&
+      (trendingTab === 'all' || (p.category || '').toLowerCase() === trendingTab.toLowerCase())
+  );
 
   const handleCopyCoupon = (code: string) => {
     navigator.clipboard?.writeText(code).catch(() => {});
@@ -783,9 +784,9 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        {/* Mobile 3-Column Strip (Matches Deals for You) */}
-        <div className="sm:hidden grid grid-cols-3 gap-2.5">
-          {trendingProducts.slice(0, 3).map((product) => {
+        {/* Mobile 2-Column Vertical Grid (All Best Sellers) */}
+        <div className="sm:hidden grid grid-cols-2 gap-3">
+          {trendingProducts.map((product) => {
             const saved = isInWishlist(product.id);
             const discount = Math.round(
               ((product.originalPrice - product.price) / product.originalPrice) * 100

@@ -647,6 +647,7 @@ app.put('/api/v1/store/:key', async (req, res) => {
             stock: Number(p.stock ?? 20),
             available: true,
             approvalStatus: 'Approved',
+            isTrending: Boolean(p.isTrending),
             images: imgs,
           },
           { upsert: true }
