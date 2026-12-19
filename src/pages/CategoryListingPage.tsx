@@ -30,7 +30,7 @@ export const CategoryListingPage: React.FC = () => {
       (c) => normSlug(c.slug) === normSlug(slug || '') || normSlug(c.name) === normSlug(slug || '')
     ) || categoriesList[0];
   const isFood = category.slug === 'food';
-  const isRestaurants = normSlug(slug || '') === 'restaurants' || normSlug(slug || '') === 'restaurant' || normSlug(slug || '') === 'food';
+  const isRestaurants = /food|restaurant/i.test(slug || '');
 
   const [restaurantVendors, setRestaurantVendors] = useState<Array<{ id: string; storeName?: string; name?: string; category?: string; city?: string; location?: string; logo?: string; status?: string; approvalStatus?: string }>>([]);
   const [selectedRestaurantId, setSelectedRestaurantId] = useState<string | null>(null);
