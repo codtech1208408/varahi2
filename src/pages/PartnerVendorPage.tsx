@@ -142,16 +142,27 @@ export const PartnerVendorPage: React.FC = () => {
 
   useEffect(() => {
     if (!activeVendor.id) return;
-    fetch(`/api/v1/store/varahi_vendor_approved_categories_${activeVendor.id}`)
-      .then((r) => r.json())
-      .then((res) => {
-        if (res?.ok && Array.isArray(res.value)) {
-          setApprovedExtraCats(res.value);
-        } else {
-          setApprovedExtraCats([]);
-        }
-      })
-      .catch(() => {});
+    Promise.all([
+      fetch(`/api/v1/store/varahi_vendor_approved_categories_${activeVendor.id}`).then((r) => r.json()).catch(() => null),
+      fetch('/api/v1/store/varahi_category_requests').then((r) => r.json()).catch(() => null),
+    ]).then(([approvedRes, reqsRes]) => {
+      const direct = approvedRes?.ok && Array.isArray(approvedRes.value) ? approvedRes.value : [];
+      const reqApproved: string[] = [];
+      if (reqsRes?.ok && Array.isArray(reqsRes.value)) {
+        reqsRes.value.forEach((req: { vendorId?: string; vendorName?: string; status?: string; categories?: string[] }) => {
+          if (
+            req?.status === 'Approved' &&
+            Array.isArray(req.categories) &&
+            (req.vendorId === activeVendor.id ||
+              (activeVendor.businessName &&
+                (req.vendorName || '').toLowerCase() === activeVendor.businessName.toLowerCase()))
+          ) {
+            reqApproved.push(...req.categories);
+          }
+        });
+      }
+      setApprovedExtraCats(Array.from(new Set([...direct, ...reqApproved])));
+    });
     fetch(`/api/v1/store/varahi_vendor_food_banner_${activeVendor.id}`)
       .then((r) => r.json())
       .then((res) => {
