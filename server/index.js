@@ -462,6 +462,10 @@ app.get('/api/v1/store/:key', async (req, res) => {
         image: r.image || '',
         enabled: r.status !== 'Disabled',
         subcategories: Array.isArray(r.subcategories) ? r.subcategories : [],
+        itemCount: 'Active',
+        accentText: 'text-brand-700',
+        badge: '',
+        bgGradient: 'from-brand-50 to-purple-50',
       }));
       return res.json({ ok: true, value: rows });
     }
