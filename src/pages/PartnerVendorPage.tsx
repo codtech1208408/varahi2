@@ -137,14 +137,24 @@ export const PartnerVendorPage: React.FC = () => {
         }
       })
       .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!activeVendor.id) return;
     fetch(`/api/v1/store/varahi_vendor_approved_categories_${activeVendor.id}`)
       .then((r) => r.json())
       .then((res) => {
         if (res?.ok && Array.isArray(res.value)) {
           setApprovedExtraCats(res.value);
+        } else {
+          setApprovedExtraCats([]);
         }
       })
       .catch(() => {});
+  }, [activeVendor.id]);
+
+  useEffect(() => {
+    if (!user?.email && !user?.name) return;
     fetch('/api/v1/onboarding/applications')
       .then((r) => r.json())
       .then((res) => {
@@ -219,6 +229,9 @@ export const PartnerVendorPage: React.FC = () => {
         }
       })
       .catch(() => {});
+  }, [user?.email, user?.name]);
+
+  useEffect(() => {
     const syncOrders = () => {
       fetch('/api/v1/store/varahi_orders')
         .then((r) => r.json())
