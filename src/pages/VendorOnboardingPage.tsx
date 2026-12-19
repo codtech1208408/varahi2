@@ -573,16 +573,16 @@ export const VendorOnboardingPage: React.FC = () => {
                       )
                     );
                     const isSelected = selectedList.some(
-                      (s) => s.toLowerCase() === c.name.toLowerCase() || s.toLowerCase() === c.slug.toLowerCase()
+                      (s) => s.toLowerCase() === c.name.toLowerCase()
                     );
                     return (
                       <button
-                        key={c.slug}
+                        key={c.slug || c.name}
                         type="button"
                         onClick={() => {
                           const next = isSelected
                             ? selectedList.filter(
-                                (s) => s.toLowerCase() !== c.name.toLowerCase() && s.toLowerCase() !== c.slug.toLowerCase()
+                                (s) => s.toLowerCase() !== c.name.toLowerCase()
                               )
                             : Array.from(new Set([...selectedList, c.name]));
                           updateForm({ category: next.join(', ') });
