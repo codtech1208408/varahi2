@@ -565,16 +565,26 @@ export const VendorOnboardingPage: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
                   {liveCategories.map((c) => {
-                    const selectedList = form.category ? form.category.split(',').map((s) => s.trim()).filter(Boolean) : [];
-                    const isSelected = selectedList.includes(c.name) || selectedList.includes(c.slug);
+                    const selectedList = Array.from(
+                      new Set(
+                        form.category
+                          ? form.category.split(',').map((s) => s.trim()).filter(Boolean)
+                          : []
+                      )
+                    );
+                    const isSelected = selectedList.some(
+                      (s) => s.toLowerCase() === c.name.toLowerCase() || s.toLowerCase() === c.slug.toLowerCase()
+                    );
                     return (
                       <button
                         key={c.slug}
                         type="button"
                         onClick={() => {
                           const next = isSelected
-                            ? selectedList.filter((s) => s !== c.name && s !== c.slug)
-                            : [...selectedList, c.name];
+                            ? selectedList.filter(
+                                (s) => s.toLowerCase() !== c.name.toLowerCase() && s.toLowerCase() !== c.slug.toLowerCase()
+                              )
+                            : Array.from(new Set([...selectedList, c.name]));
                           updateForm({ category: next.join(', ') });
                         }}
                         className={`flex flex-col items-center justify-center text-center p-3 rounded-xl border transition-all ${
@@ -712,9 +722,6 @@ export const VendorOnboardingPage: React.FC = () => {
           <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-extrabold text-slate-900">5. Review &amp; Submission</h2>
-              <button type="button" onClick={() => setStep(1)} className="inline-flex items-center gap-1 text-xs font-bold text-brand-700">
-                <Edit3 className="w-3.5 h-3.5" /> Edit Information
-              </button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-4 rounded-2xl">
               <p><strong>Owner:</strong> {form.fullName || '—'}</p>

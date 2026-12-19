@@ -43,10 +43,20 @@ export const CategoriesPage: React.FC = () => {
     Promise.all([
       fetch('/api/v1/store/varahi_admin_vendors').then((r) => r.json()).catch(() => null),
       fetch('/api/v1/store/varahi_vendor_products').then((r) => r.json()).catch(() => null),
-    ]).then(([vendorsRes, productsRes]) => {
+      fetch('/api/v1/onboarding/applications').then((r) => r.json()).catch(() => null),
+    ]).then(([vendorsRes, productsRes, appsRes]) => {
       const adminList = vendorsRes?.ok && Array.isArray(vendorsRes.value) ? vendorsRes.value : [];
       const mappedAdmin = mapVendors(adminList);
       const vendorMap = new Map(mappedAdmin.map((v) => [v.id, v]));
+
+      const apps = Array.isArray(appsRes) ? appsRes : Array.isArray(appsRes?.applications) ? appsRes.applications : [];
+      const photoByVendorId = new Map<string, string>();
+      apps.forEach((a: { id?: string; role?: string; payload?: { profilePhoto?: string; storePhoto?: string; logo?: string } }) => {
+        if (a?.role === 'vendor' && a.id) {
+          const photo = a.payload?.profilePhoto || a.payload?.storePhoto || a.payload?.logo || '';
+          if (photo) photoByVendorId.set(a.id, photo);
+        }
+      });
 
       if (productsRes?.ok && Array.isArray(productsRes.value)) {
         productsRes.value.forEach((p: { vendorId?: string; vendorName?: string; category?: string; image?: string }) => {
@@ -57,7 +67,7 @@ export const CategoriesPage: React.FC = () => {
               name: p.vendorName,
               category: (p.category || '').toLowerCase() as (typeof VENDORS)[number]['category'],
               location: '',
-              logo: p.image || '',
+              logo: photoByVendorId.get(p.vendorId) || p.image || '',
               rating: 0,
               reviewCount: 0,
               verified: true,
@@ -65,6 +75,11 @@ export const CategoriesPage: React.FC = () => {
               joinedYear: 2025,
               responseTime: '',
             });
+          } else {
+            const existing = vendorMap.get(p.vendorId)!;
+            if (!existing.logo && photoByVendorId.has(p.vendorId)) {
+              existing.logo = photoByVendorId.get(p.vendorId)!;
+            }
           }
         });
       }
