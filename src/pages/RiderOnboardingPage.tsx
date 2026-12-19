@@ -583,9 +583,6 @@ export const RiderOnboardingPage: React.FC = () => {
           <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-card space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-extrabold text-slate-900">5. Review &amp; Submit</h2>
-              <button type="button" onClick={() => setStep(1)} className="inline-flex items-center gap-1 text-xs font-bold text-brand-700">
-                <Edit3 className="w-3.5 h-3.5" /> Edit Information
-              </button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-4 rounded-2xl">
               <p><strong>Rider Name:</strong> {form.fullName || '—'}</p>
