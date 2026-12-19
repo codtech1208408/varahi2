@@ -114,7 +114,13 @@ export const HomePage: React.FC = () => {
           }
         });
       }
-      const list = Array.from(map.values());
+      const seenNames = new Set<string>();
+      const list = Array.from(map.values()).filter((r) => {
+        const key = r.name.trim().toLowerCase();
+        if (seenNames.has(key)) return false;
+        seenNames.add(key);
+        return true;
+      });
       setHomeRestaurants(list);
       list.forEach((r) => {
         fetch(`/api/v1/store/varahi_vendor_food_banner_${r.id}`)
