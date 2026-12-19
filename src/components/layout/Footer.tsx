@@ -9,14 +9,12 @@ import {
   Instagram,
   Twitter,
   Youtube,
-  Send,
 } from 'lucide-react';
 import { VarahiLogo } from '../common/VarahiLogo';
 import { useStore } from '../../context/StoreContext';
 
 export const Footer: React.FC = () => {
   const { showToast } = useStore();
-  const [email, setEmail] = useState('');
   const [footerCategories, setFooterCategories] = useState<Array<{ slug: string; name: string }>>(() => {
     try {
       const cached = sessionStorage.getItem('varahi_admin_categories_cache');
@@ -41,46 +39,8 @@ export const Footer: React.FC = () => {
       .catch(() => {});
   }, []);
 
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim()) return;
-    showToast('Subscribed to VARAHI exclusive offers & flash deals!');
-    setEmail('');
-  };
-
   return (
     <footer className="bg-brand-950 text-brand-100 mt-12">
-      {/* Newsletter Strip */}
-      <div className="border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div>
-            <h3 className="text-lg sm:text-xl font-extrabold text-white">
-              Get Flash Deals, Restaurant Coupons &amp; Bill Cashback Alerts
-            </h3>
-            <p className="text-sm text-brand-200 mt-1">
-              Join 2,50,000+ smart shoppers receiving weekly curated offers from VARAHI.
-            </p>
-          </div>
-          <form onSubmit={handleSubscribe} className="flex w-full md:w-auto gap-2">
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email address"
-              className="flex-1 md:w-72 bg-white/10 border border-white/15 focus:border-gold-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-brand-300 outline-none"
-            />
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 bg-gold-400 hover:bg-gold-300 text-slate-950 font-bold text-sm px-5 py-2.5 rounded-xl transition-colors shrink-0"
-            >
-              Subscribe
-              <Send className="w-4 h-4" />
-            </button>
-          </form>
-        </div>
-      </div>
-
       {/* Main Footer Columns */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
         {/* Brand Info */}
