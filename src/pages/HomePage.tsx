@@ -273,7 +273,20 @@ export const HomePage: React.FC = () => {
   }, [liveSlides.length]);
 
   const slide = liveSlides[activeSlide % liveSlides.length] || liveSlides[0];
-  const liveProducts = getLiveProducts();
+  const allLiveProducts = getLiveProducts();
+  const liveProducts =
+    adminCategories.length > 0
+      ? allLiveProducts.filter((p) => {
+          const pc = (p.category || '').trim().toLowerCase();
+          return adminCategories.some(
+            (c) =>
+              (c.slug || '').trim().toLowerCase() === pc ||
+              (c.name || '').trim().toLowerCase() === pc ||
+              ((pc.includes('food') || pc.includes('restaurant')) &&
+                ((c.name || '').toLowerCase().includes('food') || (c.slug || '').toLowerCase().includes('food')))
+          );
+        })
+      : [];
   const popularProducts = liveProducts.filter((p) => p.isPopular).slice(0, 6);
   const trendingProducts = liveProducts.filter((p) =>
     trendingTab === 'all' ? p.isTrending : p.category === trendingTab
