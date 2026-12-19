@@ -451,6 +451,59 @@ app.get('/api/v1/admin/customers', async (_req, res) => {
 
 app.get('/api/v1/store/:key', async (req, res) => {
   try {
+    if (req.params.key === 'varahi_vendor_products') {
+      let prodRes = await pool.query('SELECT * FROM products ORDER BY created_at DESC');
+      if (prodRes.rows.length === 0) {
+        await ensureStoreTable();
+        const oldRes = await pool.query('SELECT value FROM app_store WHERE key = $1', ['varahi_vendor_products']);
+        const oldList = oldRes.rows[0]?.value;
+        if (Array.isArray(oldList) && oldList.length > 0) {
+          for (const p of oldList) {
+            if (!p?.id) continue;
+            const img = Array.isArray(p.images) ? (p.images[0] || '') : (p.image || '');
+            await pool.query(
+              `INSERT INTO products (id, name, description, category, subcategory, vendor_id, vendor_name, price, discount_price, variants, stock, available, approval_status, image)
+               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) ON CONFLICT (id) DO NOTHING`,
+              [
+                String(p.id),
+                String(p.name || 'Product'),
+                String(p.description || ''),
+                String(p.category || 'grocery'),
+                String(p.subcategory || ''),
+                String(p.vendorId || ''),
+                String(p.vendorName || ''),
+                Number(p.originalPrice || p.price || 0),
+                Number(p.price || 0),
+                JSON.stringify(p.variants || []),
+                Number(p.stock ?? 20),
+                true,
+                'Approved',
+                String(img),
+              ]
+            );
+          }
+          prodRes = await pool.query('SELECT * FROM products ORDER BY created_at DESC');
+        }
+      }
+      const rows = prodRes.rows.map((r) => ({
+        id: r.id,
+        name: r.name,
+        description: r.description || '',
+        category: r.category,
+        subcategory: r.subcategory || '',
+        vendorId: r.vendor_id || '',
+        vendorName: r.vendor_name || '',
+        price: Number(r.discount_price || r.price || 0),
+        originalPrice: Number(r.price || r.discount_price || 0),
+        stock: Number(r.stock ?? 0),
+        images: r.image ? [r.image] : [],
+        rating: 4.7,
+        reviewCount: 0,
+        isPopular: true,
+        isTrending: true,
+      }));
+      return res.json({ ok: true, value: rows });
+    }
     if (req.params.key === 'varahi_admin_categories') {
       const catRes = await pool.query('SELECT id, slug, name, description, image, status, subcategories FROM categories ORDER BY created_at ASC');
       const rows = catRes.rows.map((r) => ({
@@ -485,6 +538,50 @@ app.put('/api/v1/store/:key', async (req, res) => {
   try {
     const { key } = req.params;
     const value = req.body?.value ?? null;
+    if (key === 'varahi_vendor_products' && Array.isArray(value)) {
+      const ids = [];
+      for (const p of value) {
+        if (!p?.id) continue;
+        ids.push(String(p.id));
+        const img = Array.isArray(p.images) ? (p.images[0] || '') : (p.image || '');
+        await pool.query(
+          `INSERT INTO products (id, name, description, category, subcategory, vendor_id, vendor_name, price, discount_price, variants, stock, available, approval_status, image)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+           ON CONFLICT (id) DO UPDATE SET
+             name = EXCLUDED.name,
+             description = EXCLUDED.description,
+             category = EXCLUDED.category,
+             subcategory = EXCLUDED.subcategory,
+             vendor_id = EXCLUDED.vendor_id,
+             vendor_name = EXCLUDED.vendor_name,
+             price = EXCLUDED.price,
+             discount_price = EXCLUDED.discount_price,
+             variants = EXCLUDED.variants,
+             stock = EXCLUDED.stock,
+             image = EXCLUDED.image`,
+          [
+            String(p.id),
+            String(p.name || 'Product'),
+            String(p.description || ''),
+            String(p.category || 'grocery'),
+            String(p.subcategory || ''),
+            String(p.vendorId || ''),
+            String(p.vendorName || ''),
+            Number(p.originalPrice || p.price || 0),
+            Number(p.price || 0),
+            JSON.stringify(p.variants || []),
+            Number(p.stock ?? 20),
+            true,
+            'Approved',
+            String(img),
+          ]
+        );
+      }
+      if (ids.length > 0) {
+        await pool.query('DELETE FROM products WHERE NOT (id = ANY($1::text[]))', [ids]);
+      }
+      return res.json({ ok: true });
+    }
     if (key === 'varahi_admin_categories' && Array.isArray(value)) {
       const slugs = [];
       for (const c of value) {
