@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Mail,
@@ -17,6 +17,29 @@ import { useStore } from '../../context/StoreContext';
 export const Footer: React.FC = () => {
   const { showToast } = useStore();
   const [email, setEmail] = useState('');
+  const [footerCategories, setFooterCategories] = useState<Array<{ slug: string; name: string }>>(() => {
+    try {
+      const cached = sessionStorage.getItem('varahi_admin_categories_cache');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return [];
+  });
+
+  useEffect(() => {
+    fetch('/api/v1/store/varahi_admin_categories')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.ok && Array.isArray(res.value)) {
+          setFooterCategories(res.value.filter((c: { enabled?: boolean }) => c.enabled !== false));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,36 +125,16 @@ export const Footer: React.FC = () => {
             Shop &amp; Services
           </h4>
           <ul className="space-y-2.5 text-sm text-brand-200">
-            <li>
-              <Link to="/category/electronics" className="hover:text-gold-300 transition-colors">
-                Electronics &amp; Gadgets
-              </Link>
-            </li>
-            <li>
-              <Link to="/category/grocery" className="hover:text-gold-300 transition-colors">
-                Fresh Grocery &amp; Pantry
-              </Link>
-            </li>
-            <li>
-              <Link to="/category/automobiles" className="hover:text-gold-300 transition-colors">
-                Automobiles &amp; Spares
-              </Link>
-            </li>
-            <li>
-              <Link to="/category/food" className="hover:text-gold-300 transition-colors">
-                Food &amp; Restaurants
-              </Link>
-            </li>
-            <li>
-              <Link to="/recharge-bills" className="hover:text-gold-300 transition-colors">
-                Mobile Recharge &amp; Bills
-              </Link>
-            </li>
-            <li>
-              <Link to="/offers" className="hover:text-gold-300 transition-colors">
-                Special Offers &amp; Coupons
-              </Link>
-            </li>
+            {footerCategories.map((cat) => (
+              <li key={cat.slug}>
+                <Link
+                  to={cat.slug === 'recharge-bills' ? '/recharge-bills' : `/category/${cat.slug}`}
+                  className="hover:text-gold-300 transition-colors"
+                >
+                  {cat.name}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
