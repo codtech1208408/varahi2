@@ -374,12 +374,11 @@ export const HomePage: React.FC = () => {
           );
         })
       : [];
-  const popularProducts = liveProducts.slice(0, 24);
-  const trendingProducts = (
+  const popularProducts = liveProducts;
+  const trendingProducts =
     trendingTab === 'all'
       ? liveProducts
-      : liveProducts.filter((p) => (p.category || '').toLowerCase() === trendingTab.toLowerCase())
-  ).slice(0, 24);
+      : liveProducts.filter((p) => (p.category || '').toLowerCase() === trendingTab.toLowerCase());
 
   const handleCopyCoupon = (code: string) => {
     navigator.clipboard?.writeText(code).catch(() => {});
