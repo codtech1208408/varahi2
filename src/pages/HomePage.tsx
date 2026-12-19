@@ -520,7 +520,13 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 sm:gap-3.5">
-          {adminCategories.map((cat) => {
+          {[...adminCategories]
+            .sort((a, b) => {
+              const aUtil = /recharge|bill/i.test(`${a.name} ${a.slug}`) ? 1 : 0;
+              const bUtil = /recharge|bill/i.test(`${b.name} ${b.slug}`) ? 1 : 0;
+              return aUtil - bUtil;
+            })
+            .map((cat) => {
             const target =
               cat.slug === 'recharge-bills' ? '/recharge-bills' : `/category/${cat.slug}`;
             return (
