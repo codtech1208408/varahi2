@@ -108,7 +108,7 @@ export const CheckoutPage: React.FC = () => {
       return;
     }
     setIsLocating(true);
-    showToast('Detecting your current location...', 'info');
+
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const { latitude, longitude } = pos.coords;

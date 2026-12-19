@@ -609,7 +609,7 @@ export const Header: React.FC = () => {
                   showToast('Geolocation is not supported by your browser', 'error');
                   return;
                 }
-                showToast('Detecting your current location...', 'info');
+
                 navigator.geolocation.getCurrentPosition(
                   async (pos) => {
   const { latitude, longitude } = pos.coords;
@@ -673,7 +673,7 @@ export const Header: React.FC = () => {
                       localStorage.setItem('varahi_detected_map_link', mapLink);
                       setDetectedAddress(fullAddress);
                       setLocationModalOpen(false);
-                      showToast(`Location set: ${fullAddress}`, 'success');
+                      
                     } catch {
                       showToast('Could not fetch address from Mapbox', 'error');
                     }
@@ -691,7 +691,7 @@ export const Header: React.FC = () => {
                         localStorage.setItem('varahi_detected_address', fullAddress);
                         setDetectedAddress(fullAddress);
                         setLocationModalOpen(false);
-                        showToast(`Location set: ${fullAddress}`, 'success');
+                        
                         return;
                       }
                     } catch {
