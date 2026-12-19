@@ -159,9 +159,9 @@ export const ProductDetailsPage: React.FC = () => {
             </button>
           </div>
 
-          {product.images.length > 1 && (
+          {(product.images || []).length > 1 && (
             <div className="flex items-center gap-3 overflow-x-auto pb-1">
-              {product.images.map((img, idx) => (
+              {(product.images || []).map((img, idx) => (
                 <button
                   key={img + idx}
                   type="button"
@@ -397,7 +397,7 @@ export const ProductDetailsPage: React.FC = () => {
           <h2 className="text-xl font-extrabold text-slate-900">Product Overview &amp; Highlights</h2>
           <p className="text-sm text-slate-600 leading-relaxed">{product.description}</p>
           <ul className="space-y-2.5 pt-2">
-            {product.highlights.map((hl) => (
+            {(product.highlights || []).map((hl) => (
               <li key={hl} className="flex items-start gap-2.5 text-sm text-slate-700">
                 <CheckCircle2 className="w-4 h-4 text-brand-700 mt-0.5 shrink-0" />
                 <span>{hl}</span>
@@ -411,14 +411,14 @@ export const ProductDetailsPage: React.FC = () => {
             <h2 className="text-xl font-extrabold text-slate-900">Customer Reviews</h2>
             <span className="text-xs font-bold text-brand-700">{product.rating} / 5.0</span>
           </div>
-          {product.reviews.length === 0 ? (
+          {(product.reviews || []).length === 0 ? (
             <div className="p-5 rounded-2xl bg-slate-50 text-center text-sm text-slate-500">
               Rated {product.rating}★ across {product.reviewCount} verified purchases. Be the first
               to write a detailed review after delivery!
             </div>
           ) : (
             <div className="space-y-4">
-              {product.reviews.map((rev) => (
+              {(product.reviews || []).map((rev) => (
                 <div key={rev.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-extrabold text-slate-900">{rev.author}</span>
