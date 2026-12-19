@@ -6,17 +6,37 @@ import { VENDORS } from '../data/vendors';
 import { SmartImage } from '../components/common/SmartImage';
 
 export const CategoriesPage: React.FC = () => {
-  const [categories, setCategories] = useState<typeof CATEGORIES>([]);
-  const [vendors, setVendors] = useState<typeof VENDORS>([]);
+  const [categories, setCategories] = useState<typeof CATEGORIES>(() => {
+    try {
+      const c = sessionStorage.getItem('varahi_admin_categories_cache');
+      if (c) {
+        const parsed = JSON.parse(c);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {}
+    return [];
+  });
+  const [vendors, setVendors] = useState<typeof VENDORS>(() => {
+    try {
+      const v = sessionStorage.getItem('varahi_public_vendors_cache');
+      if (v) {
+        const parsed = JSON.parse(v);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {}
+    return [];
+  });
 
   useEffect(() => {
     fetch('/api/v1/store/varahi_admin_categories')
       .then((r) => r.json())
       .then((res) => {
         if (res?.ok && Array.isArray(res.value)) {
-          setCategories(
-            res.value.filter((c: { enabled?: boolean }) => c.enabled !== false)
-          );
+          const enabled = res.value.filter((c: { enabled?: boolean }) => c.enabled !== false);
+          setCategories(enabled);
+          try {
+            sessionStorage.setItem('varahi_admin_categories_cache', JSON.stringify(enabled));
+          } catch {}
         }
       })
       .catch(() => {});
@@ -41,34 +61,12 @@ export const CategoriesPage: React.FC = () => {
 
 
     Promise.all([
-      fetch('/api/v1/store/varahi_admin_vendors').then((r) => r.json()).catch(() => null),
+      fetch('/api/v1/public/vendors').then((r) => r.json()).catch(() => null),
       fetch('/api/v1/store/varahi_vendor_products').then((r) => r.json()).catch(() => null),
-      fetch('/api/v1/onboarding/applications').then((r) => r.json()).catch(() => null),
-    ]).then(([vendorsRes, productsRes, appsRes]) => {
+    ]).then(([vendorsRes, productsRes]) => {
       const adminList = vendorsRes?.ok && Array.isArray(vendorsRes.value) ? vendorsRes.value : [];
       const mappedAdmin = mapVendors(adminList);
       const vendorMap = new Map(mappedAdmin.map((v) => [v.id, v]));
-
-      const apps = Array.isArray(appsRes) ? appsRes : Array.isArray(appsRes?.applications) ? appsRes.applications : [];
-      const photoByVendorId = new Map<string, string>();
-      apps.forEach((a: { id?: string; role?: string; payload?: { profilePhoto?: string; storePhoto?: string; logo?: string; onboardingDetails?: { profilePhoto?: string; storePhoto?: string } } }) => {
-        if (a?.role === 'vendor' && a.id) {
-          const photo =
-            a.payload?.profilePhoto ||
-            a.payload?.storePhoto ||
-            a.payload?.logo ||
-            a.payload?.onboardingDetails?.profilePhoto ||
-            a.payload?.onboardingDetails?.storePhoto ||
-            '';
-          if (photo) photoByVendorId.set(a.id, photo);
-        }
-      });
-
-      vendorMap.forEach((v, id) => {
-        if (!v.logo && photoByVendorId.has(id)) {
-          v.logo = photoByVendorId.get(id)!;
-        }
-      });
 
       if (productsRes?.ok && Array.isArray(productsRes.value)) {
         productsRes.value.forEach((p: { vendorId?: string; vendorName?: string; category?: string; image?: string }) => {
@@ -79,7 +77,7 @@ export const CategoriesPage: React.FC = () => {
               name: p.vendorName,
               category: (p.category || '').toLowerCase() as (typeof VENDORS)[number]['category'],
               location: '',
-              logo: photoByVendorId.get(p.vendorId) || p.image || '',
+              logo: p.image || '',
               rating: 0,
               reviewCount: 0,
               verified: true,
@@ -87,16 +85,15 @@ export const CategoriesPage: React.FC = () => {
               joinedYear: 2025,
               responseTime: '',
             });
-          } else {
-            const existing = vendorMap.get(p.vendorId)!;
-            if (!existing.logo && photoByVendorId.has(p.vendorId)) {
-              existing.logo = photoByVendorId.get(p.vendorId)!;
-            }
           }
         });
       }
 
-      setVendors(Array.from(vendorMap.values()));
+      const finalVendors = Array.from(vendorMap.values());
+      setVendors(finalVendors);
+      try {
+        sessionStorage.setItem('varahi_public_vendors_cache', JSON.stringify(finalVendors));
+      } catch {}
     });
   }, []);
 

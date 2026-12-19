@@ -23,7 +23,16 @@ export const CategoryListingPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { cart, addToCart, updateCartQuantity } = useStore();
 
-  const [categoriesList, setCategoriesList] = useState(CATEGORIES);
+  const [categoriesList, setCategoriesList] = useState<typeof CATEGORIES>(() => {
+    try {
+      const c = sessionStorage.getItem('varahi_admin_categories_cache');
+      if (c) {
+        const parsed = JSON.parse(c);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {}
+    return CATEGORIES;
+  });
   const normSlug = (s: string) => decodeURIComponent(s || '').toLowerCase().replace(/[\s-]+/g, '-').trim();
   const category =
     categoriesList.find(
@@ -32,7 +41,16 @@ export const CategoryListingPage: React.FC = () => {
   const isFood = category.slug === 'food';
   const isRestaurants = /food|restaurant/i.test(slug || '');
 
-  const [restaurantVendors, setRestaurantVendors] = useState<Array<{ id: string; storeName?: string; name?: string; category?: string; city?: string; location?: string; logo?: string; status?: string; approvalStatus?: string }>>([]);
+  const [restaurantVendors, setRestaurantVendors] = useState<Array<{ id: string; storeName?: string; name?: string; category?: string; city?: string; location?: string; logo?: string; status?: string; approvalStatus?: string }>>(() => {
+    try {
+      const c = sessionStorage.getItem('varahi_restaurants_cache');
+      if (c) {
+        const parsed = JSON.parse(c);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {}
+    return [];
+  });
   const [selectedRestaurantId, setSelectedRestaurantId] = useState<string | null>(null);
   const [selectedDish, setSelectedDish] = useState<(typeof dbProducts)[number] | null>(null);
 
@@ -50,33 +68,11 @@ export const CategoryListingPage: React.FC = () => {
       );
 
     Promise.all([
-      fetch('/api/v1/store/varahi_admin_vendors').then((r) => r.json()).catch(() => null),
+      fetch('/api/v1/public/vendors').then((r) => r.json()).catch(() => null),
       fetch('/api/v1/store/varahi_vendor_products').then((r) => r.json()).catch(() => null),
-      fetch('/api/v1/onboarding/applications').then((r) => r.json()).catch(() => null),
-    ]).then(([vendorsRes, productsRes, appsRes]) => {
+    ]).then(([vendorsRes, productsRes]) => {
       const adminList = vendorsRes?.ok && Array.isArray(vendorsRes.value) ? filterRestaurants(vendorsRes.value) : [];
       const vendorMap = new Map(adminList.map((v) => [v.id, v]));
-
-      const apps = Array.isArray(appsRes) ? appsRes : Array.isArray(appsRes?.applications) ? appsRes.applications : [];
-      const photoByVendorId = new Map<string, string>();
-      apps.forEach((a: { id?: string; role?: string; payload?: { profilePhoto?: string; storePhoto?: string; logo?: string; onboardingDetails?: { profilePhoto?: string; storePhoto?: string } } }) => {
-        if (a?.role === 'vendor' && a.id) {
-          const photo =
-            a.payload?.profilePhoto ||
-            a.payload?.storePhoto ||
-            a.payload?.logo ||
-            a.payload?.onboardingDetails?.profilePhoto ||
-            a.payload?.onboardingDetails?.storePhoto ||
-            '';
-          if (photo) photoByVendorId.set(a.id, photo);
-        }
-      });
-
-      vendorMap.forEach((v, id) => {
-        if (!v.logo && photoByVendorId.has(id)) {
-          v.logo = photoByVendorId.get(id)!;
-        }
-      });
 
       if (productsRes?.ok && Array.isArray(productsRes.value)) {
         productsRes.value.forEach((p: { vendorId?: string; vendorName?: string; category?: string; image?: string }) => {
@@ -89,19 +85,17 @@ export const CategoryListingPage: React.FC = () => {
               storeName: p.vendorName,
               name: p.vendorName,
               category: p.category,
-              logo: photoByVendorId.get(p.vendorId) || p.image,
+              logo: p.image,
             });
-          } else {
-            const existing = vendorMap.get(p.vendorId)!;
-            if (!existing.logo && photoByVendorId.has(p.vendorId)) {
-              existing.logo = photoByVendorId.get(p.vendorId)!;
-            }
           }
         });
       }
 
       const list = Array.from(vendorMap.values());
       setRestaurantVendors(list);
+      try {
+        sessionStorage.setItem('varahi_restaurants_cache', JSON.stringify(list));
+      } catch {}
       Promise.all(
         list.map((v) =>
           fetch(`/api/v1/store/varahi_vendor_food_banner_${v.id}`)
@@ -112,9 +106,13 @@ export const CategoryListingPage: React.FC = () => {
       ).then((banners) => {
         const bannerMap = new Map(banners.filter((b): b is readonly [string, string] => Boolean(b)));
         if (bannerMap.size > 0) {
-          setRestaurantVendors((prev) =>
-            prev.map((v) => (bannerMap.has(v.id) ? { ...v, logo: bannerMap.get(v.id)! } : v))
-          );
+          setRestaurantVendors((prev) => {
+            const next = prev.map((v) => (bannerMap.has(v.id) ? { ...v, logo: bannerMap.get(v.id)! } : v));
+            try {
+              sessionStorage.setItem('varahi_restaurants_cache', JSON.stringify(next));
+            } catch {}
+            return next;
+          });
         }
       });
     });

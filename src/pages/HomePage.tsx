@@ -289,7 +289,16 @@ export const HomePage: React.FC = () => {
     redirectLink: string;
     displayOrder: number;
     enabled: boolean;
-  }> | null>(null);
+  }> | null>(() => {
+    try {
+      const c = sessionStorage.getItem('varahi_admin_banners_cache');
+      if (c) {
+        const parsed = JSON.parse(c);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {}
+    return null;
+  });
 
   useEffect(() => {
     fetch('/api/v1/store/varahi_admin_banners')
@@ -298,10 +307,8 @@ export const HomePage: React.FC = () => {
         if (res?.ok && Array.isArray(res.value)) {
           setAdminBannersState(res.value);
           try {
-            localStorage.setItem('varahi_admin_banners', JSON.stringify(res.value));
-          } catch {
-            // ignore quota errors
-          }
+            sessionStorage.setItem('varahi_admin_banners_cache', JSON.stringify(res.value));
+          } catch {}
         }
       })
       .catch(() => {});

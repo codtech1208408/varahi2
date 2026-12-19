@@ -151,6 +151,70 @@ app.post('/api/v1/orders', async (req, res) => {
   }
 });
 
+app.get('/api/v1/public/vendors', async (_req, res) => {
+  try {
+    const [apps, adminVendorsDoc] = await Promise.all([
+      PartnerApplication.find(
+        { role: 'vendor', status: { $nin: ['Rejected', 'Suspended'] } },
+        {
+          id: 1,
+          status: 1,
+          'payload.businessName': 1,
+          'payload.fullName': 1,
+          'payload.category': 1,
+          'payload.city': 1,
+          'payload.location': 1,
+          'payload.status': 1,
+          'payload.approvalStatus': 1,
+          'payload.profilePhoto': 1,
+          'payload.storePhoto': 1,
+          'payload.logo': 1,
+          'payload.onboardingDetails.profilePhoto': 1,
+          'payload.onboardingDetails.storePhoto': 1,
+        }
+      ).lean(),
+      AppSetting.findOne({ key: 'varahi_admin_vendors' }).lean(),
+    ]);
+
+    const map = new Map();
+    if (Array.isArray(adminVendorsDoc?.value)) {
+      for (const v of adminVendorsDoc.value) {
+        if (v?.id) map.set(v.id, v);
+      }
+    }
+    for (const a of apps) {
+      if (!a?.id) continue;
+      const p = a.payload || {};
+      const name = String(p.businessName || p.fullName || '').trim();
+      if (!name) continue;
+      const photo =
+        p.profilePhoto ||
+        p.storePhoto ||
+        p.logo ||
+        p.onboardingDetails?.profilePhoto ||
+        p.onboardingDetails?.storePhoto ||
+        '';
+      const existing = map.get(a.id) || {};
+      map.set(a.id, {
+        ...existing,
+        id: a.id,
+        storeName: existing.storeName || name,
+        name: existing.name || name,
+        category: existing.category || p.category || '',
+        city: existing.city || p.city || '',
+        location: existing.location || p.location || p.city || '',
+        logo: existing.logo || photo,
+        status: existing.status || p.status || 'Active',
+        approvalStatus: existing.approvalStatus || p.approvalStatus || a.status || 'Approved',
+      });
+    }
+
+    res.json({ ok: true, value: Array.from(map.values()) });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 // Partner Onboarding (Vendor & Rider)
 app.post('/api/v1/onboarding/:role', async (req, res) => {
   const { role } = req.params;
