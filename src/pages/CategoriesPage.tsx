@@ -51,10 +51,22 @@ export const CategoriesPage: React.FC = () => {
 
       const apps = Array.isArray(appsRes) ? appsRes : Array.isArray(appsRes?.applications) ? appsRes.applications : [];
       const photoByVendorId = new Map<string, string>();
-      apps.forEach((a: { id?: string; role?: string; payload?: { profilePhoto?: string; storePhoto?: string; logo?: string } }) => {
+      apps.forEach((a: { id?: string; role?: string; payload?: { profilePhoto?: string; storePhoto?: string; logo?: string; onboardingDetails?: { profilePhoto?: string; storePhoto?: string } } }) => {
         if (a?.role === 'vendor' && a.id) {
-          const photo = a.payload?.profilePhoto || a.payload?.storePhoto || a.payload?.logo || '';
+          const photo =
+            a.payload?.profilePhoto ||
+            a.payload?.storePhoto ||
+            a.payload?.logo ||
+            a.payload?.onboardingDetails?.profilePhoto ||
+            a.payload?.onboardingDetails?.storePhoto ||
+            '';
           if (photo) photoByVendorId.set(a.id, photo);
+        }
+      });
+
+      vendorMap.forEach((v, id) => {
+        if (!v.logo && photoByVendorId.has(id)) {
+          v.logo = photoByVendorId.get(id)!;
         }
       });
 
