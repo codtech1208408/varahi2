@@ -451,6 +451,20 @@ app.get('/api/v1/admin/customers', async (_req, res) => {
 
 app.get('/api/v1/store/:key', async (req, res) => {
   try {
+    if (req.params.key === 'varahi_admin_categories') {
+      const catRes = await pool.query('SELECT id, slug, name, description, image, status, subcategories FROM categories ORDER BY created_at ASC');
+      const rows = catRes.rows.map((r) => ({
+        id: r.id,
+        slug: r.slug,
+        name: r.name,
+        shortName: r.name,
+        description: r.description || '',
+        image: r.image || '',
+        enabled: r.status !== 'Disabled',
+        subcategories: Array.isArray(r.subcategories) ? r.subcategories : [],
+      }));
+      return res.json({ ok: true, value: rows });
+    }
     await ensureStoreTable();
     const result = await pool.query('SELECT value FROM app_store WHERE key = $1', [req.params.key]);
     if (result.rows.length === 0) {
@@ -464,9 +478,40 @@ app.get('/api/v1/store/:key', async (req, res) => {
 
 app.put('/api/v1/store/:key', async (req, res) => {
   try {
-    await ensureStoreTable();
     const { key } = req.params;
     const value = req.body?.value ?? null;
+    if (key === 'varahi_admin_categories' && Array.isArray(value)) {
+      const slugs = [];
+      for (const c of value) {
+        const slug = String(c.slug || c.name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        if (!slug) continue;
+        slugs.push(slug);
+        await pool.query(
+          `INSERT INTO categories (id, slug, name, description, image, status, subcategories)
+           VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)
+           ON CONFLICT (slug) DO UPDATE SET
+             name = EXCLUDED.name,
+             description = EXCLUDED.description,
+             image = EXCLUDED.image,
+             status = EXCLUDED.status,
+             subcategories = EXCLUDED.subcategories`,
+          [
+            String(c.id || slug),
+            slug,
+            String(c.name || slug),
+            String(c.description || ''),
+            String(c.image || ''),
+            c.enabled === false ? 'Disabled' : 'Enabled',
+            JSON.stringify(Array.isArray(c.subcategories) ? c.subcategories : []),
+          ]
+        );
+      }
+      if (slugs.length > 0) {
+        await pool.query('DELETE FROM categories WHERE NOT (slug = ANY($1::text[]))', [slugs]);
+      }
+      return res.json({ ok: true });
+    }
+    await ensureStoreTable();
     await pool.query(
       'INSERT INTO app_store (key, value, updated_at) VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()',
       [key, JSON.stringify(value)]
