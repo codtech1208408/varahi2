@@ -535,7 +535,7 @@ export const HomePage: React.FC = () => {
 
       {/* 2. CATEGORIES SECTION */}
       <section className="block max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="hidden sm:flex items-end justify-between gap-4 mb-6">
+        <div className="flex items-end justify-between gap-4 mb-3 sm:mb-6">
           <div>
             <h2 className="text-base sm:text-2xl font-extrabold text-slate-900">
               Explore Categories
@@ -546,19 +546,20 @@ export const HomePage: React.FC = () => {
           </div>
           <Link
             to="/categories"
-            className="inline-flex items-center gap-1 text-sm font-bold text-brand-700 hover:text-brand-900 shrink-0"
+            className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-brand-700 hover:text-brand-900 shrink-0"
           >
-            All Categories <ArrowRight className="w-4 h-4" />
+            View More <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 sm:gap-3.5">
+        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-9 gap-2.5 sm:gap-3.5">
           {[...adminCategories]
             .sort((a, b) => {
               const aUtil = /recharge|bill/i.test(`${a.name} ${a.slug}`) ? 1 : 0;
               const bUtil = /recharge|bill/i.test(`${b.name} ${b.slug}`) ? 1 : 0;
               return aUtil - bUtil;
             })
+            .slice(0, 9)
             .map((cat) => {
             const target =
               cat.slug === 'recharge-bills' ? '/recharge-bills' : `/category/${cat.slug}`;
@@ -582,17 +583,6 @@ export const HomePage: React.FC = () => {
               </Link>
             );
           })}
-          <Link
-            to="/categories"
-            className="sm:hidden group bg-white rounded-2xl border border-slate-100 p-2 shadow-card flex flex-col items-center justify-center text-center"
-          >
-            <div className="w-11 h-11 rounded-xl bg-brand-50 flex items-center justify-center mb-1.5">
-              <LayoutGrid className="w-6 h-6 text-brand-700" />
-            </div>
-            <h3 className="text-[10.5px] font-bold text-slate-900 leading-tight line-clamp-2">
-              All Categories
-            </h3>
-          </Link>
         </div>
 
         {/* Mobile Deals for You (Live Vendor Products) */}
