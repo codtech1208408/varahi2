@@ -272,15 +272,31 @@ export const PartnerVendorPage: React.FC = () => {
   const saveVendorProducts = async (next: typeof PRODUCTS) => {
     setVendorProducts(next);
     try {
-      sessionStorage.setItem('varahi_products_cache', JSON.stringify(next));
-    } catch {
-      // ignore
-    }
-    try {
+      let merged = next;
+      try {
+        const latestRes = await fetch('/api/v1/store/varahi_vendor_products').then((r) => r.json());
+        if (latestRes?.ok && Array.isArray(latestRes.value) && activeVendor.id) {
+          const otherVendorProducts = latestRes.value.filter(
+            (p: { vendorId?: string }) => p?.vendorId && p.vendorId !== activeVendor.id
+          );
+          const myUpdatedProducts = next.filter((p) => p.vendorId === activeVendor.id);
+          merged = [...myUpdatedProducts, ...otherVendorProducts];
+          setVendorProducts(merged);
+        }
+      } catch {
+        // fallback to next if fetch fails
+      }
+      try {
+        const serialized = JSON.stringify(merged);
+        sessionStorage.setItem('varahi_products_cache', serialized);
+        localStorage.setItem('varahi_products_cache', serialized);
+      } catch {
+        // ignore
+      }
       const r1 = await fetch('/api/v1/store/varahi_vendor_products', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ value: next }),
+        body: JSON.stringify({ value: merged }),
       });
       if (!r1.ok) {
         showToast(`Failed to save product to DB (${r1.status})`, 'error');
@@ -288,7 +304,7 @@ export const PartnerVendorPage: React.FC = () => {
       await fetch('/api/v1/store/varahi_admin_products', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ value: next }),
+        body: JSON.stringify({ value: merged }),
       });
     } catch {
       showToast('Network error saving product to DB', 'error');
