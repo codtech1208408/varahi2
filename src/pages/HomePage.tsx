@@ -465,7 +465,6 @@ export const HomePage: React.FC = () => {
           );
         })
       : allLiveProducts;
-  const popularProducts = liveProducts;
   const trendingProducts = liveProducts.filter(
     (p) =>
       Boolean(p.isTrending) &&
@@ -667,98 +666,6 @@ export const HomePage: React.FC = () => {
               </Link>
             );
           })}
-        </div>
-
-        {/* Mobile Deals for You (Live Vendor Products) */}
-        {popularProducts.length > 0 && (
-          <div className="sm:hidden mt-6 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-extrabold text-slate-900">Deals for You</h2>
-              <Link to="/offers" className="text-xs font-bold text-brand-700">
-                View All &gt;
-              </Link>
-            </div>
-            <div className="grid grid-cols-3 gap-2.5">
-              {popularProducts.slice(0, 3).map((deal) => {
-                const saved = isInWishlist(deal.id);
-                const discountPct =
-                  deal.originalPrice > deal.price
-                    ? Math.round(((deal.originalPrice - deal.price) / deal.originalPrice) * 100)
-                    : 0;
-                return (
-                  <Link
-                    key={deal.id}
-                    to={`/product/${deal.id}`}
-                    className="bg-white rounded-2xl border border-slate-100 shadow-card p-2 flex flex-col relative"
-                  >
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        toggleWishlist(deal.id);
-                      }}
-                      aria-label="Toggle wishlist"
-                      className="absolute top-1.5 right-1.5 z-10 w-6 h-6 rounded-full bg-white/90 flex items-center justify-center shadow-sm"
-                    >
-                      <Heart
-                        className={`w-3.5 h-3.5 ${
-                          saved ? 'fill-rose-500 text-rose-500' : 'text-slate-400'
-                        }`}
-                      />
-                    </button>
-                    <div className="aspect-square rounded-xl overflow-hidden bg-slate-50 mb-2">
-                      <SmartImage src={deal.images?.[0] || ''} alt={deal.name} className="w-full h-full" />
-                    </div>
-                    <p className="text-[11px] font-bold text-slate-900 leading-tight line-clamp-2 min-h-[28px]">
-                      {deal.name}
-                    </p>
-                    <div className="flex items-baseline gap-1 mt-1">
-                      <span className="text-xs font-extrabold text-slate-900 tabular-nums">
-                        ₹{deal.price.toLocaleString('en-IN')}
-                      </span>
-                      {deal.originalPrice > deal.price && (
-                        <span className="text-[9.5px] text-slate-400 line-through tabular-nums">
-                          ₹{deal.originalPrice.toLocaleString('en-IN')}
-                        </span>
-                      )}
-                    </div>
-                    {discountPct > 0 && (
-                      <span className="mt-1.5 inline-block text-center bg-gradient-to-r from-amber-300 to-gold-400 text-slate-950 text-[9.5px] font-extrabold py-0.5 px-1.5 rounded-full">
-                        {discountPct}% OFF
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* 3. POPULAR PRODUCTS (Desktop/Tablet) */}
-      <section className="hidden sm:block max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-end justify-between gap-4 mb-6">
-          <div>
-            <span className="text-xs font-extrabold uppercase tracking-wider text-brand-700">
-              Deals for You
-            </span>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">
-              Popular Products
-            </h2>
-          </div>
-          <Link
-            to="/search"
-            className="inline-flex items-center gap-1 text-sm font-bold text-brand-700 hover:text-brand-900"
-          >
-            View All <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4">
-          {popularProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
         </div>
       </section>
 
