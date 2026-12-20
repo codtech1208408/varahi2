@@ -20,6 +20,7 @@ export function getLiveProducts(): Product[] {
         stock?: number;
         available?: boolean;
         approvalStatus?: string;
+        isTrending?: boolean;
         image?: string;
       }>;
       if (Array.isArray(adminList)) {
@@ -36,6 +37,7 @@ export function getLiveProducts(): Product[] {
                 price: ap.discountPrice || ap.price,
                 originalPrice: ap.price,
                 stock: ap.stock ?? existing.stock,
+                isTrending: Boolean(ap.isTrending),
                 images: ap.image ? [ap.image] : existing.images,
               };
             }
@@ -56,6 +58,7 @@ export function getLiveProducts(): Product[] {
               highlights: ['Verified Seller', 'Fast Delivery'],
               stock: ap.stock ?? 20,
               isPopular: true,
+              isTrending: Boolean(ap.isTrending),
               deliveryEta: 'Same Day Delivery',
               tags: [ap.category],
               reviews: [],

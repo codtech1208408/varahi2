@@ -272,6 +272,11 @@ export const PartnerVendorPage: React.FC = () => {
   const saveVendorProducts = async (next: typeof PRODUCTS) => {
     setVendorProducts(next);
     try {
+      sessionStorage.setItem('varahi_products_cache', JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+    try {
       const r1 = await fetch('/api/v1/store/varahi_vendor_products', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },

@@ -79,6 +79,18 @@ const HERO_SLIDES = [
 export const HomePage: React.FC = () => {
   const { showToast, isInWishlist, toggleWishlist } = useStore();
   const [activeSlide, setActiveSlide] = useState(0);
+  const [dbProducts, setDbProducts] = useState<ReturnType<typeof getLiveProducts>>(() => {
+    try {
+      const cached = sessionStorage.getItem('varahi_products_cache');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return getLiveProducts();
+  });
   const [verifiedVendors, setVerifiedVendors] = useState<typeof VENDORS>(() => {
     try {
       const v = sessionStorage.getItem('varahi_public_vendors_cache');
@@ -132,6 +144,12 @@ export const HomePage: React.FC = () => {
           });
         });
       if (productsRes?.ok && Array.isArray(productsRes.value)) {
+        setDbProducts(productsRes.value);
+        try {
+          sessionStorage.setItem('varahi_products_cache', JSON.stringify(productsRes.value));
+        } catch {
+          // ignore
+        }
         productsRes.value.forEach((p: { vendorId?: string; vendorName?: string; category?: string; image?: string }) => {
           if (!p || !p.vendorId || !p.vendorName || !p.vendorName.trim()) return;
           if (!vendorMap.has(p.vendorId)) {
@@ -178,6 +196,12 @@ export const HomePage: React.FC = () => {
         });
       }
       if (productsRes?.ok && Array.isArray(productsRes.value)) {
+        setDbProducts(productsRes.value);
+        try {
+          sessionStorage.setItem('varahi_products_cache', JSON.stringify(productsRes.value));
+        } catch {
+          // ignore
+        }
         productsRes.value.forEach((p: { vendorId?: string; vendorName?: string; category?: string; image?: string }) => {
           const cat = String(p.category || '').toLowerCase();
           if (p.vendorId && p.vendorName?.trim() && (cat.includes('food') || cat.includes('restaurant')) && !map.has(p.vendorId)) {
@@ -427,7 +451,7 @@ export const HomePage: React.FC = () => {
   }, [liveSlides.length]);
 
   const slide = liveSlides[activeSlide % liveSlides.length] || liveSlides[0];
-  const allLiveProducts = getLiveProducts();
+  const allLiveProducts = dbProducts.length > 0 ? dbProducts : getLiveProducts();
   const liveProducts =
     adminCategories.length > 0
       ? allLiveProducts.filter((p) => {
@@ -440,12 +464,12 @@ export const HomePage: React.FC = () => {
                 ((c.name || '').toLowerCase().includes('food') || (c.slug || '').toLowerCase().includes('food')))
           );
         })
-      : [];
+      : allLiveProducts;
   const popularProducts = liveProducts;
   const trendingProducts = liveProducts.filter(
     (p) =>
       Boolean(p.isTrending) &&
-      (trendingTab === 'all' || (p.category || '').toLowerCase() === trendingTab.toLowerCase())
+      (trendingTab === 'all' || (p.category || '').toLowerCase().includes(trendingTab.toLowerCase()))
   );
 
   const handleCopyCoupon = (code: string) => {
