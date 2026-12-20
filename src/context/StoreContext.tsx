@@ -401,15 +401,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         estimatedDelivery: cart.some((i) => i.itemType === 'food')
           ? 'Arriving in 25–30 mins'
           : 'Arriving Tomorrow by 2 PM',
-        rider: {
-          id: 'RID10456',
-          name: 'Rahul Krishnan',
-          phone: '+91 98950 44210',
-          rating: 4.9,
-          vehicle: 'KL-08-BX-4920 • Electric Scooter',
-          avatar:
-            'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
-        },
       };
 
       if (paymentMethod === 'Wallet' && walletBalance >= cartTotal) {

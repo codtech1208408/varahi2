@@ -261,49 +261,61 @@ export const OrderTrackingPage: React.FC = () => {
 
           {/* Rider Info & Delivery Address */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div className="bg-white rounded-3xl border border-slate-100 p-5 shadow-card space-y-4">
-              <div className="flex items-center justify-between">
+            {order.rider && order.rider.id && order.rider.id !== 'RID10456' ? (
+              <div className="bg-white rounded-3xl border border-slate-100 p-5 shadow-card space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                    Delivery Partner
+                  </span>
+                  <span className="text-[11px] font-bold bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full">
+                    Verified Rider
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-3.5">
+                  <img
+                    src={order.rider.avatar}
+                    alt={order.rider.name}
+                    className="w-14 h-14 rounded-2xl object-cover border-2 border-brand-100"
+                  />
+                  <div>
+                    <h3 className="font-extrabold text-slate-900">{order.rider.name}</h3>
+                    <p className="text-xs text-slate-500">{order.rider.vehicle}</p>
+                    <p className="inline-flex items-center gap-1 text-xs font-bold text-slate-800 mt-1">
+                      <Star className="w-3.5 h-3.5 fill-gold-400 text-gold-400" />
+                      {order.rider.rating} • ID: {order.rider.id}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => showToast(`Calling ${order.rider?.name} (${order.rider?.phone})...`, 'info')}
+                    className="inline-flex items-center justify-center gap-1.5 bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold py-2.5 rounded-xl"
+                  >
+                    <Phone className="w-3.5 h-3.5" /> Call Rider
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => showToast(`Opened quick chat with ${order.rider?.name}`, 'info')}
+                    className="inline-flex items-center justify-center gap-1.5 bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-bold py-2.5 rounded-xl"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" /> Message
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-white rounded-3xl border border-slate-100 p-5 shadow-card space-y-2.5 flex flex-col justify-center">
                 <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
                   Delivery Partner
                 </span>
-                <span className="text-[11px] font-bold bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full">
-                  Verified Rider
-                </span>
+                <p className="font-extrabold text-slate-900 text-sm">Assigning Delivery Partner</p>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  A verified rider will be assigned as soon as your order is ready for pickup.
+                </p>
               </div>
-
-              <div className="flex items-center gap-3.5">
-                <img
-                  src={order.rider.avatar}
-                  alt={order.rider.name}
-                  className="w-14 h-14 rounded-2xl object-cover border-2 border-brand-100"
-                />
-                <div>
-                  <h3 className="font-extrabold text-slate-900">{order.rider.name}</h3>
-                  <p className="text-xs text-slate-500">{order.rider.vehicle}</p>
-                  <p className="inline-flex items-center gap-1 text-xs font-bold text-slate-800 mt-1">
-                    <Star className="w-3.5 h-3.5 fill-gold-400 text-gold-400" />
-                    {order.rider.rating} • ID: {order.rider.id}
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => showToast(`Calling ${order.rider.name} (${order.rider.phone})...`, 'info')}
-                  className="inline-flex items-center justify-center gap-1.5 bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold py-2.5 rounded-xl"
-                >
-                  <Phone className="w-3.5 h-3.5" /> Call Rider
-                </button>
-                <button
-                  type="button"
-                  onClick={() => showToast(`Opened quick chat with ${order.rider.name}`, 'info')}
-                  className="inline-flex items-center justify-center gap-1.5 bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-bold py-2.5 rounded-xl"
-                >
-                  <MessageSquare className="w-3.5 h-3.5" /> Message
-                </button>
-              </div>
-            </div>
+            )}
 
             <div className="bg-white rounded-3xl border border-slate-100 p-5 shadow-card space-y-2.5">
               <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">

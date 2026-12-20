@@ -193,7 +193,7 @@ export interface Order {
   deliveryOtp?: string;
   vendorStatus?: string;
   estimatedDelivery: string;
-  rider: OrderRider;
+  rider?: OrderRider;
 }
 
 export interface RechargeTransaction {
