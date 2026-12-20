@@ -81,7 +81,7 @@ export const HomePage: React.FC = () => {
   const [activeSlide, setActiveSlide] = useState(0);
   const [dbProducts, setDbProducts] = useState<ReturnType<typeof getLiveProducts>>(() => {
     try {
-      const cached = sessionStorage.getItem('varahi_products_cache');
+      const cached = sessionStorage.getItem('varahi_products_cache') || localStorage.getItem('varahi_products_cache');
       if (cached) {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed)) return parsed;
@@ -93,7 +93,7 @@ export const HomePage: React.FC = () => {
   });
   const [verifiedVendors, setVerifiedVendors] = useState<typeof VENDORS>(() => {
     try {
-      const v = sessionStorage.getItem('varahi_public_vendors_cache');
+      const v = sessionStorage.getItem('varahi_public_vendors_cache') || localStorage.getItem('varahi_public_vendors_cache');
       if (v) {
         const parsed = JSON.parse(v);
         if (Array.isArray(parsed)) return parsed;
@@ -105,7 +105,7 @@ export const HomePage: React.FC = () => {
   });
   const [homeRestaurants, setHomeRestaurants] = useState<Array<{ id: string; name: string; image: string; category: string }>>(() => {
     try {
-      const cached = sessionStorage.getItem('varahi_home_restaurants_cache');
+      const cached = sessionStorage.getItem('varahi_home_restaurants_cache') || localStorage.getItem('varahi_home_restaurants_cache');
       if (cached) {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed)) return parsed;
@@ -146,7 +146,9 @@ export const HomePage: React.FC = () => {
       if (productsRes?.ok && Array.isArray(productsRes.value)) {
         setDbProducts(productsRes.value);
         try {
-          sessionStorage.setItem('varahi_products_cache', JSON.stringify(productsRes.value));
+          const serialized = JSON.stringify(productsRes.value);
+          sessionStorage.setItem('varahi_products_cache', serialized);
+          localStorage.setItem('varahi_products_cache', serialized);
         } catch {
           // ignore
         }
@@ -171,7 +173,9 @@ export const HomePage: React.FC = () => {
       const finalVendors = Array.from(vendorMap.values());
       setVerifiedVendors(finalVendors);
       try {
-        sessionStorage.setItem('varahi_public_vendors_cache', JSON.stringify(finalVendors));
+        const serialized = JSON.stringify(finalVendors);
+        sessionStorage.setItem('varahi_public_vendors_cache', serialized);
+        localStorage.setItem('varahi_public_vendors_cache', serialized);
       } catch {
         // ignore
       }
@@ -198,7 +202,9 @@ export const HomePage: React.FC = () => {
       if (productsRes?.ok && Array.isArray(productsRes.value)) {
         setDbProducts(productsRes.value);
         try {
-          sessionStorage.setItem('varahi_products_cache', JSON.stringify(productsRes.value));
+          const serialized = JSON.stringify(productsRes.value);
+          sessionStorage.setItem('varahi_products_cache', serialized);
+          localStorage.setItem('varahi_products_cache', serialized);
         } catch {
           // ignore
         }
@@ -218,7 +224,9 @@ export const HomePage: React.FC = () => {
       });
       setHomeRestaurants(list);
       try {
-        sessionStorage.setItem('varahi_home_restaurants_cache', JSON.stringify(list));
+        const serialized = JSON.stringify(list);
+        sessionStorage.setItem('varahi_home_restaurants_cache', serialized);
+        localStorage.setItem('varahi_home_restaurants_cache', serialized);
       } catch {
         // ignore
       }
@@ -339,7 +347,7 @@ export const HomePage: React.FC = () => {
 
   const [adminCategories, setAdminCategories] = useState<typeof CATEGORIES>(() => {
     try {
-      const cached = sessionStorage.getItem('varahi_admin_categories_cache');
+      const cached = sessionStorage.getItem('varahi_admin_categories_cache') || localStorage.getItem('varahi_admin_categories_cache');
       if (cached) {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed)) return parsed;
@@ -357,7 +365,9 @@ export const HomePage: React.FC = () => {
           const enabled = res.value.filter((c: { enabled?: boolean }) => c.enabled !== false);
           setAdminCategories(enabled);
           try {
-            sessionStorage.setItem('varahi_admin_categories_cache', JSON.stringify(enabled));
+            const serialized = JSON.stringify(enabled);
+            sessionStorage.setItem('varahi_admin_categories_cache', serialized);
+            localStorage.setItem('varahi_admin_categories_cache', serialized);
           } catch {
             // ignore
           }
@@ -375,7 +385,7 @@ export const HomePage: React.FC = () => {
     enabled: boolean;
   }> | null>(() => {
     try {
-      const c = sessionStorage.getItem('varahi_admin_banners_cache');
+      const c = sessionStorage.getItem('varahi_admin_banners_cache') || localStorage.getItem('varahi_admin_banners_cache');
       if (c) {
         const parsed = JSON.parse(c);
         if (Array.isArray(parsed)) return parsed;
@@ -391,7 +401,9 @@ export const HomePage: React.FC = () => {
         if (res?.ok && Array.isArray(res.value)) {
           setAdminBannersState(res.value);
           try {
-            sessionStorage.setItem('varahi_admin_banners_cache', JSON.stringify(res.value));
+            const serialized = JSON.stringify(res.value);
+            sessionStorage.setItem('varahi_admin_banners_cache', serialized);
+            localStorage.setItem('varahi_admin_banners_cache', serialized);
           } catch {}
         }
       })

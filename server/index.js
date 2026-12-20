@@ -560,6 +560,47 @@ app.get('/api/v1/admin/customers', async (_req, res) => {
   }
 });
 
+function sendDataUrlImage(res, dataUrl) {
+  if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+    return res.status(404).end();
+  }
+  const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+  if (!match) return res.status(404).end();
+  const buf = Buffer.from(match[2], 'base64');
+  res.setHeader('Content-Type', match[1]);
+  res.setHeader('Cache-Control', 'public, max-age=86400');
+  return res.send(buf);
+}
+
+app.get('/api/v1/media/category/:slug', async (req, res) => {
+  try {
+    const doc = await Category.findOne({ slug: req.params.slug }).select('image').lean();
+    return sendDataUrlImage(res, doc?.image);
+  } catch {
+    return res.status(404).end();
+  }
+});
+
+app.get('/api/v1/media/product/:id', async (req, res) => {
+  try {
+    const doc = await Product.findOne({ id: req.params.id }).select('images').lean();
+    return sendDataUrlImage(res, Array.isArray(doc?.images) ? doc.images[0] : '');
+  } catch {
+    return res.status(404).end();
+  }
+});
+
+app.get('/api/v1/media/banner/:id', async (req, res) => {
+  try {
+    const doc = await AppSetting.findOne({ key: 'varahi_admin_banners' }).lean();
+    const list = Array.isArray(doc?.value) ? doc.value : [];
+    const found = list.find((b) => String(b?.id) === String(req.params.id));
+    return sendDataUrlImage(res, found?.image);
+  } catch {
+    return res.status(404).end();
+  }
+});
+
 // Store endpoints backed by Mongoose collections & AppSetting
 app.get('/api/v1/store/:key', async (req, res) => {
   try {
@@ -567,29 +608,38 @@ app.get('/api/v1/store/:key', async (req, res) => {
       const prodRows = await Product.find().sort({ createdAt: -1 }).lean();
       return res.json({
         ok: true,
-        value: prodRows.map((r) => ({
-          id: r.id,
-          name: r.name,
-          description: r.description || '',
-          category: r.category,
-          subcategory: r.subcategory || '',
-          vendorId: r.vendorId || '',
-          vendorName: r.vendorName || '',
-          price: Number(r.price || 0),
-          originalPrice: Number(r.originalPrice || r.price || 0),
-          variants: r.variants || [],
-          specs: r.specs || {},
-          stock: Number(r.stock ?? 0),
-          images: Array.isArray(r.images) ? r.images : [],
-          rating: Number(r.rating ?? 4.7),
-          reviewCount: Number(r.reviewCount ?? 0),
-          isPopular: r.isPopular ?? true,
-          isTrending: Boolean(r.isTrending),
-          highlights: [],
-          reviews: [],
-          brand: r.vendorName || 'VARAHI',
-          deliveryEta: 'Same Day Delivery',
-        })),
+        value: prodRows.map((r) => {
+          const rawImgs = Array.isArray(r.images) ? r.images : [];
+          const ver = new Date(r.updatedAt || Date.now()).getTime();
+          const lightImgs = rawImgs.map((img, idx) =>
+            idx === 0 && typeof img === 'string' && img.startsWith('data:image/') && img.length > 1000
+              ? `/api/v1/media/product/${encodeURIComponent(r.id)}?v=${ver}`
+              : img
+          );
+          return {
+            id: r.id,
+            name: r.name,
+            description: r.description || '',
+            category: r.category,
+            subcategory: r.subcategory || '',
+            vendorId: r.vendorId || '',
+            vendorName: r.vendorName || '',
+            price: Number(r.price || 0),
+            originalPrice: Number(r.originalPrice || r.price || 0),
+            variants: r.variants || [],
+            specs: r.specs || {},
+            stock: Number(r.stock ?? 0),
+            images: lightImgs,
+            rating: Number(r.rating ?? 4.7),
+            reviewCount: Number(r.reviewCount ?? 0),
+            isPopular: r.isPopular ?? true,
+            isTrending: Boolean(r.isTrending),
+            highlights: [],
+            reviews: [],
+            brand: r.vendorName || 'VARAHI',
+            deliveryEta: 'Same Day Delivery',
+          };
+        }),
       });
     }
 
@@ -597,20 +647,43 @@ app.get('/api/v1/store/:key', async (req, res) => {
       const catRows = await Category.find().sort({ createdAt: 1 }).lean();
       return res.json({
         ok: true,
-        value: catRows.map((r) => ({
-          id: r.id,
-          slug: r.slug,
-          name: r.name,
-          shortName: r.shortName || r.name,
-          description: r.description || '',
-          image: r.image || '',
-          status: r.status || 'Enabled',
-          enabled: r.status !== 'Disabled',
-          subcategories: Array.isArray(r.subcategories) ? r.subcategories : [],
-          itemCount: 'Active',
-          accentText: 'text-brand-700',
-          badge: '',
-          bgGradient: 'from-brand-50 to-purple-50',
+        value: catRows.map((r) => {
+          const ver = new Date(r.updatedAt || Date.now()).getTime();
+          const img =
+            typeof r.image === 'string' && r.image.startsWith('data:image/') && r.image.length > 1000
+              ? `/api/v1/media/category/${encodeURIComponent(r.slug)}?v=${ver}`
+              : r.image || '';
+          return {
+            id: r.id,
+            slug: r.slug,
+            name: r.name,
+            shortName: r.shortName || r.name,
+            description: r.description || '',
+            image: img,
+            status: r.status || 'Enabled',
+            enabled: r.status !== 'Disabled',
+            subcategories: Array.isArray(r.subcategories) ? r.subcategories : [],
+            itemCount: 'Active',
+            accentText: 'text-brand-700',
+            badge: '',
+            bgGradient: 'from-brand-50 to-purple-50',
+          };
+        }),
+      });
+    }
+
+    if (req.params.key === 'varahi_admin_banners') {
+      const doc = await AppSetting.findOne({ key: 'varahi_admin_banners' }).lean();
+      const list = Array.isArray(doc?.value) ? doc.value : null;
+      if (!list) return res.json({ ok: true, value: null });
+      return res.json({
+        ok: true,
+        value: list.map((b) => ({
+          ...b,
+          image:
+            typeof b?.image === 'string' && b.image.startsWith('data:image/') && b.image.length > 1000
+              ? `/api/v1/media/banner/${encodeURIComponent(b.id)}?v=${b._v || 1}`
+              : b?.image || '',
         })),
       });
     }
@@ -628,12 +701,17 @@ app.put('/api/v1/store/:key', async (req, res) => {
     const value = req.body?.value ?? null;
 
     if (key === 'varahi_vendor_products' && Array.isArray(value)) {
+      const existingRows = await Product.find().select('id images').lean();
+      const existingImgMap = new Map(existingRows.map((r) => [r.id, r.images]));
       const ids = [];
       for (const p of value) {
         if (!p?.id) continue;
         const pid = String(p.id);
         ids.push(pid);
-        const imgs = Array.isArray(p.images) ? p.images : p.image ? [p.image] : [];
+        let imgs = Array.isArray(p.images) ? p.images : p.image ? [p.image] : [];
+        if (typeof imgs[0] === 'string' && imgs[0].startsWith('/api/v1/media/product/')) {
+          imgs = existingImgMap.get(pid) || imgs;
+        }
         await Product.findOneAndUpdate(
           { id: pid },
           {
@@ -664,11 +742,17 @@ app.put('/api/v1/store/:key', async (req, res) => {
     }
 
     if (key === 'varahi_admin_categories' && Array.isArray(value)) {
+      const existingCats = await Category.find().select('slug image').lean();
+      const existingCatImg = new Map(existingCats.map((c) => [c.slug, c.image]));
       const slugs = [];
       for (const c of value) {
         const slug = String(c.slug || c.name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
         if (!slug) continue;
         slugs.push(slug);
+        let img = String(c.image || '');
+        if (img.startsWith('/api/v1/media/category/')) {
+          img = existingCatImg.get(slug) || img;
+        }
         await Category.findOneAndUpdate(
           { slug },
           {
@@ -677,7 +761,7 @@ app.put('/api/v1/store/:key', async (req, res) => {
             name: String(c.name || slug),
             shortName: String(c.shortName || c.name || slug),
             description: String(c.description || ''),
-            image: String(c.image || ''),
+            image: img,
             status: c.enabled === false || c.status === 'Disabled' ? 'Disabled' : 'Enabled',
             enabled: c.enabled !== false && c.status !== 'Disabled',
             subcategories: Array.isArray(c.subcategories) ? c.subcategories : [],
@@ -688,6 +772,28 @@ app.put('/api/v1/store/:key', async (req, res) => {
       if (slugs.length > 0) {
         await Category.deleteMany({ slug: { $nin: slugs } });
       }
+      return res.json({ ok: true });
+    }
+
+    if (key === 'varahi_admin_banners' && Array.isArray(value)) {
+      const existingDoc = await AppSetting.findOne({ key: 'varahi_admin_banners' }).lean();
+      const existingMap = new Map(
+        (Array.isArray(existingDoc?.value) ? existingDoc.value : []).map((b) => [String(b?.id), b])
+      );
+      const nextBanners = value.map((b) => {
+        const prev = existingMap.get(String(b?.id));
+        const img =
+          typeof b?.image === 'string' && b.image.startsWith('/api/v1/media/banner/')
+            ? prev?.image || b.image
+            : b?.image || '';
+        const changed = prev?.image !== img;
+        return { ...b, image: img, _v: changed ? Date.now() : prev?._v || Date.now() };
+      });
+      await AppSetting.findOneAndUpdate(
+        { key },
+        { key, value: nextBanners },
+        { upsert: true }
+      );
       return res.json({ ok: true });
     }
 
