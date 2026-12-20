@@ -852,7 +852,7 @@ export const HomePage: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
           {[
             {
               icon: Store,
@@ -887,13 +887,13 @@ export const HomePage: React.FC = () => {
           ].map((item) => (
             <div
               key={item.title}
-              className="bg-white rounded-2xl border border-slate-100 p-5 shadow-card text-center flex flex-col items-center"
+              className="bg-white rounded-2xl border border-slate-100 p-3.5 sm:p-5 shadow-card text-center flex flex-col items-center"
             >
-              <div className={`w-12 h-12 rounded-2xl ${item.bg} flex items-center justify-center mb-3`}>
-                <item.icon className="w-6 h-6" />
+              <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl ${item.bg} flex items-center justify-center mb-2.5 sm:mb-3`}>
+                <item.icon className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
-              <h3 className="text-sm font-extrabold text-slate-900">{item.title}</h3>
-              <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">{item.desc}</p>
+              <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">{item.title}</h3>
+              <p className="text-[11px] sm:text-xs text-slate-500 mt-1 sm:mt-1.5 leading-relaxed">{item.desc}</p>
             </div>
           ))}
         </div>
