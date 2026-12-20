@@ -23,11 +23,12 @@ import {
   Car,
   Shirt,
   ShoppingBasket,
+  Star,
 } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
 import { getLiveProducts } from '../data/products';
 import { RESTAURANTS } from '../data/restaurants';
-import { getLiveCoupons } from '../data/vendors';
+import { getLiveCoupons, VENDORS } from '../data/vendors';
 import { ProductCard } from '../components/common/ProductCard';
 import { RestaurantCard } from '../components/common/RestaurantCard';
 import { SmartImage } from '../components/common/SmartImage';
@@ -78,6 +79,18 @@ const HERO_SLIDES = [
 export const HomePage: React.FC = () => {
   const { showToast, isInWishlist, toggleWishlist } = useStore();
   const [activeSlide, setActiveSlide] = useState(0);
+  const [verifiedVendors, setVerifiedVendors] = useState<typeof VENDORS>(() => {
+    try {
+      const v = sessionStorage.getItem('varahi_public_vendors_cache');
+      if (v) {
+        const parsed = JSON.parse(v);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return [];
+  });
   const [homeRestaurants, setHomeRestaurants] = useState<Array<{ id: string; name: string; image: string; category: string }>>(() => {
     try {
       const cached = sessionStorage.getItem('varahi_home_restaurants_cache');
@@ -93,10 +106,57 @@ export const HomePage: React.FC = () => {
 
   useEffect(() => {
     Promise.all([
+      fetch('/api/v1/public/vendors').then((r) => r.json()).catch(() => null),
       fetch('/api/v1/store/varahi_admin_vendors').then((r) => r.json()).catch(() => null),
       fetch('/api/v1/store/varahi_vendor_products').then((r) => r.json()).catch(() => null),
       fetch('/api/v1/store/varahi_category_requests').then((r) => r.json()).catch(() => null),
-    ]).then(([vendorsRes, productsRes, reqsRes]) => {
+    ]).then(([publicVendorsRes, vendorsRes, productsRes, reqsRes]) => {
+      const publicList = publicVendorsRes?.ok && Array.isArray(publicVendorsRes.value) ? publicVendorsRes.value : [];
+      const vendorMap = new Map<string, (typeof VENDORS)[number]>();
+      publicList
+        .filter((v: { storeName?: string; name?: string; status?: string; approvalStatus?: string }) =>
+          Boolean((v.storeName || v.name || '').trim()) && v.status !== 'Suspended' && v.approvalStatus !== 'Rejected'
+        )
+        .forEach((v: { id: string; storeName?: string; name?: string; category?: string; city?: string; location?: string; logo?: string; rating?: number; deliveryTime?: string }) => {
+          vendorMap.set(v.id, {
+            id: v.id,
+            name: v.storeName || v.name || '',
+            category: (v.category || '').toLowerCase() as (typeof VENDORS)[number]['category'],
+            location: v.city || v.location || '',
+            logo: v.logo || '',
+            rating: v.rating || 0,
+            reviewCount: 0,
+            verified: true,
+            joinedYear: 2025,
+            responseTime: '',
+          });
+        });
+      if (productsRes?.ok && Array.isArray(productsRes.value)) {
+        productsRes.value.forEach((p: { vendorId?: string; vendorName?: string; category?: string; image?: string }) => {
+          if (!p || !p.vendorId || !p.vendorName || !p.vendorName.trim()) return;
+          if (!vendorMap.has(p.vendorId)) {
+            vendorMap.set(p.vendorId, {
+              id: p.vendorId,
+              name: p.vendorName,
+              category: (p.category || '').toLowerCase() as (typeof VENDORS)[number]['category'],
+              location: '',
+              logo: p.image || '',
+              rating: 0,
+              reviewCount: 0,
+              verified: true,
+              joinedYear: 2025,
+              responseTime: '',
+            });
+          }
+        });
+      }
+      const finalVendors = Array.from(vendorMap.values());
+      setVerifiedVendors(finalVendors);
+      try {
+        sessionStorage.setItem('varahi_public_vendors_cache', JSON.stringify(finalVendors));
+      } catch {
+        // ignore
+      }
       const map = new Map<string, { id: string; name: string; image: string; category: string }>();
       if (vendorsRes?.ok && Array.isArray(vendorsRes.value)) {
         vendorsRes.value.forEach((v: { id?: string; storeName?: string; name?: string; category?: string; logo?: string; status?: string; approvalStatus?: string }) => {
@@ -840,6 +900,63 @@ export const HomePage: React.FC = () => {
           ))}
         </div>
       </section>
+
+      {/* 6. VERIFIED MARKETPLACE VENDORS */}
+      {verifiedVendors.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="flex items-center justify-between mb-4 sm:mb-5">
+            <div>
+              <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900">
+                Verified Marketplace Vendors
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-500">
+                Trusted stores powering VARAHI multi-vendor fulfillment
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-5">
+            {verifiedVendors.map((vendor) => (
+              <Link
+                key={vendor.id}
+                to={`/category/${vendor.category || 'electronics'}`}
+                className="bg-white rounded-2xl border border-slate-100 p-3 sm:p-5 shadow-card hover:shadow-card-hover transition-all flex items-center gap-2.5 sm:gap-4"
+              >
+                <SmartImage
+                  src={vendor.logo}
+                  alt={vendor.name}
+                  className="w-11 h-11 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl shrink-0"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1 sm:gap-1.5">
+                    <h3 className="text-xs sm:text-base font-bold text-slate-900 truncate">{vendor.name}</h3>
+                    {vendor.verified && <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 shrink-0" />}
+                  </div>
+                  {vendor.location && (
+                    <p className="text-[10px] sm:text-xs text-slate-500 flex items-center gap-1 mt-0.5 truncate">
+                      <Store className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
+                      <span className="truncate">{vendor.location}</span>
+                    </p>
+                  )}
+                  {(vendor.rating > 0 || vendor.responseTime) && (
+                    <div className="flex items-center gap-2 sm:gap-3 mt-1.5 sm:mt-2 text-[10px] sm:text-xs">
+                      {vendor.rating > 0 && (
+                        <span className="inline-flex items-center gap-0.5 sm:gap-1 font-bold text-slate-800">
+                          <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-gold-400 text-gold-400" />
+                          {vendor.rating} ({vendor.reviewCount})
+                        </span>
+                      )}
+                      {vendor.responseTime && (
+                        <span className="text-brand-700 font-semibold truncate">{vendor.responseTime}</span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 7. WHY CHOOSE US */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">

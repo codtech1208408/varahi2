@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Store, Star, ShieldCheck } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
-import { VENDORS } from '../data/vendors';
 import { SmartImage } from '../components/common/SmartImage';
 
 export const CategoriesPage: React.FC = () => {
@@ -11,16 +10,6 @@ export const CategoriesPage: React.FC = () => {
       const c = sessionStorage.getItem('varahi_admin_categories_cache');
       if (c) {
         const parsed = JSON.parse(c);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch {}
-    return [];
-  });
-  const [vendors, setVendors] = useState<typeof VENDORS>(() => {
-    try {
-      const v = sessionStorage.getItem('varahi_public_vendors_cache');
-      if (v) {
-        const parsed = JSON.parse(v);
         if (Array.isArray(parsed)) return parsed;
       }
     } catch {}
@@ -40,75 +29,13 @@ export const CategoriesPage: React.FC = () => {
         }
       })
       .catch(() => {});
-
-    const mapVendors = (list: Array<{ id: string; storeName?: string; name?: string; category?: string; city?: string; location?: string; logo?: string; rating?: number; deliveryTime?: string; status?: string; approvalStatus?: string }>) =>
-      list
-        .filter((v) => Boolean((v.storeName || v.name || '').trim()) && v.status !== 'Suspended' && v.approvalStatus !== 'Rejected')
-        .map((v) => ({
-          id: v.id,
-          name: v.storeName || v.name || '',
-          category: (v.category || '').toLowerCase() as (typeof VENDORS)[number]['category'],
-          location: v.city || v.location || '',
-          logo: v.logo || '',
-          rating: v.rating || 0,
-          reviewCount: 0,
-          verified: true,
-          deliveryTime: v.deliveryTime || '',
-          joinedYear: 2025,
-          responseTime: '',
-        }));
-
-
-
-    Promise.all([
-      fetch('/api/v1/public/vendors').then((r) => r.json()).catch(() => null),
-      fetch('/api/v1/store/varahi_vendor_products').then((r) => r.json()).catch(() => null),
-    ]).then(([vendorsRes, productsRes]) => {
-      const adminList = vendorsRes?.ok && Array.isArray(vendorsRes.value) ? vendorsRes.value : [];
-      const mappedAdmin = mapVendors(adminList);
-      const vendorMap = new Map(mappedAdmin.map((v) => [v.id, v]));
-
-      if (productsRes?.ok && Array.isArray(productsRes.value)) {
-        productsRes.value.forEach((p: { vendorId?: string; vendorName?: string; category?: string; image?: string }) => {
-          if (!p || !p.vendorId || !p.vendorName || !p.vendorName.trim()) return;
-          if (!vendorMap.has(p.vendorId)) {
-            vendorMap.set(p.vendorId, {
-              id: p.vendorId,
-              name: p.vendorName,
-              category: (p.category || '').toLowerCase() as (typeof VENDORS)[number]['category'],
-              location: '',
-              logo: p.image || '',
-              rating: 0,
-              reviewCount: 0,
-              verified: true,
-              deliveryTime: '',
-              joinedYear: 2025,
-              responseTime: '',
-            });
-          }
-        });
-      }
-
-      const finalVendors = Array.from(vendorMap.values());
-      setVendors(finalVendors);
-      try {
-        sessionStorage.setItem('varahi_public_vendors_cache', JSON.stringify(finalVendors));
-      } catch {}
-    });
   }, []);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-8 space-y-5 sm:space-y-8">
       {/* Header */}
-      <div className="rounded-3xl bg-gradient-to-r from-brand-900 via-brand-800 to-purple-700 text-white p-8 sm:p-10 shadow-lg">
-        <span className="text-xs font-extrabold uppercase tracking-wider text-gold-300">
-          VARAHI Marketplace Directory
-        </span>
-        <h1 className="text-2xl sm:text-4xl font-extrabold mt-1">All Shopping &amp; Service Categories</h1>
-        <p className="text-sm sm:text-base text-brand-100 mt-2 max-w-2xl">
-          Browse verified products, fresh daily groceries, genuine automotive accessories, top
-          restaurants, and instant utility payments.
-        </p>
+      <div>
+        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Categories</h1>
       </div>
 
       {/* Category Cards Grid */}
@@ -159,58 +86,6 @@ export const CategoriesPage: React.FC = () => {
           );
         })}
       </div>
-
-      {/* Featured Verified Vendors */}
-      <section>
-        <div className="flex items-center justify-between mb-5">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-              Verified Marketplace Vendors
-            </h2>
-            <p className="text-sm text-slate-500">Trusted stores powering VARAHI multi-vendor fulfillment</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {vendors.map((vendor) => (
-            <Link
-              key={vendor.id}
-              to={`/category/${vendor.category}`}
-              className="bg-white rounded-2xl border border-slate-100 p-5 shadow-card hover:shadow-card-hover transition-all flex items-center gap-4"
-            >
-              <SmartImage
-                src={vendor.logo}
-                alt={vendor.name}
-                className="w-16 h-16 rounded-2xl shrink-0"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <h3 className="font-bold text-slate-900 truncate">{vendor.name}</h3>
-                  {vendor.verified && <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />}
-                </div>
-                {vendor.location && (
-                  <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
-                    <Store className="w-3 h-3" /> {vendor.location}
-                  </p>
-                )}
-                {(vendor.rating > 0 || vendor.responseTime) && (
-                  <div className="flex items-center gap-3 mt-2 text-xs">
-                    {vendor.rating > 0 && (
-                      <span className="inline-flex items-center gap-1 font-bold text-slate-800">
-                        <Star className="w-3.5 h-3.5 fill-gold-400 text-gold-400" />
-                        {vendor.rating} ({vendor.reviewCount})
-                      </span>
-                    )}
-                    {vendor.responseTime && (
-                      <span className="text-brand-700 font-semibold">{vendor.responseTime}</span>
-                    )}
-                  </div>
-                )}
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
     </div>
   );
 };
