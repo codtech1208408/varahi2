@@ -601,6 +601,55 @@ app.get('/api/v1/media/banner/:id', async (req, res) => {
   }
 });
 
+app.post('/api/v1/vendor/products/upsert', async (req, res) => {
+  try {
+    const p = req.body?.product;
+    if (!p?.id) {
+      return res.status(400).json({ ok: false, error: 'product.id is required' });
+    }
+    const pid = String(p.id);
+    const existing = await Product.findOne({ id: pid }).select('images').lean();
+    let imgs = Array.isArray(p.images) ? p.images : p.image ? [p.image] : [];
+    if (typeof imgs[0] === 'string' && imgs[0].startsWith('/api/v1/media/product/')) {
+      imgs = existing?.images || imgs;
+    }
+    await Product.findOneAndUpdate(
+      { id: pid },
+      {
+        id: pid,
+        name: String(p.name || 'Product'),
+        description: String(p.description || ''),
+        category: String(p.category || 'grocery'),
+        subcategory: String(p.subcategory || ''),
+        vendorId: String(p.vendorId || ''),
+        vendorName: String(p.vendorName || ''),
+        price: Number(p.price || 0),
+        originalPrice: Number(p.originalPrice || p.price || 0),
+        variants: p.variants || [],
+        specs: p.specs || {},
+        stock: Number(p.stock ?? 20),
+        available: true,
+        approvalStatus: 'Approved',
+        isTrending: Boolean(p.isTrending),
+        images: imgs,
+      },
+      { upsert: true }
+    );
+    return res.json({ ok: true });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.delete('/api/v1/vendor/products/:id', async (req, res) => {
+  try {
+    await Product.deleteOne({ id: String(req.params.id) });
+    return res.json({ ok: true });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 // Store endpoints backed by Mongoose collections & AppSetting
 app.get('/api/v1/store/:key', async (req, res) => {
   try {

@@ -123,14 +123,18 @@ export const PartnerVendorPage: React.FC = () => {
   const myVendorProducts = vendorProducts.filter((p) => p.vendorId === activeVendor.id);
 
   useEffect(() => {
-    fetch('/api/v1/store/varahi_vendor_products')
-      .then((r) => r.json())
-      .then((res) => {
-        if (res?.ok && Array.isArray(res.value) && res.value.length > 0) {
-          setVendorProducts(res.value);
-        }
-      })
-      .catch(() => {});
+    const syncProducts = () => {
+      fetch('/api/v1/store/varahi_vendor_products')
+        .then((r) => r.json())
+        .then((res) => {
+          if (res?.ok && Array.isArray(res.value)) {
+            setVendorProducts(res.value);
+          }
+        })
+        .catch(() => {});
+    };
+    syncProducts();
+    window.addEventListener('focus', syncProducts);
     fetch('/api/v1/store/varahi_admin_categories')
       .then((r) => r.json())
       .then((res) => {
@@ -139,6 +143,7 @@ export const PartnerVendorPage: React.FC = () => {
         }
       })
       .catch(() => {});
+    return () => window.removeEventListener('focus', syncProducts);
   }, []);
 
   useEffect(() => {
@@ -269,45 +274,45 @@ export const PartnerVendorPage: React.FC = () => {
     return () => window.removeEventListener('focus', syncOrders);
   }, []);
 
-  const saveVendorProducts = async (next: typeof PRODUCTS) => {
-    setVendorProducts(next);
+  const syncProductCache = (list: typeof PRODUCTS) => {
     try {
-      let merged = next;
-      try {
-        const latestRes = await fetch('/api/v1/store/varahi_vendor_products').then((r) => r.json());
-        if (latestRes?.ok && Array.isArray(latestRes.value) && activeVendor.id) {
-          const otherVendorProducts = latestRes.value.filter(
-            (p: { vendorId?: string }) => p?.vendorId && p.vendorId !== activeVendor.id
-          );
-          const myUpdatedProducts = next.filter((p) => p.vendorId === activeVendor.id);
-          merged = [...myUpdatedProducts, ...otherVendorProducts];
-          setVendorProducts(merged);
-        }
-      } catch {
-        // fallback to next if fetch fails
-      }
-      try {
-        const serialized = JSON.stringify(merged);
-        sessionStorage.setItem('varahi_products_cache', serialized);
-        localStorage.setItem('varahi_products_cache', serialized);
-      } catch {
-        // ignore
-      }
-      const r1 = await fetch('/api/v1/store/varahi_vendor_products', {
-        method: 'PUT',
+      const serialized = JSON.stringify(list);
+      sessionStorage.setItem('varahi_products_cache', serialized);
+      localStorage.setItem('varahi_products_cache', serialized);
+    } catch {
+      // ignore
+    }
+  };
+
+  const upsertSingleProduct = async (product: (typeof PRODUCTS)[number], nextList: typeof PRODUCTS) => {
+    setVendorProducts(nextList);
+    syncProductCache(nextList);
+    try {
+      const r1 = await fetch('/api/v1/vendor/products/upsert', {
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ value: merged }),
+        body: JSON.stringify({ product }),
       });
       if (!r1.ok) {
         showToast(`Failed to save product to DB (${r1.status})`, 'error');
       }
-      await fetch('/api/v1/store/varahi_admin_products', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ value: merged }),
-      });
     } catch {
       showToast('Network error saving product to DB', 'error');
+    }
+  };
+
+  const deleteSingleProduct = async (id: string, nextList: typeof PRODUCTS) => {
+    setVendorProducts(nextList);
+    syncProductCache(nextList);
+    try {
+      const r1 = await fetch(`/api/v1/vendor/products/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      if (!r1.ok) {
+        showToast(`Failed to delete product (${r1.status})`, 'error');
+      }
+    } catch {
+      showToast('Network error deleting product', 'error');
     }
   };
 
@@ -734,7 +739,7 @@ export const PartnerVendorPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => {
-                            saveVendorProducts(vendorProducts.filter((x) => x.id !== p.id));
+                            deleteSingleProduct(p.id, vendorProducts.filter((x) => x.id !== p.id));
                             showToast(`Removed "${p.name}"`, 'info');
                           }}
                           className="text-[11px] font-bold text-rose-600 hover:underline"
@@ -758,45 +763,16 @@ export const PartnerVendorPage: React.FC = () => {
                         prodForm.image ||
                         'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80';
                       if (editingProdId) {
-                        saveVendorProducts(
-                          vendorProducts.map((x) =>
-                            x.id === editingProdId
-                              ? {
-                                  ...x,
-                                  name: prodForm.name,
-                                  vendorName: activeVendor.businessName,
-                                  vendorId: activeVendor.id,
-                                  category: (prodForm.category || x.category).toLowerCase().replace('groceries', 'grocery') as typeof x.category,
-                                  price: prodForm.price,
-                                  originalPrice: Math.max(prodForm.originalPrice || x.originalPrice, prodForm.price),
-                                  stock: prodForm.stock,
-                                  deliveryFee: prodForm.deliveryFee || 0,
-                                  gstFee: prodForm.gstFee || 0,
-                                  isTrending: Boolean((prodForm as { isTrending?: boolean }).isTrending),
-                                  images: [img],
-                                  variants: undefined,
-                                  specs: Object.fromEntries(
-                                    prodForm.specs
-                                      .filter((s) => s.key.trim())
-                                      .map((s) => [s.key.trim(), s.value.trim()])
-                                  ),
-                                }
-                              : x
-                          )
-                        );
-                        showToast(`Updated "${prodForm.name}"`, 'success');
-                      } else {
-                        const base = vendorProducts[0] || PRODUCTS[0];
-                        saveVendorProducts([
-                          {
-                            ...base,
-                            id: `vnd-prod-${Date.now()}`,
+                        const existing = vendorProducts.find((x) => x.id === editingProdId);
+                        if (existing) {
+                          const updatedProd = {
+                            ...existing,
                             name: prodForm.name,
                             vendorName: activeVendor.businessName,
                             vendorId: activeVendor.id,
-                            category: (prodForm.category || 'grocery').toLowerCase().replace('groceries', 'grocery') as typeof base.category,
+                            category: (prodForm.category || existing.category).toLowerCase().replace('groceries', 'grocery') as typeof existing.category,
                             price: prodForm.price,
-                            originalPrice: Math.max(prodForm.originalPrice || prodForm.price, prodForm.price),
+                            originalPrice: Math.max(prodForm.originalPrice || existing.originalPrice, prodForm.price),
                             stock: prodForm.stock,
                             deliveryFee: prodForm.deliveryFee || 0,
                             gstFee: prodForm.gstFee || 0,
@@ -808,9 +784,57 @@ export const PartnerVendorPage: React.FC = () => {
                                 .filter((s) => s.key.trim())
                                 .map((s) => [s.key.trim(), s.value.trim()])
                             ),
-                          },
-                          ...vendorProducts,
-                        ]);
+                          };
+                          upsertSingleProduct(
+                            updatedProd,
+                            vendorProducts.map((x) => (x.id === editingProdId ? updatedProd : x))
+                          );
+                        }
+                        showToast(`Updated "${prodForm.name}"`, 'success');
+                      } else {
+                        const base = vendorProducts[0] || PRODUCTS[0] || {
+                          id: '',
+                          name: '',
+                          category: 'grocery',
+                          subcategory: 'General',
+                          brand: activeVendor.businessName,
+                          vendorId: activeVendor.id,
+                          vendorName: activeVendor.businessName,
+                          price: 0,
+                          originalPrice: 0,
+                          rating: 4.7,
+                          reviewCount: 0,
+                          images: [],
+                          description: '',
+                          highlights: ['Verified Seller', 'Fast Delivery'],
+                          stock: 20,
+                          isPopular: true,
+                          deliveryEta: 'Same Day Delivery',
+                          tags: [],
+                          reviews: [],
+                        };
+                        const newProd = {
+                          ...base,
+                          id: `vnd-prod-${Date.now()}`,
+                          name: prodForm.name,
+                          vendorName: activeVendor.businessName,
+                          vendorId: activeVendor.id,
+                          category: (prodForm.category || 'grocery').toLowerCase().replace('groceries', 'grocery') as typeof base.category,
+                          price: prodForm.price,
+                          originalPrice: Math.max(prodForm.originalPrice || prodForm.price, prodForm.price),
+                          stock: prodForm.stock,
+                          deliveryFee: prodForm.deliveryFee || 0,
+                          gstFee: prodForm.gstFee || 0,
+                          isTrending: Boolean((prodForm as { isTrending?: boolean }).isTrending),
+                          images: [img],
+                          variants: undefined,
+                          specs: Object.fromEntries(
+                            prodForm.specs
+                              .filter((s) => s.key.trim())
+                              .map((s) => [s.key.trim(), s.value.trim()])
+                          ),
+                        };
+                        upsertSingleProduct(newProd, [newProd, ...vendorProducts]);
                         showToast(`Added "${prodForm.name}"`, 'success');
                       }
                       setProdModalOpen(false);
@@ -1315,9 +1339,15 @@ export const PartnerVendorPage: React.FC = () => {
             walletBal={walletBal}
             onWithdraw={handleWithdraw}
             showToast={showToast}
-            onUpdateStock={(id, stock) =>
-              saveVendorProducts(vendorProducts.map((p) => (p.id === id ? { ...p, stock } : p)))
-            }
+            onUpdateStock={(id, stock) => {
+              const target = vendorProducts.find((p) => p.id === id);
+              if (target) {
+                upsertSingleProduct(
+                  { ...target, stock },
+                  vendorProducts.map((p) => (p.id === id ? { ...p, stock } : p))
+                );
+              }
+            }}
             onEditProduct={(p) => {
               setEditingProdId(p.id);
               setProdForm({
@@ -1342,7 +1372,7 @@ export const PartnerVendorPage: React.FC = () => {
               setProdModalOpen(true);
             }}
             onDeleteProduct={(id) => {
-              saveVendorProducts(vendorProducts.filter((x) => x.id !== id));
+              deleteSingleProduct(id, vendorProducts.filter((x) => x.id !== id));
               showToast('Product deleted', 'info');
             }}
             onAddProduct={() => {
