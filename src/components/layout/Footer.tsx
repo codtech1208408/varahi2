@@ -40,7 +40,7 @@ export const Footer: React.FC = () => {
   }, []);
 
   return (
-    <footer className="bg-brand-950 text-brand-100 mt-12">
+    <footer className="bg-brand-950 text-brand-100 mt-5 sm:mt-8">
       {/* Main Footer Columns */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
         {/* Brand Info */}

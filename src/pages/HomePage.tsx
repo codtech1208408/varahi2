@@ -456,7 +456,7 @@ export const HomePage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4 sm:space-y-12 pb-8">
+    <div className="space-y-3 sm:space-y-8 pb-2 sm:pb-6">
       {/* 1. HERO SECTION */}
       <section className="block max-w-7xl mx-auto px-4 sm:px-6 pt-3 sm:pt-5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -739,9 +739,9 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 4. POPULAR RESTAURANTS */}
-      <section className="bg-gradient-to-b from-brand-50/70 to-transparent py-10">
+      <section className="bg-gradient-to-b from-brand-50/70 to-transparent py-4 sm:py-7">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex items-end justify-between gap-4 mb-6">
+          <div className="flex items-end justify-between gap-4 mb-3 sm:mb-5">
             <div>
               <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-amber-700">
                 <Utensils className="w-3.5 h-3.5" /> Hot &amp; Fresh Delivery
@@ -786,7 +786,7 @@ export const HomePage: React.FC = () => {
 
       {/* 5. TRENDING / BEST SELLERS (Matches Featured / Popular Products Layout) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-4 sm:mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-4 mb-3 sm:mb-5">
           <div className="flex items-end justify-between w-full sm:w-auto">
             <div>
               <span className="hidden sm:inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-rose-600">
@@ -904,7 +904,7 @@ export const HomePage: React.FC = () => {
       {/* 6. VERIFIED MARKETPLACE VENDORS */}
       {verifiedVendors.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex items-center justify-between mb-4 sm:mb-5">
+          <div className="flex items-center justify-between mb-3 sm:mb-4">
             <div>
               <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900">
                 Verified Marketplace Vendors
@@ -960,7 +960,7 @@ export const HomePage: React.FC = () => {
 
       {/* 7. WHY CHOOSE US */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="text-center max-w-2xl mx-auto mb-8">
+        <div className="text-center max-w-2xl mx-auto mb-4 sm:mb-6">
           <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
             Why Millions Shop &amp; Dine with VARAHI
           </h2>
