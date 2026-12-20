@@ -35,7 +35,7 @@ const productSchema = new mongoose.Schema(
     rating: { type: Number, default: 4.7 },
     reviewCount: { type: Number, default: 0 },
     isPopular: { type: Boolean, default: true },
-    isTrending: { type: Boolean, default: true },
+    isTrending: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

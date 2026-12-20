@@ -584,7 +584,7 @@ app.get('/api/v1/store/:key', async (req, res) => {
           rating: Number(r.rating ?? 4.7),
           reviewCount: Number(r.reviewCount ?? 0),
           isPopular: r.isPopular ?? true,
-          isTrending: r.isTrending ?? true,
+          isTrending: Boolean(r.isTrending),
           highlights: [],
           reviews: [],
           brand: r.vendorName || 'VARAHI',
